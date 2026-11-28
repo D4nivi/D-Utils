@@ -164,13 +164,16 @@
 
     var temaActual = (window.DUtilsTemas && window.DUtilsTemas.temaActual)
       ? window.DUtilsTemas.temaActual()
-      : (document.documentElement.getAttribute("data-theme") || "tactico");
+      : (document.documentElement.getAttribute("data-theme") || "bob-esponja");
 
     var html = window.DUtilsCatalogo.map(function (item) {
       var svgIcono = (window.DUtilsIconos && window.DUtilsIconos.obtener)
         ? window.DUtilsIconos.obtener(item.icono, temaActual)
         : ((window.DUtilsIconos && window.DUtilsIconos[item.icono]) || "");
       var esConstruccion = item.estado === "construccion" ? " en-construccion" : "";
+      var accionTexto = (temaActual === "bob-esponja" && item.estado === "disponibles")
+        ? "ABRIR UTILIDAD →"
+        : item.accionTexto;
       var tagsHtml = item.tags.map(function (t) {
         return '<span class="tool-tag-mini">' + t + '</span>';
       }).join("");
@@ -201,7 +204,7 @@
               '</div>' +
               '<div class="tool-footer">' +
                 '<div class="tool-tags">' + tagsHtml + '</div>' +
-                '<span class="tool-action">' + item.accionTexto + '</span>' +
+                '<span class="tool-action">' + accionTexto + '</span>' +
               '</div>' +
             '</div>' +
           '</a>' +

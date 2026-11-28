@@ -177,3 +177,114 @@
 
   color-scheme: dark;
 }
+
+:root[data-theme="bob-esponja"] {
+  /* Tema 5 (Por defecto): Bob Esponja · Fondo de Bikini (Día 7:00-18:59) */
+  --fuente: "Spongeboy Me Bob", "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-legible: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --bg: #36b5e5;
+  --fg: #1f160a;
+  --muted: #5b4523;
+  --line: #2b1d0e;
+  --accent: #f4a800;
+  --accent-rgb: 244, 168, 0;
+  --accent-glow: rgba(255, 222, 45, 0.52);
+  --accent-sec: #009fc2;
+  --accent-sec-rgb: 0, 159, 194;
+  --accent-ok: #2d9b27;
+  --accent-warn: #e66b00;
+  --on-accent: #1f160a;
+  --card: #fff8de;
+  --card-bg: rgba(255, 248, 222, 0.90);
+  --card-border: #2b1d0e;
+  --card-hover-border: #009fc2;
+  --error: #d92b3a;
+
+  /* Tinta cartoon y sombras en bloque */
+  --bob-tinta: #2b1d0e;
+  --bob-velo: rgba(24, 130, 178, 0.14);
+  --bob-pina-1: #ffaa1d;
+  --bob-pina-2: #e67e00;
+  --bob-arena-1: #fae4a8;
+  --bob-arena-2: #e8c772;
+  --bob-cielo-1: #4fd2f5;
+  --bob-cielo-2: #1ea7d6;
+  --bob-esponja-1: #ffe53b;
+  --bob-esponja-2: #c9a700;
+  --bob-flor-relleno: rgba(255, 255, 255, 0.42);
+  --bob-flor-trazo: rgba(16, 108, 145, 0.35);
+
+  --radio-borde: 16px;
+  --radio-card: 18px;
+  --card-border-width: 2.5px;
+  --sombra-card: 4px 5px 0 #2b1d0e;
+  --sombra-hover: 7px 8px 0 #009fc2;
+
+  /* Fondos atmosféricos */
+  --bg-grid: rgba(43, 29, 14, 0.05);
+  --bg-dots: rgba(255, 222, 45, 0.2);
+  --bg-glow-1: rgba(255, 229, 59, 0.25);
+  --bg-glow-2: rgba(79, 210, 245, 0.2);
+
+  --hud-tag-bg: #fff1a8;
+  --hud-tag-border: #2b1d0e;
+  --hud-warn-bg: #ffd9a0;
+  --hud-warn-border: #2b1d0e;
+  --hud-ok-bg: #c9f7b5;
+  --hud-ok-border: #2b1d0e;
+
+  color-scheme: light;
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] {
+  /* Variante Nocturna (19:00-6:59): Conch Street bajo la luz de medusas */
+  --bg: #071430;
+  --fg: #fff7d6;
+  --muted: #a6d6ee;
+  --line: #3ad1f2;
+  --accent: #ffe63b;
+  --accent-rgb: 255, 230, 59;
+  --accent-glow: rgba(255, 230, 59, 0.42);
+  --accent-sec: #38e4ff;
+  --accent-sec-rgb: 56, 228, 255;
+  --accent-ok: #5bf082;
+  --accent-warn: #ffb336;
+  --on-accent: #181006;
+  --card: #0c2246;
+  --card-bg: rgba(10, 28, 60, 0.88);
+  --card-border: #091326;
+  --card-hover-border: #ffe63b;
+  --error: #ff5c7c;
+
+  --bob-tinta: #060f20;
+  --bob-velo: rgba(4, 12, 32, 0.28);
+  --bob-pina-1: #ffaa1d;
+  --bob-pina-2: #d66e00;
+  --bob-arena-1: #163d66;
+  --bob-arena-2: #0d2747;
+  --bob-cielo-1: #135d8c;
+  --bob-cielo-2: #0a3b61;
+  --bob-esponja-1: #ffe53b;
+  --bob-esponja-2: #b89800;
+  --bob-flor-relleno: rgba(56, 228, 255, 0.22);
+  --bob-flor-trazo: rgba(130, 242, 255, 0.35);
+
+  --sombra-card: 4px 5px 0 #040b18;
+  --sombra-hover: 7px 8px 0 #ffe63b;
+
+  --bg-grid: rgba(56, 228, 255, 0.06);
+  --bg-dots: rgba(255, 230, 59, 0.14);
+  --bg-glow-1: rgba(56, 228, 255, 0.14);
+  --bg-glow-2: rgba(255, 230, 59, 0.1);
+
+  --hud-tag-bg: rgba(255, 230, 59, 0.18);
+  --hud-tag-border: #ffe63b;
+  --hud-warn-bg: rgba(255, 179, 54, 0.18);
+  --hud-warn-border: #ffb336;
+  --hud-ok-bg: rgba(91, 240, 130, 0.18);
+  --hud-ok-border: #5bf082;
+
+  color-scheme: dark;
+}

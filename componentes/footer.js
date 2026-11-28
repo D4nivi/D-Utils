@@ -16,6 +16,13 @@
   ];
 
   var TEXTO_DEFECTO = "D-UTILS // 100% STATIC GITHUB PAGES · ZERO SERVERS";
+  var TEXTO_BOB = "D-UTILS // FONDO DE BIKINI · 100% LOCAL Y SIN SERVIDORES";
+
+  function textoPorTema(tema, textoPersonalizado) {
+    if (typeof textoPersonalizado === "string") return textoPersonalizado;
+    var t = tema || document.documentElement.getAttribute("data-theme") || "bob-esponja";
+    return (t === "bob-esponja") ? TEXTO_BOB : TEXTO_DEFECTO;
+  }
 
   function reproducirClick() {
     if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.click === "function") {
@@ -83,7 +90,8 @@
    */
   function crear(opciones) {
     opciones = opciones || {};
-    var texto = typeof opciones.texto === "string" ? opciones.texto : TEXTO_DEFECTO;
+    var textoPersonalizado = (typeof opciones.texto === "string") ? opciones.texto : null;
+    var texto = textoPorTema(null, textoPersonalizado);
     var atajos = Array.isArray(opciones.atajos) ? opciones.atajos : ATAJOS_DEFECTO;
 
     var footer = document.createElement("footer");
@@ -92,6 +100,12 @@
     var telemetria = document.createElement("div");
     telemetria.className = "system-telemetry";
     telemetria.textContent = texto;
+
+    if (!textoPersonalizado) {
+      window.addEventListener("dutils:tema-cambiado", function (e) {
+        telemetria.textContent = textoPorTema(e && e.detail && e.detail.tema, null);
+      });
+    }
 
     var contenedorAtajos = document.createElement("div");
     contenedorAtajos.className = "system-shortcuts";

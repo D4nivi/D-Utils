@@ -7,8 +7,9 @@
   margin: 20px 0 28px;
   padding: 24px 28px;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border: var(--card-border-width, 1px) solid var(--card-border);
+  border-radius: var(--radio-card, 12px);
+  box-shadow: var(--sombra-card, none);
   backdrop-filter: blur(14px);
   position: relative;
   overflow: hidden;
@@ -248,8 +249,8 @@
   text-align: center;
   padding: 64px 24px;
   background: var(--card-bg);
-  border: 1px dashed var(--line);
-  border-radius: 12px;
+  border: var(--card-border-width, 1px) dashed var(--line);
+  border-radius: var(--radio-card, 12px);
   margin: 32px 0;
   font-family: var(--fuente);
 }

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>D-Utils · Micro-utilidades tácticas de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.1">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.1">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.1">
-<script src="assets/base.js?v=2.1"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=2.2">
+<link rel="stylesheet" href="assets/css/portada.css?v=2.2">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=2.2">
+<script src="assets/base.js?v=2.2"></script>
 </head>
 <body>
 <main>
@@ -64,19 +64,45 @@
 </main>
 
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.1"></script>
-<script src="componentes/temas.js?v=2.1"></script>
-<script src="componentes/fondo.js?v=2.1"></script>
-<script src="componentes/radio.js?v=2.1"></script>
-<script src="componentes/catalogo.js?v=2.1"></script>
-<script src="componentes/buscador.js?v=2.1"></script>
-<script src="componentes/footer.js?v=2.1"></script>
+<script src="componentes/iconos.js?v=2.2"></script>
+<script src="componentes/temas.js?v=2.2"></script>
+<script src="componentes/fondo.js?v=2.2"></script>
+<script src="componentes/radio.js?v=2.2"></script>
+<script src="componentes/catalogo.js?v=2.2"></script>
+<script src="componentes/buscador.js?v=2.2"></script>
+<script src="componentes/footer.js?v=2.2"></script>
 <script>
 "use strict";
+function actualizarTextosPortada(tema) {
+  var t = tema || document.documentElement.getAttribute("data-theme") || "bob-esponja";
+  var heroTag = document.querySelector(".hero-tag");
+  var heroTitle = document.querySelector(".hero-title");
+  var heroDesc = document.querySelector(".hero-desc");
+  var esBob = (t === "bob-esponja");
+  if (heroTag) {
+    heroTag.textContent = esBob
+      ? "PINA_OS // FONDO DE BIKINI · 100% LOCAL"
+      : "SYS.CORE // V2.0 · LOCAL RUNTIME";
+  }
+  if (heroTitle) {
+    heroTitle.textContent = esBob
+      ? "D-Utils · Fondo de Bikini"
+      : "D-Utils · Colección Táctica";
+  }
+  if (heroDesc) {
+    heroDesc.textContent = esBob
+      ? "Utilidades submarinas rápidas y precisas bajo la piña. Cada herramienta funciona directamente en tu navegador con total privacidad."
+      : "Micro-utilidades para flujos de trabajo rápidos y precisos. Cada herramienta se ejecuta de forma autónoma en tu navegador con total privacidad.";
+  }
+}
 function iniciarPortada() {
+  actualizarTextosPortada();
   if (window.DUtilsRenderizarCatalogo) window.DUtilsRenderizarCatalogo("lista");
   if (window.DUtilsInicializarBuscador) window.DUtilsInicializarBuscador();
 }
+window.addEventListener("dutils:tema-cambiado", function (e) {
+  actualizarTextosPortada(e && e.detail && e.detail.tema);
+});
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", iniciarPortada);
 } else {

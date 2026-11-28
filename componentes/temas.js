@@ -9,10 +9,18 @@
   "use strict";
 
   var CLAVE_TEMA = "dutils-tema";
+  var CLAVE_BOB_MODO = "dutils-bob-modo";
   var raiz = document.documentElement;
 
   // Catálogo de temas visuales disponibles en D-Utils
   var TEMAS = [
+    {
+      id: "bob-esponja",
+      nombre: "Bob Esponja",
+      desc: "Fondo de Bikini · Conch Street y burbujas",
+      icono: "temaBobEsponja",
+      colorTag: "#ffe53b"
+    },
     {
       id: "tactico",
       nombre: "Táctico",
@@ -43,11 +51,11 @@
     }
   ];
 
-  function leerLS() {
-    try { return localStorage.getItem(CLAVE_TEMA); } catch (e) { return null; }
+  function leerLS(clave) {
+    try { return localStorage.getItem(clave || CLAVE_TEMA); } catch (e) { return null; }
   }
-  function guardarLS(valor) {
-    try { localStorage.setItem(CLAVE_TEMA, valor); } catch (e) {}
+  function guardarLS(valor, clave) {
+    try { localStorage.setItem(clave || CLAVE_TEMA, valor); } catch (e) {}
   }
 
   // Normaliza temas antiguos (dark -> tactico, light -> laboratorio)
@@ -57,16 +65,36 @@
     for (var i = 0; i < TEMAS.length; i++) {
       if (TEMAS[i].id === t) return t;
     }
-    return "tactico";
+    return "bob-esponja";
   }
 
-  var temaActualId = normalizarTema(raiz.getAttribute("data-theme") || leerLS() || "tactico");
+  function normalizarModoBob(m) {
+    if (m === "dia" || m === "noche") return m;
+    return "auto";
+  }
+
+  function calcularMomentoPorHora() {
+    var hora = new Date().getHours();
+    return (hora >= 7 && hora < 19) ? "dia" : "noche";
+  }
+
+  var modoBob = normalizarModoBob(leerLS(CLAVE_BOB_MODO));
+  var temaActualId = normalizarTema(raiz.getAttribute("data-theme") || leerLS() || "bob-esponja");
   raiz.setAttribute("data-theme", temaActualId);
+
+  function aplicarMomentoBob() {
+    var momento = (modoBob === "auto") ? calcularMomentoPorHora() : modoBob;
+    raiz.setAttribute("data-bob-momento", momento);
+    return momento;
+  }
+  aplicarMomentoBob();
 
   var hostEl = null;
   var widgetEl = null;
   var dropdownEl = null;
+  var btnMomentoEl = null;
   var abierto = false;
+  var temporizadorHora = null;
 
   function obtenerTema(id) {
     for (var i = 0; i < TEMAS.length; i++) {
@@ -76,10 +104,12 @@
   }
 
   function fijarTema(nuevoId, conSonido) {
+    var anterior = temaActualId;
     var valido = normalizarTema(nuevoId);
     temaActualId = valido;
     raiz.setAttribute("data-theme", valido);
     guardarLS(valido);
+    aplicarMomentoBob();
 
     actualizarWidget();
     cerrarDropdown();
@@ -93,6 +123,44 @@
     if (window.DUtilsFondo && window.DUtilsFondo.actualizarTema) {
       window.DUtilsFondo.actualizarTema(valido);
     }
+    if (valido === "bob-esponja" && anterior !== "bob-esponja" && window.DUtilsFondo && window.DUtilsFondo.reproducirTransicionBurbujas) {
+      window.DUtilsFondo.reproducirTransicionBurbujas(true);
+    }
+  }
+
+  function fijarModoBob(nuevoModo, conSonido) {
+    modoBob = normalizarModoBob(nuevoModo);
+    guardarLS(modoBob, CLAVE_BOB_MODO);
+    var momento = aplicarMomentoBob();
+    actualizarBotonMomento();
+
+    if (conSonido && window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
+      window.DUtils.audio.click();
+    }
+    window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", { detail: { modo: modoBob, momento: momento } }));
+  }
+
+  function siguienteModoBob() {
+    var orden = ["auto", "dia", "noche"];
+    var idx = orden.indexOf(modoBob);
+    fijarModoBob(orden[(idx + 1) % orden.length], true);
+  }
+
+  function actualizarBotonMomento() {
+    if (!btnMomentoEl) return;
+    var esBob = temaActualId === "bob-esponja";
+    btnMomentoEl.hidden = !esBob;
+    if (!esBob) return;
+
+    var momento = aplicarMomentoBob();
+    var iconoId = modoBob === "auto" ? "reloj" : (momento === "dia" ? "sol" : "luna");
+    var iconoHtml = (window.DUtilsIconos && window.DUtilsIconos[iconoId]) || "";
+    var texto = modoBob === "auto"
+      ? ("Auto (" + (momento === "dia" ? "Día" : "Noche") + ")")
+      : (momento === "dia" ? "Día" : "Noche");
+
+    btnMomentoEl.innerHTML = iconoHtml + '<span>' + texto + '</span>';
+    btnMomentoEl.title = "Conch Street · Modo: " + texto + " (Clic para alternar Auto / Día / Noche)";
   }
 
   function siguienteTema() {
@@ -143,6 +211,11 @@
     var iconSpan = btn.querySelector(".theme-btn-icon");
     if (iconSpan) iconSpan.innerHTML = iconoHtml;
 
+    var arrowSpan = btn.querySelector(".theme-btn-arrow");
+    if (arrowSpan && window.DUtilsIconos && window.DUtilsIconos.chevronAbajo) {
+      arrowSpan.innerHTML = window.DUtilsIconos.chevronAbajo;
+    }
+
     var nameSpan = btn.querySelector(".theme-btn-label");
     if (nameSpan) nameSpan.textContent = tema.nombre;
 
@@ -150,11 +223,19 @@
       var opciones = dropdownEl.querySelectorAll(".theme-opt");
       for (var i = 0; i < opciones.length; i++) {
         var opt = opciones[i];
-        var activo = opt.getAttribute("data-id") === temaActualId;
+        var idOpt = opt.getAttribute("data-id");
+        var activo = idOpt === temaActualId;
         opt.classList.toggle("active", activo);
         opt.setAttribute("aria-selected", String(activo));
+        var optTema = obtenerTema(idOpt);
+        var optIcon = opt.querySelector(".theme-opt-icon");
+        if (optIcon && window.DUtilsIconos && window.DUtilsIconos[optTema.icono]) {
+          optIcon.innerHTML = window.DUtilsIconos[optTema.icono];
+        }
       }
     }
+
+    actualizarBotonMomento();
   }
 
   function montar(contenedor) {
@@ -162,13 +243,22 @@
     if (!hostEl) return;
     hostEl.innerHTML = "";
 
+    btnMomentoEl = document.createElement("button");
+    btnMomentoEl.type = "button";
+    btnMomentoEl.className = "bob-momento-btn";
+    btnMomentoEl.setAttribute("aria-label", "Cambiar momento del día en Fondo de Bikini");
+    btnMomentoEl.addEventListener("click", function (e) {
+      e.stopPropagation();
+      siguienteModoBob();
+    });
+    hostEl.appendChild(btnMomentoEl);
+
     widgetEl = document.createElement("div");
     widgetEl.className = "theme-picker";
 
     var tema = obtenerTema(temaActualId);
     var iconoHtml = (window.DUtilsIconos && window.DUtilsIconos[tema.icono]) || "";
-    var chevronHtml = (window.DUtilsIconos && window.DUtilsIconos.chevronAbajo) ||
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;"><polyline points="6 9 12 15 18 9"/></svg>';
+    var chevronHtml = (window.DUtilsIconos && window.DUtilsIconos.chevronAbajo) || "";
 
     widgetEl.innerHTML =
       '<button type="button" class="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Cambiar tema visual (Pulsa T)">' +
@@ -227,6 +317,18 @@
 
     hostEl.appendChild(widgetEl);
     actualizarWidget();
+
+    if (!temporizadorHora) {
+      temporizadorHora = window.setInterval(function () {
+        if (temaActualId === "bob-esponja" && modoBob === "auto") {
+          var previo = raiz.getAttribute("data-bob-momento");
+          var actual = aplicarMomentoBob();
+          if (actual !== previo) {
+            actualizarBotonMomento();
+          }
+        }
+      }, 60000);
+    }
   }
 
   window.DUtilsTemas = {
@@ -234,6 +336,10 @@
     montar: montar,
     fijarTema: fijarTema,
     siguienteTema: siguienteTema,
+    fijarModoBob: fijarModoBob,
+    siguienteModoBob: siguienteModoBob,
+    modoBobActual: function () { return modoBob; },
+    momentoBobActual: function () { return raiz.getAttribute("data-bob-momento") || calcularMomentoPorHora(); },
     temaActual: function () { return temaActualId; },
     actualizarIconos: actualizarWidget
   };

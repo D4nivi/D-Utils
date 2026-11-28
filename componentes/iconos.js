@@ -286,6 +286,13 @@
       '</svg>',
 
     // Iconos de Temas Visuales (Selector en Topbar)
+    "temaBobEsponja":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 2l-2 4.5L7.5 4l1.5 4h6l1.5-4L14 6.5 12 2z" fill="currentColor" opacity="0.85"/>' +
+        '<rect x="7" y="8" width="10" height="13" rx="5"/>' +
+        '<path d="M8.5 11.5l7 5.5M15.5 11.5l-7 5.5M8 15.5l4.5 3.5M16 15.5l-4.5 3.5"/>' +
+      '</svg>',
+
     "temaTactico":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="8"/>' +
@@ -703,8 +710,26 @@
     }
   };
 
+  var PREVIEWS_BOB_ESPONJA = {
+    "recortar": "Bob Esponja en espátula · Recortar imágenes",
+    "simbolos": "Bob Esponja con diamante · Símbolos",
+    "ruleta": "Bob Esponja con piruleta · Ruleta",
+    "contador-palabras": "Bob Esponja en biblioteca · Contador de palabras",
+    "comparador-textos": "Bob Esponja y Arenita · Comparador de textos",
+    "ocr": "Nota de Bob Esponja · OCR",
+    "indexator": "Apuntes de Bob Esponja · Indexator",
+    "superscript": "Bob Esponja sonriendo · Superscript",
+    "descargar-momos": "Meme de Bob Esponja · Descargar momos",
+    "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF"
+  };
+
   // Helper para obtener ilustraciones vectoriales sensibles al tema activo (con fallback)
   window.DUtilsIconos.obtener = function (id, tema) {
+    if (tema === "bob-esponja" && PREVIEWS_BOB_ESPONJA[id]) {
+      var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
+      var src = baseAssets + "img/bob-esponja/previews/" + id + ".jpg";
+      return '<img class="tool-preview-img" src="' + src + '" alt="' + PREVIEWS_BOB_ESPONJA[id] + '" loading="lazy">';
+    }
     if (tema && window.DUtilsIconos[tema] && window.DUtilsIconos[tema][id]) {
       return window.DUtilsIconos[tema][id];
     }

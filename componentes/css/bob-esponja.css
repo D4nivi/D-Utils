@@ -1,0 +1,428 @@
+/* =========================================================
+   D-Utils · Tema Visual "Bob Esponja" (Fondo de Bikini)
+   - Fondo Conch Street Día (7:00-18:59) / Noche (19:00-6:59)
+   - Transición de entrada con burbujas.gif
+   - Estética dibujada cartoon y botones con estampados
+     (Piña, Arena, Cielo de Fondo de Bikini y Esponja)
+   ========================================================= */
+
+/* ---------- Fondo fijo de Conch Street detrás del canvas de burbujas ---------- */
+:root[data-theme="bob-esponja"] body {
+  position: relative;
+}
+
+:root[data-theme="bob-esponja"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(180deg, var(--bob-velo) 0%, transparent 32%, transparent 72%, var(--bob-velo) 100%),
+    url("../../assets/img/bob-esponja/conch-street-day.webp");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: background-image 0.45s ease;
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] body::before {
+  background-image:
+    linear-gradient(180deg, var(--bob-velo) 0%, rgba(4, 12, 32, 0.16) 45%, rgba(4, 12, 32, 0.34) 100%),
+    url("../../assets/img/bob-esponja/conch-street-night.webp");
+}
+
+/* ---------- Overlay de animación de entrada (burbujas.gif) ---------- */
+#dutils-bob-transicion {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.22s ease-out;
+}
+
+#dutils-bob-transicion.saliendo {
+  opacity: 0;
+}
+
+#dutils-bob-transicion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Patrones reutilizables estilo Bob Esponja ---------- */
+:root[data-theme="bob-esponja"] {
+  /* Piña: rombos naranja/dorado + puntos centrales */
+  --bob-patron-pina:
+    radial-gradient(circle at 50% 50%, rgba(122, 54, 0, 0.26) 1.6px, transparent 1.8px) 0 0 / 16px 16px,
+    repeating-linear-gradient(45deg, rgba(168, 76, 0, 0.22) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(-45deg, rgba(168, 76, 0, 0.22) 0 2px, transparent 2px 12px),
+    linear-gradient(180deg, var(--bob-pina-1), var(--bob-pina-2));
+
+  /* Arena: motas cálidas orgánicas */
+  --bob-patron-arena:
+    radial-gradient(circle at 18% 28%, rgba(112, 74, 16, 0.20) 1.3px, transparent 1.5px) 0 0 / 22px 22px,
+    radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.28) 1.2px, transparent 1.4px) 0 0 / 18px 18px,
+    radial-gradient(circle at 46% 82%, rgba(112, 74, 16, 0.14) 1.8px, transparent 2px) 0 0 / 28px 28px,
+    linear-gradient(180deg, var(--bob-arena-1), var(--bob-arena-2));
+
+  /* Cielo Fondo de Bikini: flores-nube icónicas */
+  --bob-patron-cielo:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='rgba(255,255,255,0.28)'%3E%3Ccircle cx='18' cy='18' r='4.2'/%3E%3Ccircle cx='24' cy='21' r='4.2'/%3E%3Ccircle cx='22' cy='27' r='4.2'/%3E%3Ccircle cx='15' cy='27' r='4.2'/%3E%3Ccircle cx='13' cy='21' r='4.2'/%3E%3Ccircle cx='18.5' cy='23' r='3.5' fill='rgba(255,230,59,0.24)'/%3E%3C/g%3E%3Cg fill='rgba(255,255,255,0.22)' transform='translate(28 28) scale(0.75)'%3E%3Ccircle cx='18' cy='18' r='4.2'/%3E%3Ccircle cx='24' cy='21' r='4.2'/%3E%3Ccircle cx='22' cy='27' r='4.2'/%3E%3Ccircle cx='15' cy='27' r='4.2'/%3E%3Ccircle cx='13' cy='21' r='4.2'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--bob-cielo-1), var(--bob-cielo-2));
+
+  /* Esponja: poros amarillos */
+  --bob-patron-esponja:
+    radial-gradient(ellipse 4px 5px at 20% 30%, rgba(152, 122, 0, 0.34) 0 85%, transparent 100%) 0 0 / 26px 26px,
+    radial-gradient(ellipse 3px 3.5px at 74% 68%, rgba(152, 122, 0, 0.28) 0 85%, transparent 100%) 0 0 / 22px 22px,
+    linear-gradient(180deg, #ffeb52, #ffd000);
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] {
+  --bob-patron-arena:
+    radial-gradient(circle at 18% 28%, rgba(56, 228, 255, 0.24) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.16) 1.1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, var(--bob-arena-1), var(--bob-arena-2));
+}
+
+/* ---------- Contenedores, tarjetas y estética dibujada ---------- */
+:root[data-theme="bob-esponja"] .hero,
+:root[data-theme="bob-esponja"] .panel-controles,
+:root[data-theme="bob-esponja"] .search-wrapper,
+:root[data-theme="bob-esponja"] .categoria-seccion,
+:root[data-theme="bob-esponja"] .simbolos-controles,
+:root[data-theme="bob-esponja"] .editor-contenedor,
+:root[data-theme="bob-esponja"] .dropzone,
+:root[data-theme="bob-esponja"] .modal-card,
+:root[data-theme="bob-esponja"] .ruleta-modal-card,
+:root[data-theme="bob-esponja"] .kpi-tile,
+:root[data-theme="bob-esponja"] .metrica-tile,
+:root[data-theme="bob-esponja"] .kpi-card-diff,
+:root[data-theme="bob-esponja"] #vacio,
+:root[data-theme="bob-esponja"] .estado-vacio {
+  border-width: var(--card-border-width, 2.5px);
+  border-color: var(--card-border);
+  border-radius: var(--radio-card, 18px);
+  box-shadow: var(--sombra-card);
+}
+
+:root[data-theme="bob-esponja"] .hero::after,
+:root[data-theme="bob-esponja"] .card-accent-top::before,
+:root[data-theme="bob-esponja"] .panel-hero::before,
+:root[data-theme="bob-esponja"] .ruleta-panel-datos::before,
+:root[data-theme="bob-esponja"] .ruleta-panel-ruleta::before,
+:root[data-theme="bob-esponja"] .simbolos-controles::before {
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bob-esponja-1) 0 18px,
+    var(--bob-cielo-1) 18px 36px,
+    var(--bob-pina-1) 36px 54px
+  );
+}
+
+/* ---------- Tipografía dibujada y exclusiones de legibilidad ---------- */
+:root[data-theme="bob-esponja"] .hero-title,
+:root[data-theme="bob-esponja"] h1,
+:root[data-theme="bob-esponja"] .tool-title {
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .hero-title,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] h1,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .tool-title {
+  text-shadow: 0 2px 0 rgba(4, 11, 24, 0.85);
+}
+
+/* Los símbolos de la utilidad de Símbolos y el toast de glifo nunca usan la fuente Spongeboy */
+:root[data-theme="bob-esponja"] .sym-btn,
+:root[data-theme="bob-esponja"] .hud-toast .toast-char {
+  font-family: var(--fuente-legible), "Segoe UI Symbol", "Apple Color Emoji", sans-serif !important;
+}
+
+/* Campos numéricos, editores y áreas de entrada mantienen lectura nítida */
+:root[data-theme="bob-esponja"] input[type="number"],
+:root[data-theme="bob-esponja"] textarea,
+:root[data-theme="bob-esponja"] code,
+:root[data-theme="bob-esponja"] pre {
+  font-family: var(--fuente-mono);
+}
+
+/* Garantizar contraste en salida de Superscript durante modo Día */
+:root[data-theme="bob-esponja"]:not([data-bob-momento="noche"]) #host-bloque-salida .editor-contenedor textarea {
+  color: var(--fg) !important;
+}
+
+/* ---------- Topbar, selector Día/Noche y Footer ---------- */
+:root[data-theme="bob-esponja"] .topbar-brand {
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 14px;
+  padding: 5px 12px 5px 8px;
+  box-shadow: 3px 3px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .topbar-brand-mark {
+  background: var(--bob-patron-esponja);
+  color: #1f160a;
+  border: 2px solid var(--bob-tinta);
+  border-radius: 6px;
+  box-shadow: none;
+  font-weight: 900;
+}
+
+:root[data-theme="bob-esponja"] .bob-momento-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  background: var(--bob-patron-cielo);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  color: #0b2239;
+  font-size: 0.8rem;
+  font-family: var(--fuente);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .bob-momento-btn {
+  color: #fff7d6;
+}
+
+:root[data-theme="bob-esponja"] .bob-momento-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 4px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .bob-momento-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+:root[data-theme="bob-esponja"] .theme-btn,
+:root[data-theme="bob-esponja"] .sound-btn,
+:root[data-theme="bob-esponja"] .radio-widget {
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .radio-display {
+  background: rgba(255, 255, 255, 0.52);
+  border-color: var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .radio-display {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="bob-esponja"] .theme-btn {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .theme-btn {
+  color: #fff7d6;
+}
+
+:root[data-theme="bob-esponja"] .theme-btn-icon,
+:root[data-theme="bob-esponja"] .theme-btn-arrow {
+  color: currentColor;
+}
+
+:root[data-theme="bob-esponja"] .theme-dropdown {
+  border: 2.5px solid var(--bob-tinta);
+  box-shadow: 5px 6px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .system-footer {
+  background: var(--card-bg);
+  border: 2.5px solid var(--card-border);
+  border-radius: var(--radio-card, 18px);
+  padding: 16px 22px;
+  margin-top: 36px;
+  box-shadow: var(--sombra-card);
+  color: var(--fg);
+}
+
+:root[data-theme="bob-esponja"] .shortcut-item kbd {
+  background: var(--bob-patron-arena);
+  border: 1.5px solid var(--bob-tinta);
+  color: var(--fg);
+  border-radius: 6px;
+  box-shadow: 1px 2px 0 var(--bob-tinta);
+}
+
+/* ---------- Tarjetas de herramientas y previsualizaciones estáticas ---------- */
+:root[data-theme="bob-esponja"] .tool-preview {
+  background: var(--bob-patron-cielo);
+  border-right: 2.5px solid var(--bob-tinta);
+  padding: 10px;
+}
+
+:root[data-theme="bob-esponja"] .tool-preview::before,
+:root[data-theme="bob-esponja"] .preview-hud {
+  display: none;
+}
+
+.tool-preview-img {
+  width: 100%;
+  height: 100%;
+  max-height: 176px;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+  border: 2.5px solid var(--bob-tinta, #2b1d0e);
+  box-shadow: 2px 3px 0 var(--bob-tinta, #2b1d0e);
+  background: #fff8de;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="bob-esponja"] .tool-card:hover .tool-preview-img {
+  transform: scale(1.04) rotate(-1.2deg);
+}
+
+:root[data-theme="bob-esponja"] .hero-tag,
+:root[data-theme="bob-esponja"] .hud-badge-ok {
+  background: var(--bob-patron-esponja);
+  color: #1f160a;
+  border: 2px solid var(--bob-tinta);
+  border-radius: 10px;
+  padding: 4px 10px;
+  box-shadow: 2px 2px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .hud-badge-ok .pulse-dot {
+  background: #2d9b27;
+  box-shadow: none;
+}
+
+:root[data-theme="bob-esponja"] .tool-tag-mini {
+  background: var(--bob-patron-arena);
+  border: 1.5px solid var(--bob-tinta);
+  color: var(--fg);
+  border-radius: 7px;
+  font-weight: 700;
+}
+
+:root[data-theme="bob-esponja"] .tool-action {
+  color: var(--accent-sec);
+  font-weight: 800;
+}
+
+:root[data-theme="bob-esponja"] .tool-card:hover .tool-title {
+  color: var(--accent-sec);
+}
+
+/* ---------- Botones estampados Bob Esponja ---------- */
+/* 1. Botones Primarios -> Estampado de Piña */
+:root[data-theme="bob-esponja"] .btn-tactico-primario,
+:root[data-theme="bob-esponja"] .btn-tactico.btn-primario,
+:root[data-theme="bob-esponja"] button:not(.sec):not(.theme-btn):not(.theme-opt):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion) {
+  background: var(--bob-patron-pina);
+  color: #1f1204;
+  border: 2.5px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 3px 4px 0 var(--bob-tinta);
+  font-family: var(--fuente);
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.55);
+}
+
+:root[data-theme="bob-esponja"] .btn-tactico-primario:hover:not(:disabled),
+:root[data-theme="bob-esponja"] .btn-tactico.btn-primario:hover:not(:disabled),
+:root[data-theme="bob-esponja"] button:not(.sec):not(.theme-btn):not(.theme-opt):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):hover:not(:disabled) {
+  background: var(--bob-patron-esponja);
+  color: #1f1204;
+  border-color: var(--bob-tinta);
+  box-shadow: 5px 6px 0 #2d9b27;
+  transform: translate(-1px, -2px);
+}
+
+/* 2. Botones Secundarios y Chips -> Estampado de Arena */
+:root[data-theme="bob-esponja"] .btn-tactico,
+:root[data-theme="bob-esponja"] button.sec,
+:root[data-theme="bob-esponja"] .btn-funcion,
+:root[data-theme="bob-esponja"] .btn-opcion,
+:root[data-theme="bob-esponja"] .filter-chip {
+  background: var(--bob-patron-arena);
+  color: var(--fg);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  font-family: var(--fuente);
+  font-weight: 700;
+}
+
+:root[data-theme="bob-esponja"] .btn-tactico:hover:not(:disabled),
+:root[data-theme="bob-esponja"] button.sec:hover:not(:disabled),
+:root[data-theme="bob-esponja"] .btn-funcion:hover,
+:root[data-theme="bob-esponja"] .btn-opcion:hover,
+:root[data-theme="bob-esponja"] .filter-chip:hover {
+  border-color: var(--bob-tinta);
+  color: var(--fg);
+  box-shadow: 4px 5px 0 var(--accent-sec);
+  transform: translate(-1px, -2px);
+}
+
+/* 3. Estados Activos y Segmentos -> Estampado Cielo Fondo de Bikini */
+:root[data-theme="bob-esponja"] .filter-chip.active,
+:root[data-theme="bob-esponja"] .btn-funcion.activo,
+:root[data-theme="bob-esponja"] .btn-opcion.activo,
+:root[data-theme="bob-esponja"] .btn-segmento.activo,
+:root[data-theme="bob-esponja"] .btn-tab-modo.activo,
+:root[data-theme="bob-esponja"] .sound-btn.active {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 3px 4px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .filter-chip.active,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .btn-funcion.activo,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .btn-opcion.activo,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .btn-segmento.activo,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .btn-tab-modo.activo,
+:root[data-theme="bob-esponja"][data-bob-momento="noche"] .sound-btn.active {
+  color: #fff7d6;
+}
+
+:root[data-theme="bob-esponja"] .selector-segmentado,
+:root[data-theme="bob-esponja"] .slider-modo-container {
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+}
+
+:root[data-theme="bob-esponja"] .select-tactico {
+  background: var(--bob-patron-arena);
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  color: var(--fg);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  :root[data-theme="bob-esponja"] .tool-preview {
+    border-right: none;
+    border-bottom: 2.5px solid var(--bob-tinta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dutils-bob-transicion {
+    display: none !important;
+  }
+}

@@ -11,9 +11,17 @@
 @import "../../componentes/css/footer.css";
 @import "../../componentes/css/buscador.css";
 @import "../../componentes/css/modal.css";
+@import "../../componentes/css/bob-esponja.css";
 
-/* ---------- Fuente ----------
-   Rubik (variable, alojada en assets/fonts). */
+/* ---------- Fuentes ----------
+   Rubik y Spongeboy Me Bob (alojadas localmente en assets/fonts). */
+@font-face {
+  font-family: "Spongeboy Me Bob";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/spongeboy-me-bob.ttf") format("truetype");
+}
 @font-face {
   font-family: "Rubik";
   font-style: normal;

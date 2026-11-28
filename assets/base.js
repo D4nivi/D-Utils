@@ -16,13 +16,20 @@
 
   var CLAVE_TEMA = "dutils-tema";
   var CLAVE_SONIDO = "dutils-sonido";
+  var CLAVE_BOB_MODO = "dutils-bob-modo";
   var raiz = document.documentElement;
   var base = document.currentScript ? document.currentScript.src : location.href;
   var urlRaiz = "";
+  var urlRaizDir = "";
+  var urlAssets = "";
   try {
     urlRaiz = new URL("../index.html", base).href;
+    urlRaizDir = new URL("../", base).href;
+    urlAssets = new URL(".", base).href;
   } catch (e) {
     urlRaiz = "../index.html";
+    urlRaizDir = "../";
+    urlAssets = "./";
   }
 
   function leerLS(clave) {
@@ -32,15 +39,29 @@
     try { localStorage.setItem(clave, valor); } catch (e) { /* sin almacenamiento */ }
   }
 
-  // ---------- 1. GESTIÓN DEL TEMA (inmediato en <head>) ----------
+  // ---------- 1. GESTIÓN DEL TEMA Y CICLO DÍA/NOCHE (inmediato en <head>) ----------
   function normalizarTemaInicial(t) {
     if (t === "dark") return "tactico";
     if (t === "light") return "laboratorio";
-    return t || "tactico";
+    return t || "bob-esponja";
+  }
+
+  function resolverMomentoBob(modo) {
+    if (modo === "dia" || modo === "noche") return modo;
+    var hora = new Date().getHours();
+    return (hora >= 7 && hora < 19) ? "dia" : "noche";
+  }
+
+  function aplicarMomentoBob(modo) {
+    var m = (modo === "dia" || modo === "noche") ? modo : "auto";
+    var momento = resolverMomentoBob(m);
+    raiz.setAttribute("data-bob-momento", momento);
+    return momento;
   }
 
   var temaGuardado = normalizarTemaInicial(leerLS(CLAVE_TEMA));
   raiz.setAttribute("data-theme", temaGuardado);
+  aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto");
 
   // Favicon (relativo a assets/)
   try {
@@ -243,6 +264,8 @@
 
   // ---------- 3. API GLOBAL WINDOW.DUtils ----------
   window.DUtils = {
+    rutaAssets: urlAssets,
+    rutaRaiz: urlRaizDir,
     audio: {
       activo: function () { return sonidoActivo; },
       alternar: alternarSonido,
@@ -263,7 +286,7 @@
       return window.DUtilsFooter;
     },
     tema: {
-      actual: function () { return raiz.getAttribute("data-theme") || "tactico"; },
+      actual: function () { return raiz.getAttribute("data-theme") || "bob-esponja"; },
       fijar: function (id) {
         if (window.DUtilsTemas && window.DUtilsTemas.fijarTema) {
           window.DUtilsTemas.fijarTema(id, true);
@@ -276,7 +299,8 @@
         if (window.DUtilsTemas && window.DUtilsTemas.siguienteTema) {
           window.DUtilsTemas.siguienteTema();
         }
-      }
+      },
+      aplicarMomentoBob: aplicarMomentoBob
     }
   };
 
@@ -301,6 +325,18 @@
       : "Efectos de sonido silenciados (Pulsa M para activar)";
   }
 
+  var enlaceInicioEl = null;
+
+  function actualizarMarcaTopbar(tema) {
+    if (!enlaceInicioEl) return;
+    var t = tema || raiz.getAttribute("data-theme") || "bob-esponja";
+    if (t === "bob-esponja") {
+      enlaceInicioEl.innerHTML = '<span class="topbar-brand-mark">B</span><span>D-UTILS // FONDO DE BIKINI</span>';
+    } else {
+      enlaceInicioEl.innerHTML = '<span class="topbar-brand-mark">D</span><span>D-UTILS // TACTICAL</span>';
+    }
+  }
+
   function montarTopbar() {
     // Si ya existe una barra topbar en el DOM, no crear duplicados
     if (document.querySelector(".topbar")) return;
@@ -308,11 +344,16 @@
     var barra = document.createElement("header");
     barra.className = "topbar";
 
-    // Logo / Brand táctico que lleva al inicio
+    // Logo / Brand que lleva al inicio
     var enlaceInicio = document.createElement("a");
     enlaceInicio.className = "topbar-brand";
     enlaceInicio.href = urlRaiz || "index.html";
-    enlaceInicio.innerHTML = '<span class="topbar-brand-mark">D</span><span>D-UTILS // TACTICAL</span>';
+    enlaceInicioEl = enlaceInicio;
+    actualizarMarcaTopbar();
+
+    window.addEventListener("dutils:tema-cambiado", function (e) {
+      actualizarMarcaTopbar(e && e.detail && e.detail.tema);
+    });
 
     var contenedorControles = document.createElement("div");
     contenedorControles.className = "topbar-controls";

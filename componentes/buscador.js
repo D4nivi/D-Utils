@@ -393,14 +393,57 @@
 
     var filtroActual = "todos";
     var coincidencias = [];
+    var enTransicionVista = false;
+    var timerTransicionVista = null;
+    var timerLimpiezaEntrada = null;
 
-    function renderizarVista() {
+    function esEscritorioArco() {
+      return window.innerWidth >= 960 && window.innerHeight >= 640;
+    }
+
+    function reducirMovimiento() {
+      var mediaReducir = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+      return !!(mediaReducir && mediaReducir.matches);
+    }
+
+    function obtenerTotalVistas() {
+      var total = coincidencias.length;
+      return (tamanoVista > 0 && total > 0) ? Math.ceil(total / tamanoVista) : 1;
+    }
+
+    function emitirCambioVista(direccion) {
+      window.dispatchEvent(new CustomEvent("dutils:vista-cambiada", {
+        detail: {
+          vista: vistaActual,
+          totalVistas: obtenerTotalVistas(),
+          direccion: direccion || 0
+        }
+      }));
+    }
+
+    function limpiarClasesOleada() {
+      if (!listaEl) return;
+      listaEl.classList.remove("oleada-saliendo", "oleada-entrando");
+      for (var i = 0; i < items.length; i++) {
+        items[i].li.style.removeProperty("--oleada-delay");
+      }
+    }
+
+    function asignarRetardosOleada(elementosLi, direccion) {
+      var total = elementosLi.length;
+      for (var j = 0; j < total; j++) {
+        var orden = direccion < 0 ? (total - 1 - j) : j;
+        elementosLi[j].style.setProperty("--oleada-delay", (orden * 26) + "ms");
+      }
+    }
+
+    function renderizarVista(direccion, omitirEventoVista) {
       if (controladorConstelacion) {
         controladorConstelacion.reiniciar();
       }
 
       var total = coincidencias.length;
-      var totalVistas = (tamanoVista > 0 && total > 0) ? Math.ceil(total / tamanoVista) : 1;
+      var totalVistas = obtenerTotalVistas();
       if (vistaActual >= totalVistas) vistaActual = Math.max(0, totalVistas - 1);
 
       var inicio = tamanoVista > 0 ? vistaActual * tamanoVista : 0;
@@ -434,9 +477,88 @@
       if (btnVistaNext) {
         btnVistaNext.disabled = vistaActual >= totalVistas - 1;
       }
+
+      if (!omitirEventoVista) {
+        emitirCambioVista(direccion || 0);
+      }
+    }
+
+    function cambiarVista(nuevaVista, direccion) {
+      var totalVistas = obtenerTotalVistas();
+      if (nuevaVista < 0 || nuevaVista >= totalVistas || nuevaVista === vistaActual || enTransicionVista) {
+        return false;
+      }
+
+      var dir = direccion || (nuevaVista > vistaActual ? 1 : -1);
+
+      if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.burbujaHover === "function") {
+        window.DUtils.audio.burbujaHover();
+      }
+
+      if (!listaEl || reducirMovimiento() || !esEscritorioArco()) {
+        vistaActual = nuevaVista;
+        renderizarVista(dir, false);
+        return true;
+      }
+
+      var visiblesSalientes = items
+        .filter(function (it) { return !it.li.hidden; })
+        .map(function (it) { return it.li; });
+
+      enTransicionVista = true;
+      if (timerTransicionVista) window.clearTimeout(timerTransicionVista);
+      if (timerLimpiezaEntrada) window.clearTimeout(timerLimpiezaEntrada);
+
+      if (controladorConstelacion) {
+        controladorConstelacion.reiniciar();
+      }
+
+      limpiarClasesOleada();
+      asignarRetardosOleada(visiblesSalientes, dir);
+      void listaEl.offsetWidth;
+      listaEl.classList.add("oleada-saliendo");
+
+      vistaActual = nuevaVista;
+      emitirCambioVista(dir);
+
+      var esperaSalida = Math.max(140, Math.min(260, (visiblesSalientes.length - 1) * 26 + 130));
+      timerTransicionVista = window.setTimeout(function () {
+        timerTransicionVista = null;
+        listaEl.classList.remove("oleada-saliendo");
+        renderizarVista(dir, true);
+
+        var visiblesEntrantes = items
+          .filter(function (it) { return !it.li.hidden; })
+          .map(function (it) { return it.li; });
+
+        asignarRetardosOleada(visiblesEntrantes, dir);
+        void listaEl.offsetWidth;
+        listaEl.classList.add("oleada-entrando");
+
+        var duracionEntrada = (visiblesEntrantes.length > 0 ? (visiblesEntrantes.length - 1) * 26 : 0) + 290;
+        enTransicionVista = false;
+
+        timerLimpiezaEntrada = window.setTimeout(function () {
+          timerLimpiezaEntrada = null;
+          limpiarClasesOleada();
+        }, duracionEntrada);
+      }, esperaSalida);
+
+      return true;
     }
 
     function aplicarFiltros(reiniciarVista) {
+      if (timerTransicionVista) {
+        window.clearTimeout(timerTransicionVista);
+        timerTransicionVista = null;
+      }
+      if (timerLimpiezaEntrada) {
+        window.clearTimeout(timerLimpiezaEntrada);
+        timerLimpiezaEntrada = null;
+      }
+      enTransicionVista = false;
+      limpiarClasesOleada();
+
       if (reiniciarVista !== false) {
         vistaActual = 0;
       }
@@ -503,22 +625,71 @@
 
     if (btnVistaPrev) {
       btnVistaPrev.addEventListener("click", function () {
-        if (vistaActual > 0) {
-          vistaActual--;
-          renderizarVista();
-        }
+        cambiarVista(vistaActual - 1, -1);
       });
     }
 
     if (btnVistaNext) {
       btnVistaNext.addEventListener("click", function () {
-        var totalVistas = tamanoVista > 0 ? Math.ceil(coincidencias.length / tamanoVista) : 1;
-        if (vistaActual < totalVistas - 1) {
-          vistaActual++;
-          renderizarVista();
-        }
+        cambiarVista(vistaActual + 1, 1);
       });
     }
+
+    var escenarioEl = listaEl ? listaEl.closest(".escenario-constelacion") : null;
+    var ultimoScrollVistaMs = 0;
+    var acumuladorDeltaScroll = 0;
+    var timerResetAcumulador = null;
+
+    if (escenarioEl) {
+      escenarioEl.addEventListener("wheel", function (e) {
+        if (tamanoVista <= 0 || !esEscritorioArco()) return;
+        if (obtenerTotalVistas() <= 1) return;
+
+        var deltaPrincipal = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!deltaPrincipal) return;
+
+        e.preventDefault();
+
+        var ahora = Date.now();
+        if (enTransicionVista || (ahora - ultimoScrollVistaMs) < 420) {
+          return;
+        }
+
+        if ((acumuladorDeltaScroll > 0 && deltaPrincipal < 0) || (acumuladorDeltaScroll < 0 && deltaPrincipal > 0)) {
+          acumuladorDeltaScroll = 0;
+        }
+        acumuladorDeltaScroll += deltaPrincipal;
+
+        if (timerResetAcumulador) window.clearTimeout(timerResetAcumulador);
+        timerResetAcumulador = window.setTimeout(function () {
+          acumuladorDeltaScroll = 0;
+        }, 160);
+
+        if (Math.abs(acumuladorDeltaScroll) < 20) return;
+
+        var dir = acumuladorDeltaScroll > 0 ? 1 : -1;
+        acumuladorDeltaScroll = 0;
+        if (cambiarVista(vistaActual + dir, dir)) {
+          ultimoScrollVistaMs = ahora;
+        }
+      }, { passive: false });
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (tamanoVista <= 0 || obtenerTotalVistas() <= 1) return;
+
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        if (cambiarVista(vistaActual + 1, 1)) e.preventDefault();
+      } else if (e.key === "ArrowLeft") {
+        if (cambiarVista(vistaActual - 1, -1)) e.preventDefault();
+      }
+    });
 
     if (btnReset) {
       btnReset.addEventListener("click", function () {

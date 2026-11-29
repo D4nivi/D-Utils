@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>D-Utils · Utilidades de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.6">
-<link rel="stylesheet" href="componentes/css/personaje.css?v=2.6">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.6">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.6">
-<script src="assets/base.js?v=2.6"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=2.8">
+<link rel="stylesheet" href="componentes/css/personaje.css?v=2.8">
+<link rel="stylesheet" href="assets/css/portada.css?v=2.8">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=2.8">
+<script src="assets/base.js?v=2.8"></script>
 </head>
 <body class="portada-bob">
 <main class="portada-main">
@@ -34,9 +34,9 @@
       </div>
 
       <div id="paginador-vistas" class="paginador-vistas" aria-label="Cambiar vista de burbujas" hidden>
-        <button type="button" id="btn-vista-prev" class="btn-tactico btn-vista-pag" aria-label="Vista anterior" title="Vista anterior"></button>
+        <button type="button" id="btn-vista-prev" class="btn-tactico btn-vista-pag" data-sonido-propio="true" aria-label="Vista anterior" title="Vista anterior"></button>
         <span id="indicador-vista" class="indicador-vista" aria-live="polite">1 / 2</span>
-        <button type="button" id="btn-vista-next" class="btn-tactico btn-vista-pag" aria-label="Vista siguiente" title="Vista siguiente"></button>
+        <button type="button" id="btn-vista-next" class="btn-tactico btn-vista-pag" data-sonido-propio="true" aria-label="Vista siguiente" title="Vista siguiente"></button>
       </div>
     </div>
   </header>
@@ -63,16 +63,23 @@
 </main>
 
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.6"></script>
-<script src="componentes/temas.js?v=2.6"></script>
-<script src="componentes/fondo.js?v=2.6"></script>
-<script src="componentes/radio.js?v=2.6"></script>
-<script src="componentes/personaje.js?v=2.6"></script>
-<script src="componentes/catalogo.js?v=2.6"></script>
-<script src="componentes/buscador.js?v=2.6"></script>
-<script src="componentes/footer.js?v=2.6"></script>
+<script src="componentes/iconos.js?v=2.8"></script>
+<script src="componentes/temas.js?v=2.8"></script>
+<script src="componentes/fondo.js?v=2.8"></script>
+<script src="componentes/radio.js?v=2.8"></script>
+<script src="componentes/personaje.js?v=2.8"></script>
+<script src="componentes/catalogo.js?v=2.8"></script>
+<script src="componentes/buscador.js?v=2.8"></script>
+<script src="componentes/footer.js?v=2.8"></script>
 <script>
 "use strict";
+var PERSONAJES_POR_VISTA = ["bob-esponja", "patricio"];
+
+function obtenerPersonajeDeVista(indiceVista) {
+  var idx = Math.max(0, indiceVista || 0) % PERSONAJES_POR_VISTA.length;
+  return PERSONAJES_POR_VISTA[idx];
+}
+
 function iniciarPortada() {
   if (window.DUtilsIconos) {
     var slotLupa = document.getElementById("portada-search-icon");
@@ -92,9 +99,15 @@ function iniciarPortada() {
   if (window.DUtilsRenderizarCatalogo) window.DUtilsRenderizarCatalogo("lista");
   if (window.DUtilsInicializarBuscador) window.DUtilsInicializarBuscador();
   if (window.DUtilsPersonaje && window.DUtilsPersonaje.montar) {
-    window.DUtilsPersonaje.montar("personaje-host", "bob-esponja");
+    window.DUtilsPersonaje.montar("personaje-host", obtenerPersonajeDeVista(0));
     if (window.DUtilsPersonaje.montarAdorno) {
-      window.DUtilsPersonaje.montarAdorno("escenario-adorno", "bob-esponja");
+      window.DUtilsPersonaje.montarAdorno("escenario-adorno", obtenerPersonajeDeVista(0));
+    }
+    if (window.DUtilsPersonaje.cambiarPersonaje) {
+      window.addEventListener("dutils:vista-cambiada", function (e) {
+        var vista = (e && e.detail && typeof e.detail.vista === "number") ? e.detail.vista : 0;
+        window.DUtilsPersonaje.cambiarPersonaje(obtenerPersonajeDeVista(vista));
+      });
     }
     var lista = document.getElementById("lista");
     if (lista) {

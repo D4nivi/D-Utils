@@ -71,6 +71,81 @@
           colorBordeIris: "#16618a"
         }
       ]
+    },
+    "patricio": {
+      id: "patricio",
+      nombre: "Patricio",
+      archivo: "patricio-dia.png",
+      archivosPorMomento: {
+        dia: "patricio-dia.png",
+        noche: "patricio-dia.png"
+      },
+      anchoBase: 1754,
+      altoBase: 1979,
+      // Tamaño visual respecto al contenedor .escenario-personaje (1 = 100%)
+      escalaAncho: 1.12,
+      modoOjos: "detras",
+      miradaReposo: { x: 0.35, y: 0.05 },
+      // Tiempo quieto (ms) para mirar la hamburguesa y duración (ms) de esa transición
+      mirarAdornoTrasInactividadMs: 1000,
+      duracionMiradaAdornoMs: 800,
+      adorno: {
+        archivo: "cangreburguer.png",
+        imagenesSecretas: [
+          "cangreburguer-secreta-1.png",
+          "cangreburguer-secreta-2.png",
+          "cangreburguer-secreta-3.png",
+          "cangreburguer-secreta-4.png"
+        ],
+        etiqueta: "Cangreburguer de Patricio",
+        efecto: "bobbing",
+        audio: {
+          normales: ["cangreburguer-1.mp3", "cangreburguer-2.mp3", "cangreburguer-3.mp3"],
+          secretos: ["cangreburguer-secreto-1.mp3", "cangreburguer-secreto-2.mp3", "cangreburguer-secreto-3.mp3"],
+          volumenNormal: 0.34,
+          volumenSecreto: 0.46
+        }
+      },
+      ojos: [
+        {
+          id: "izquierdo",
+          cx: 46.09,
+          cy: 38.82,
+          ancho: 11.9,
+          alto: 15.0,
+          radioEsclera: "36%",
+          tamanoIris: 33,
+          tamanoIrisAlto: 36,
+          // Sesgo hacia el centro ("nariz") y amplitud del recorrido
+          centroX: 16,
+          centroY: 4,
+          maxDespX: 25,
+          maxDespY: 22,
+          // Límites absolutos (% de la cuenca): minY = techo bajo el párpado
+          limites: { minX: -34, maxX: 23, minY: -8, maxY: 25 },
+          reposo: { x: 0.35, y: 0.05 },
+          irisArchivo: "iris-patricio.png"
+        },
+        {
+          id: "derecho",
+          cx: 56.98,
+          cy: 38.85,
+          ancho: 11.7,
+          alto: 15.0,
+          radioEsclera: "36%",
+          tamanoIris: 33,
+          tamanoIrisAlto: 36,
+          // Sesgo hacia el centro ("nariz") y amplitud del recorrido
+          centroX: -16,
+          centroY: 4,
+          maxDespX: 25,
+          maxDespY: 22,
+          // Límites absolutos (% de la cuenca): minY = techo bajo el párpado
+          limites: { minX: -23, maxX: 14, minY: -8, maxY: 25 },
+          reposo: { x: -0.35, y: 0.05 },
+          irisArchivo: "iris-patricio.png"
+        }
+      ]
     }
   };
 
@@ -88,6 +163,21 @@
   var objetivoPuntero = null; // { x, y } en coordenadas de viewport
   var estadoOjos = [];        // [{ curX, curY, targetX, targetY }]
   var ultimoIndiceAudioAdorno = -1;
+  var ultimoIndiceAudioSecreto = -1;
+  var ultimoIndiceImagenSecreta = -1;
+  var timerInactividad = null;
+  var timerCambioPersonaje = null;
+  var timerCambioAdorno = null;
+  var enIdleAdorno = false;
+  var idleAnimInicioMs = 0;
+  var idleAnimOrigen = [];
+
+  // Estado compartido del adorno interactivo (se reinicia al cambiar de personaje)
+  var estadoAdorno = {
+    clics: 0,
+    metaSecreta: 10 + Math.floor(Math.random() * 10), // Entre 10 y 20 clics
+    enSecretoVisual: false
+  };
 
   function rutaPersonajeImg(personajeId) {
     var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
@@ -127,10 +217,17 @@
 
     var esclera = document.createElement("div");
     esclera.className = "personaje-esclera";
+    if (ojoCfg.radioEsclera) {
+      esclera.style.borderRadius = ojoCfg.radioEsclera;
+    }
 
     var iris = document.createElement("div");
     iris.className = "personaje-iris";
     iris.style.width = ojoCfg.tamanoIris + "%";
+    if (ojoCfg.tamanoIrisAlto) {
+      iris.style.height = ojoCfg.tamanoIrisAlto + "%";
+      iris.style.aspectRatio = "auto";
+    }
 
     var archivoIris = resolverArchivoIris(ojoCfg, momento);
     var imgIris = null;
@@ -164,8 +261,14 @@
 
     var debugRango = document.createElement("div");
     debugRango.className = "personaje-debug-rango";
-    debugRango.style.width = (ojoCfg.maxDespX * 2) + "%";
-    debugRango.style.height = (ojoCfg.maxDespY * 2) + "%";
+    var rMinX = (ojoCfg.limites && typeof ojoCfg.limites.minX === "number") ? ojoCfg.limites.minX : -ojoCfg.maxDespX;
+    var rMaxX = (ojoCfg.limites && typeof ojoCfg.limites.maxX === "number") ? ojoCfg.limites.maxX : ojoCfg.maxDespX;
+    var rMinY = (ojoCfg.limites && typeof ojoCfg.limites.minY === "number") ? ojoCfg.limites.minY : -ojoCfg.maxDespY;
+    var rMaxY = (ojoCfg.limites && typeof ojoCfg.limites.maxY === "number") ? ojoCfg.limites.maxY : ojoCfg.maxDespY;
+    debugRango.style.left = (50 + (rMinX + rMaxX) * 0.5) + "%";
+    debugRango.style.top = (50 + (rMinY + rMaxY) * 0.5) + "%";
+    debugRango.style.width = (rMaxX - rMinX) + "%";
+    debugRango.style.height = (rMaxY - rMinY) + "%";
     debugEl.appendChild(debugRango);
 
     return {
@@ -177,13 +280,32 @@
     };
   }
 
+  function limitarDesplazamientoOjo(cfg, x, y) {
+    var lim = cfg.limites;
+    var minX = (lim && typeof lim.minX === "number") ? lim.minX : -cfg.maxDespX;
+    var maxX = (lim && typeof lim.maxX === "number") ? lim.maxX : cfg.maxDespX;
+    var minY = (lim && typeof lim.minY === "number") ? lim.minY : -cfg.maxDespY;
+    var maxY = (lim && typeof lim.maxY === "number") ? lim.maxY : cfg.maxDespY;
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y))
+    };
+  }
+
   function calcularObjetivoReposo() {
     var reposoBase = (personajeActual && personajeActual.miradaReposo) || { x: 0, y: 0 };
     for (var i = 0; i < ojosDOM.length; i++) {
       var cfg = ojosDOM[i].cfg;
       var reposoOjo = cfg.reposo || reposoBase;
-      estadoOjos[i].targetX = reposoOjo.x * cfg.maxDespX;
-      estadoOjos[i].targetY = reposoOjo.y * cfg.maxDespY;
+      var baseX = typeof cfg.centroX === "number" ? cfg.centroX : 0;
+      var baseY = typeof cfg.centroY === "number" ? cfg.centroY : 0;
+      var acotado = limitarDesplazamientoOjo(
+        cfg,
+        baseX + reposoOjo.x * cfg.maxDespX,
+        baseY + reposoOjo.y * cfg.maxDespY
+      );
+      estadoOjos[i].targetX = acotado.x;
+      estadoOjos[i].targetY = acotado.y;
     }
   }
 
@@ -196,9 +318,12 @@
 
     for (var i = 0; i < ojosDOM.length; i++) {
       var item = ojosDOM[i];
+      var cfg = item.cfg;
       var rect = item.cuenca.getBoundingClientRect();
       if (!rect.width || !rect.height) continue;
 
+      var baseX = typeof cfg.centroX === "number" ? cfg.centroX : 0;
+      var baseY = typeof cfg.centroY === "number" ? cfg.centroY : 0;
       var centroX = rect.left + rect.width * 0.5;
       var centroY = rect.top + rect.height * 0.5;
       var dx = px - centroX;
@@ -206,45 +331,75 @@
       var dist = Math.hypot(dx, dy);
 
       if (dist < 0.001) {
-        estadoOjos[i].targetX = 0;
-        estadoOjos[i].targetY = 0;
+        var centroAcotado = limitarDesplazamientoOjo(cfg, baseX, baseY);
+        estadoOjos[i].targetX = centroAcotado.x;
+        estadoOjos[i].targetY = centroAcotado.y;
         continue;
       }
 
-      // Respuesta suave: escala progresiva cerca del ojo y límite elíptico dentro de la cuenca
+      // Respuesta suave: escala progresiva cerca del ojo y límite dentro de la cuenca
       var radioReferencia = Math.max(120, Math.min(window.innerWidth, window.innerHeight) * 0.24);
       var intensidad = Math.tanh(dist / radioReferencia);
       var nx = dx / dist;
       var ny = dy / dist;
 
-      estadoOjos[i].targetX = nx * intensidad * item.cfg.maxDespX;
-      estadoOjos[i].targetY = ny * intensidad * item.cfg.maxDespY;
+      var acotado = limitarDesplazamientoOjo(
+        cfg,
+        baseX + nx * intensidad * cfg.maxDespX,
+        baseY + ny * intensidad * cfg.maxDespY
+      );
+      estadoOjos[i].targetX = acotado.x;
+      estadoOjos[i].targetY = acotado.y;
     }
   }
 
   function aplicarTransformacionesOjos(instantaneo) {
     var seguirAnimando = false;
+    var duracionIdle = (enIdleAdorno && personajeActual && personajeActual.duracionMiradaAdornoMs) || 0;
+    var usarAnimacionIdle = !instantaneo && enIdleAdorno && duracionIdle > 0 && idleAnimOrigen.length === ojosDOM.length;
+    var tIdle = 1;
+    var easeIdle = 1;
+
+    if (usarAnimacionIdle) {
+      var ahora = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      tIdle = Math.min(1, Math.max(0, (ahora - idleAnimInicioMs) / duracionIdle));
+      easeIdle = tIdle < 0.5
+        ? 2 * tIdle * tIdle
+        : 1 - Math.pow(-2 * tIdle + 2, 2) / 2;
+      if (tIdle < 1) {
+        seguirAnimando = true;
+      }
+    }
+
     var factor = instantaneo ? 1 : 0.24;
 
     for (var i = 0; i < ojosDOM.length; i++) {
       var est = estadoOjos[i];
       var cfg = ojosDOM[i].cfg;
-      var diffX = est.targetX - est.curX;
-      var diffY = est.targetY - est.curY;
 
-      if (instantaneo || (Math.abs(diffX) < 0.05 && Math.abs(diffY) < 0.05)) {
-        est.curX = est.targetX;
-        est.curY = est.targetY;
+      if (usarAnimacionIdle) {
+        var origen = idleAnimOrigen[i];
+        est.curX = origen.x + (est.targetX - origen.x) * easeIdle;
+        est.curY = origen.y + (est.targetY - origen.y) * easeIdle;
       } else {
-        est.curX += diffX * factor;
-        est.curY += diffY * factor;
-        seguirAnimando = true;
+        var diffX = est.targetX - est.curX;
+        var diffY = est.targetY - est.curY;
+
+        if (instantaneo || (Math.abs(diffX) < 0.05 && Math.abs(diffY) < 0.05)) {
+          est.curX = est.targetX;
+          est.curY = est.targetY;
+        } else {
+          est.curX += diffX * factor;
+          est.curY += diffY * factor;
+          seguirAnimando = true;
+        }
       }
 
       // translate(%) es relativo al tamaño del propio iris; convertimos desde % de la cuenca
-      var escalaIris = 100 / (cfg.tamanoIris || 38);
-      var tx = est.curX * escalaIris;
-      var ty = est.curY * escalaIris;
+      var escalaIrisX = 100 / (cfg.tamanoIris || 38);
+      var escalaIrisY = 100 / (cfg.tamanoIrisAlto || cfg.tamanoIris || 38);
+      var tx = est.curX * escalaIrisX;
+      var ty = est.curY * escalaIrisY;
 
       ojosDOM[i].iris.style.transform =
         "translate(calc(-50% + " + tx.toFixed(2) + "%), calc(-50% + " + ty.toFixed(2) + "%))";
@@ -253,10 +408,67 @@
     return seguirAnimando;
   }
 
+  function paginaConFoco() {
+    if (document.hidden) return false;
+    if (typeof document.hasFocus === "function") {
+      return document.hasFocus();
+    }
+    return true;
+  }
+
+  function limpiarTemporizadorInactividad() {
+    if (timerInactividad) {
+      window.clearTimeout(timerInactividad);
+      timerInactividad = null;
+    }
+  }
+
+  function aplicarMiradaHaciaAdorno() {
+    if (!ojosDOM.length || reducirMovimientoActivo()) return;
+    if (adornoHostActual && !adornoHostActual.hidden) {
+      var rect = adornoHostActual.getBoundingClientRect();
+      if (rect.width || rect.height) {
+        actualizarObjetivosDesdePuntero(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+        return;
+      }
+    }
+    for (var i = 0; i < ojosDOM.length; i++) {
+      var cfg = ojosDOM[i].cfg;
+      var baseX = typeof cfg.centroX === "number" ? cfg.centroX : 0;
+      var acotado = limitarDesplazamientoOjo(cfg, baseX, -0.85 * cfg.maxDespY);
+      estadoOjos[i].targetX = acotado.x;
+      estadoOjos[i].targetY = acotado.y;
+    }
+  }
+
+  function programarInactividadAdorno() {
+    limpiarTemporizadorInactividad();
+    if (!personajeActual || !personajeActual.mirarAdornoTrasInactividadMs) return;
+    if (!objetivoPuntero || !paginaConFoco() || reducirMovimientoActivo()) return;
+
+    timerInactividad = window.setTimeout(function () {
+      timerInactividad = null;
+      if (!personajeActual || !personajeActual.mirarAdornoTrasInactividadMs) return;
+      if (!objetivoPuntero || !paginaConFoco() || reducirMovimientoActivo()) return;
+
+      idleAnimInicioMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      idleAnimOrigen = estadoOjos.map(function (est) {
+        return { x: est.curX, y: est.curY };
+      });
+      enIdleAdorno = true;
+      aplicarMiradaHaciaAdorno();
+      programarActualizacion();
+    }, personajeActual.mirarAdornoTrasInactividadMs);
+  }
+
   function pasoAnimacion() {
     animId = null;
-    if (objetivoPuntero && !reducirMovimientoActivo()) {
-      actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
+    if (!reducirMovimientoActivo()) {
+      if (enIdleAdorno && paginaConFoco()) {
+        aplicarMiradaHaciaAdorno();
+      } else if (objetivoPuntero) {
+        actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
+      }
     }
     var continuar = aplicarTransformacionesOjos(false);
     if (continuar) {
@@ -296,18 +508,31 @@
   }
 
   function onPointerMove(e) {
+    enIdleAdorno = false;
     objetivoPuntero = { x: e.clientX, y: e.clientY };
     programarActualizacion();
+    programarInactividadAdorno();
   }
 
   function onPointerLeave() {
+    limpiarTemporizadorInactividad();
+    enIdleAdorno = false;
     objetivoPuntero = null;
     calcularObjetivoReposo();
     programarActualizacion();
   }
 
+  function onVisibilityChange() {
+    if (document.hidden) {
+      onPointerLeave();
+    }
+  }
+
   function onResize() {
-    if (objetivoPuntero) {
+    if (enIdleAdorno && paginaConFoco()) {
+      aplicarMiradaHaciaAdorno();
+      programarActualizacion();
+    } else if (objetivoPuntero) {
       actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
       programarActualizacion();
     }
@@ -320,6 +545,7 @@
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave, { passive: true });
     window.addEventListener("blur", onPointerLeave, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("dutils:bob-momento-cambiado", actualizarMomentoVisual);
 
@@ -327,6 +553,8 @@
     if (mediaReducirMovimiento && mediaReducirMovimiento.addEventListener) {
       mediaReducirMovimiento.addEventListener("change", function () {
         if (reducirMovimientoActivo()) {
+          limpiarTemporizadorInactividad();
+          enIdleAdorno = false;
           objetivoPuntero = null;
           calcularObjetivoReposo();
           aplicarTransformacionesOjos(true);
@@ -335,10 +563,12 @@
     }
   }
 
-  function renderizarPersonaje(id) {
+  function renderizarPersonaje(id, animarEntrada) {
     if (!hostActual) return null;
     var cfg = PERSONAJES[id] || PERSONAJES["bob-esponja"];
     personajeActual = cfg;
+    limpiarTemporizadorInactividad();
+    enIdleAdorno = false;
 
     if (animId) {
       window.cancelAnimationFrame(animId);
@@ -353,10 +583,19 @@
     var baseRuta = rutaPersonajeImg(cfg.id);
     var escena = document.createElement("div");
     escena.className = "personaje-escena modo-ojos-" + (cfg.modoOjos || "detras");
+    if (animarEntrada && !reducirMovimientoActivo()) {
+      escena.classList.add("cambiando-entrada");
+      window.setTimeout(function () {
+        escena.classList.remove("cambiando-entrada");
+      }, 360);
+    }
     if (modoDepuracion) {
       escena.classList.add("depurar-ojos");
     }
     escena.style.aspectRatio = cfg.anchoBase + " / " + cfg.altoBase;
+    if (cfg.escalaAncho) {
+      escena.style.width = (cfg.escalaAncho * 100) + "%";
+    }
     escena.setAttribute("data-personaje", cfg.id);
     escena.setAttribute("aria-hidden", "true");
 
@@ -399,14 +638,40 @@
     hostActual.appendChild(escena);
     escenaEl = escena;
 
-    calcularObjetivoReposo();
+    if (objetivoPuntero && !reducirMovimientoActivo()) {
+      actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
+      programarInactividadAdorno();
+    } else {
+      calcularObjetivoReposo();
+    }
     aplicarTransformacionesOjos(true);
     actualizarAdornoPersonaje(cfg);
     return escena;
   }
 
+  function fijarImagenAdorno(cfg, archivo) {
+    if (!adornoHostActual || !cfg || !archivo) return;
+    var img = adornoHostActual.querySelector(".adorno-img");
+    var src = rutaPersonajeImg(cfg.id) + archivo;
+    if (img) {
+      img.src = src;
+    } else {
+      var nuevaImg = document.createElement("img");
+      nuevaImg.className = "adorno-img";
+      nuevaImg.src = src;
+      nuevaImg.alt = "";
+      nuevaImg.draggable = false;
+      adornoHostActual.innerHTML = "";
+      adornoHostActual.appendChild(nuevaImg);
+    }
+  }
+
   function actualizarAdornoPersonaje(cfg) {
     if (!adornoHostActual || !cfg) return;
+    estadoAdorno.clics = 0;
+    estadoAdorno.enSecretoVisual = false;
+    estadoAdorno.metaSecreta = 10 + Math.floor(Math.random() * 10);
+
     var adornoCfg = cfg.adorno;
     if (!adornoCfg) {
       adornoHostActual.hidden = true;
@@ -418,16 +683,19 @@
     adornoHostActual.setAttribute("data-efecto", adornoCfg.efecto || "bobbing");
     adornoHostActual.setAttribute("aria-label", adornoCfg.etiqueta || cfg.nombre);
     if (adornoCfg.archivo) {
-      var imgAdorno = document.createElement("img");
-      imgAdorno.className = "adorno-img";
-      imgAdorno.src = rutaPersonajeImg(cfg.id) + adornoCfg.archivo;
-      imgAdorno.alt = "";
-      imgAdorno.draggable = false;
       adornoHostActual.innerHTML = "";
-      adornoHostActual.appendChild(imgAdorno);
+      fijarImagenAdorno(cfg, adornoCfg.archivo);
     } else if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
       adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
     }
+  }
+
+  function elegirIndiceSinRepetir(longitud, ultimoIndice) {
+    var indice = Math.floor(Math.random() * longitud);
+    if (longitud > 1 && indice === ultimoIndice) {
+      indice = (indice + 1 + Math.floor(Math.random() * (longitud - 1))) % longitud;
+    }
+    return indice;
   }
 
   function reproducirAudioAdorno(cfg, esSecreto) {
@@ -436,20 +704,29 @@
 
     var audioCfg = cfg && cfg.adorno && cfg.adorno.audio;
     if (audioCfg && typeof audioApi.reproducirArchivo === "function") {
-      if (esSecreto && audioCfg.secreto) {
-        audioApi.reproducirArchivo(
-          "personajes/" + cfg.id + "/audio/" + audioCfg.secreto,
-          typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46
-        );
-        return;
+      if (esSecreto) {
+        var listaSecretos = Array.isArray(audioCfg.secretos) ? audioCfg.secretos : [];
+        if (listaSecretos.length > 0) {
+          var idxSec = elegirIndiceSinRepetir(listaSecretos.length, ultimoIndiceAudioSecreto);
+          ultimoIndiceAudioSecreto = idxSec;
+          audioApi.reproducirArchivo(
+            "personajes/" + cfg.id + "/audio/" + listaSecretos[idxSec],
+            typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46
+          );
+          return;
+        }
+        if (audioCfg.secreto) {
+          audioApi.reproducirArchivo(
+            "personajes/" + cfg.id + "/audio/" + audioCfg.secreto,
+            typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46
+          );
+          return;
+        }
       }
 
       var listaNormales = Array.isArray(audioCfg.normales) ? audioCfg.normales : [];
       if (listaNormales.length > 0) {
-        var indice = Math.floor(Math.random() * listaNormales.length);
-        if (listaNormales.length > 1 && indice === ultimoIndiceAudioAdorno) {
-          indice = (indice + 1 + Math.floor(Math.random() * (listaNormales.length - 1))) % listaNormales.length;
-        }
+        var indice = elegirIndiceSinRepetir(listaNormales.length, ultimoIndiceAudioAdorno);
         ultimoIndiceAudioAdorno = indice;
         audioApi.reproducirArchivo(
           "personajes/" + cfg.id + "/audio/" + listaNormales[indice],
@@ -479,24 +756,50 @@
     if (!el.getAttribute("data-adorno-vinculado")) {
       el.setAttribute("data-adorno-vinculado", "1");
       var timerTocado = null;
-      var clicsAdorno = 0;
-      var metaSecreta = 10 + Math.floor(Math.random() * 10); // Entre 10 y 20 clics
 
       el.addEventListener("click", function () {
-        clicsAdorno++;
-        var esSecreto = clicsAdorno >= metaSecreta;
         var cfgActivo = personajeActual || cfgInicial;
+        var adornoCfg = cfgActivo && cfgActivo.adorno;
+        var tieneImagenesSecretas = !!(
+          adornoCfg &&
+          Array.isArray(adornoCfg.imagenesSecretas) &&
+          adornoCfg.imagenesSecretas.length > 0
+        );
 
-        el.classList.remove("adorno-tocado", "adorno-secreto");
-        void el.offsetWidth;
-        el.classList.add(esSecreto ? "adorno-secreto" : "adorno-tocado");
+        enIdleAdorno = false;
         mirarHaciaElemento(el);
+        programarInactividadAdorno();
 
-        reproducirAudioAdorno(cfgActivo, esSecreto);
+        if (tieneImagenesSecretas && estadoAdorno.enSecretoVisual) {
+          estadoAdorno.enSecretoVisual = false;
+          estadoAdorno.clics = 0;
+          estadoAdorno.metaSecreta = 10 + Math.floor(Math.random() * 10);
+          fijarImagenAdorno(cfgActivo, adornoCfg.archivo);
 
-        if (esSecreto) {
-          clicsAdorno = 0;
-          metaSecreta = 15 + Math.floor(Math.random() * 16);
+          el.classList.remove("adorno-tocado", "adorno-secreto");
+          void el.offsetWidth;
+          el.classList.add("adorno-tocado");
+          reproducirAudioAdorno(cfgActivo, false);
+        } else {
+          estadoAdorno.clics++;
+          var esSecreto = estadoAdorno.clics >= estadoAdorno.metaSecreta;
+
+          el.classList.remove("adorno-tocado", "adorno-secreto");
+          void el.offsetWidth;
+          el.classList.add(esSecreto ? "adorno-secreto" : "adorno-tocado");
+          reproducirAudioAdorno(cfgActivo, esSecreto);
+
+          if (esSecreto) {
+            if (tieneImagenesSecretas) {
+              var idxImg = elegirIndiceSinRepetir(adornoCfg.imagenesSecretas.length, ultimoIndiceImagenSecreta);
+              ultimoIndiceImagenSecreta = idxImg;
+              fijarImagenAdorno(cfgActivo, adornoCfg.imagenesSecretas[idxImg]);
+              estadoAdorno.enSecretoVisual = true;
+            } else {
+              estadoAdorno.clics = 0;
+              estadoAdorno.metaSecreta = 15 + Math.floor(Math.random() * 16);
+            }
+          }
         }
 
         if (timerTocado) window.clearTimeout(timerTocado);
@@ -525,13 +828,48 @@
 
   function cambiarPersonaje(personajeId) {
     if (!hostActual) return null;
-    return renderizarPersonaje(personajeId);
+    var destinoId = PERSONAJES[personajeId] ? personajeId : "bob-esponja";
+    if (personajeActual && personajeActual.id === destinoId) {
+      return escenaEl;
+    }
+
+    if (timerCambioPersonaje) {
+      window.clearTimeout(timerCambioPersonaje);
+      timerCambioPersonaje = null;
+    }
+    if (timerCambioAdorno) {
+      window.clearTimeout(timerCambioAdorno);
+      timerCambioAdorno = null;
+    }
+
+    if (!escenaEl || reducirMovimientoActivo()) {
+      return renderizarPersonaje(destinoId, false);
+    }
+
+    escenaEl.classList.remove("cambiando-entrada");
+    escenaEl.classList.add("cambiando-salida");
+
+    if (adornoHostActual && !adornoHostActual.hidden) {
+      adornoHostActual.classList.remove("cambiando-adorno");
+      void adornoHostActual.offsetWidth;
+      adornoHostActual.classList.add("cambiando-adorno");
+      timerCambioAdorno = window.setTimeout(function () {
+        if (adornoHostActual) adornoHostActual.classList.remove("cambiando-adorno");
+      }, 360);
+    }
+
+    timerCambioPersonaje = window.setTimeout(function () {
+      timerCambioPersonaje = null;
+      renderizarPersonaje(destinoId, true);
+    }, 180);
+    return escenaEl;
   }
 
   function mirarHaciaElemento(el) {
     if (!el || !ojosDOM.length || reducirMovimientoActivo()) return;
     var rect = el.getBoundingClientRect();
     if (!rect.width && !rect.height) return;
+    enIdleAdorno = false;
     objetivoPuntero = {
       x: rect.left + rect.width * 0.5,
       y: rect.top + rect.height * 0.5
@@ -540,6 +878,8 @@
   }
 
   function centrarMirada() {
+    limpiarTemporizadorInactividad();
+    enIdleAdorno = false;
     objetivoPuntero = null;
     calcularObjetivoReposo();
     programarActualizacion();

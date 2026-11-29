@@ -11,30 +11,30 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
 
 ## Estructura y arquitectura
 
-- `index.html` raíz es el lanzador con buscador, filtros y tarjetas dinámicas.
+- `index.html` raíz es el lanzador con buscador, filtros, paginación en vistas de 6 burbujas y cambio dinámico de personaje por vista (`PERSONAJES_POR_VISTA` vía `dutils:vista-cambiada`).
 - `pages/` contiene todas las herramientas modulares y subaplicaciones (cada una en su propia carpeta autocontenida).
 - `assets/css/` contiene las hojas de estilo de cimientos y variables globales:
   - `base.css`: reset de estilos, fuentes `@font-face`, etiquetas HTML base, maquetación estructural y orquestador de submódulos mediante `@import`. Carga Rubik y `Spongeboy Me Bob` (`spongeboy-me-bob.ttf`) vía `url("../fonts/...")`. Excluye `U+0049` (`I` mayúscula) en `Spongeboy Me Bob` mediante `unicode-range` para que `I` use `Rubik` sin punto superior.
   - `temas.css`: variables CSS globales del tema único **Bob Esponja** en variantes Día (`:root`, 7:00–18:59) y Noche (`:root[data-bob-momento="noche"]`, 19:00–6:59).
   - `tactico-ui.css`: primitivas y controles UI comunes (botones, badges, interruptores, selects, paneles de control).
-  - `portada.css`: cabecera compacta, escenario a altura de pantalla sin scroll vertical en escritorio, constelación de 6 burbujas en arco con onda sinusoidal, vista de detalle al hover, explosión al clic y adorno interactivo.
+  - `portada.css`: cabecera compacta, escenario a altura de pantalla sin scroll vertical en escritorio, constelación de 6 burbujas en arco con onda sinusoidal, vista de detalle al hover, explosión al clic, transición en oleada al cambiar de vista y adorno interactivo.
   - `animaciones.css`: transiciones y animaciones de interfaz.
 - `assets/img/` contiene las imágenes globales compartidas en todo el sitio (`conch-street-day.webp`, `conch-street-night.webp`, `burbujas.gif`) y la subcarpeta `assets/img/previews-burbujas/` con las miniaturas de cada utilidad identificadas por su nombre (`<id>.jpg` o `<id>.png`).
 - `assets/audio/` contiene la pista de radio (`freakyMenu.ogg`) y la subcarpeta `assets/audio/burbujas/` con los efectos globales de las burbujas (`burbujas-1..7.mp3`, `pop-burbuja.mp3`, `burbujas-transicion.mp3`).
-- `assets/personajes/<personaje>/` aloja los recursos específicos de cada personaje de la portada (por ejemplo `assets/personajes/bob-esponja/`):
-  - `img/`: sprites del personaje (incluidas variantes Día/Noche si aplican), capas de iris y el objeto interactivo superior (en `bob-esponja`, `corazon.png`).
-  - `audio/`: efectos de sonido propios del personaje y su objeto interactivo (en `bob-esponja`, `corazon-1..3.mp3` y `corazon-secreto.mp3`).
+- `assets/personajes/<personaje>/` aloja los recursos específicos de cada personaje de la portada (por ejemplo `bob-esponja` y `patricio`):
+  - `img/`: sprites del personaje (incluidas variantes Día/Noche si aplican), capas de iris, el objeto interactivo superior (ej. `corazon.png`, `cangreburguer.png`) y sus variantes secretas si las hubiera (`cangreburguer-secreta-1..4.png`).
+  - `audio/`: efectos de sonido propios del personaje y su objeto interactivo (ej. `corazon-1..3.mp3`, `corazon-secreto.mp3`, `cangreburguer-1..3.mp3`, `cangreburguer-secreto-1..3.mp3`).
 - `assets/base.js` se carga en el `<head>` **sin** atributo `defer`: establece `data-bob-momento` (`dia` o `noche`) antes del primer renderizado para evitar parpadeos visuales (FOUC), inyecta el esqueleto y los slots de la barra superior (control Día/Noche `#tema-host`, efectos de audio con Web Audio API, host de radio) y gestiona los atajos de teclado globales (`/`, `Esc`, `M`, `R`). Centraliza volúmenes en `VOLUMEN_AUDIO` (`escalaGlobal` + efectos MP3 en `assets/audio/burbujas/`), expone `DUtils.audio.reproducirArchivo(...)` para archivos bajo `assets/` y respeta `data-sonido-propio="true"` para no duplicar sonidos sintéticos en elementos con audio propio.
   NO añadas componentes completos aquí; extrae los componentes compartidos a `componentes/` y los específicos de herramientas a `pages/<carpeta>/`.
 - `componentes/` aloja módulos JavaScript reutilizables compartidos entre múltiples páginas, con sus respectivas hojas de estilo en `componentes/css/`:
   - `css/bob-esponja.css`: piel visual completa (fondos de Conch Street en `assets/img/`, botones estampados de piña/arena/cielo/esponja, tipografía y exclusiones de legibilidad como `.sym-btn`).
   - `temas.js`: conmutador `Auto / Día / Noche` de Conch Street (`window.DUtilsTemas`).
-  - `personaje.js` / `css/personaje.css`: personaje central con seguimiento ocular por coordenadas, carga de recursos desde `assets/personajes/<personaje>/` (`img/` y `audio/`), variantes Día/Noche sincronizadas vía `dutils:bob-momento-cambiado`, mirada en reposo por ojo (`reposo`), calibración (`?debugOjos=1`) y adorno interactivo configurable (`montarAdorno` y `data-efecto`).
+  - `personaje.js` / `css/personaje.css`: personaje central con seguimiento ocular por coordenadas, carga de recursos desde `assets/personajes/<personaje>/` (`img/` y `audio/`), variantes Día/Noche sincronizadas vía `dutils:bob-momento-cambiado`, ojos ovalados (`tamanoIrisAlto`, `radioEsclera`), sesgo y límites por ojo (`centroX`/`centroY`, `limites: { minX, maxX, minY, maxY }`), escala visual (`escalaAncho`), mirada al adorno tras inactividad con ratón y foco activos (`mirarAdornoTrasInactividadMs`, `duracionMiradaAdornoMs`), calibración (`?debugOjos=1`) y adorno interactivo configurable (`montarAdorno`, `data-efecto`, `imagenesSecretas` alternables y audios normales/secretos).
   - `catalogo.js`: array central de herramientas y renderizador de tarjetas (`window.DUtilsCatalogo`).
   - `iconos.js`: diccionario de iconos SVG de UI e imágenes estáticas de previsualización (`window.DUtilsIconos`). Todos los SVGs pertenecen a este archivo; nunca insertes SVGs directamente en otros scripts.
   - `fondo.js`: motor de burbujas ascendentes en `<canvas>` transparente y transición de entrada con `burbujas.gif` (`window.DUtilsFondo`).
   - `radio.js` / `css/radio.css`: reproductor de radio integrado (`window.DUtilsRadio`).
-  - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro, estado vacío, paginación en vistas de 6 burbujas e interacciones de la constelación (deriva caótica, retardo de hover, repulsión de vecinas y explosión al clic).
+  - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro, estado vacío, paginación en vistas de 6 burbujas (botones `‹`/`›`, rueda del ratón en escritorio y flechas `←`/`→` con transición en oleada y evento `dutils:vista-cambiada`) e interacciones de la constelación (deriva caótica, retardo de hover, repulsión de vecinas y explosión al clic).
   - `css/modal.css`: ventanas modales y popups (`.modal-overlay`, `.modal-card`).
   - `footer.js` / `css/footer.css`: pie de página y atajos interactivos (`window.DUtilsFooter`).
   - `dropzone.js` / `css/dropzone.css`: panel común de arrastre y subida de archivos parametrizable (`window.DUtilsDropzone`).

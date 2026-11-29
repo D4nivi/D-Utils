@@ -14,7 +14,7 @@
   function leerLS(clave) {
     try { return localStorage.getItem(clave); } catch (e) { return null; }
   }
-  function guardarLS(valor, clave) {
+  function guardarLS(clave, valor) {
     try { localStorage.setItem(clave, valor); } catch (e) {}
   }
 
@@ -30,12 +30,19 @@
 
   var modoBob = normalizarModoBob(leerLS(CLAVE_BOB_MODO));
 
-  function aplicarMomentoBob() {
+  function aplicarMomentoBob(emitirEvento) {
+    if (window.DUtils && typeof window.DUtils.aplicarMomentoBob === "function") {
+      return window.DUtils.aplicarMomentoBob(modoBob, emitirEvento);
+    }
+    var previo = raiz.getAttribute("data-bob-momento");
     var momento = (modoBob === "auto") ? calcularMomentoPorHora() : modoBob;
     raiz.setAttribute("data-bob-momento", momento);
+    if (emitirEvento === true || (emitirEvento === "si-cambia" && previo !== momento)) {
+      window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", { detail: { modo: modoBob, momento: momento } }));
+    }
     return momento;
   }
-  aplicarMomentoBob();
+  aplicarMomentoBob(false);
 
   var hostEl = null;
   var btnMomentoEl = null;
@@ -43,14 +50,13 @@
 
   function fijarModoBob(nuevoModo, conSonido) {
     modoBob = normalizarModoBob(nuevoModo);
-    guardarLS(modoBob, CLAVE_BOB_MODO);
-    var momento = aplicarMomentoBob();
+    guardarLS(CLAVE_BOB_MODO, modoBob);
+    aplicarMomentoBob(true);
     actualizarBotonMomento();
 
     if (conSonido && window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
       window.DUtils.audio.click();
     }
-    window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", { detail: { modo: modoBob, momento: momento } }));
   }
 
   function siguienteModoBob() {
@@ -61,7 +67,7 @@
 
   function actualizarBotonMomento() {
     if (!btnMomentoEl) return;
-    var momento = aplicarMomentoBob();
+    var momento = aplicarMomentoBob(false);
     var iconoId = modoBob === "auto" ? "reloj" : (momento === "dia" ? "sol" : "luna");
     var iconoHtml = (window.DUtilsIconos && window.DUtilsIconos[iconoId]) || "";
     var texto = modoBob === "auto"
@@ -93,10 +99,9 @@
       temporizadorHora = window.setInterval(function () {
         if (modoBob === "auto") {
           var previo = raiz.getAttribute("data-bob-momento");
-          var actual = aplicarMomentoBob();
+          var actual = aplicarMomentoBob("si-cambia");
           if (actual !== previo) {
             actualizarBotonMomento();
-            window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", { detail: { modo: modoBob, momento: actual } }));
           }
         }
       }, 60000);

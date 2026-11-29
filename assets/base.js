@@ -48,14 +48,22 @@
     return (hora >= 7 && hora < 19) ? "dia" : "noche";
   }
 
-  function aplicarMomentoBob(modo) {
+  function aplicarMomentoBob(modo, emitirEvento) {
     var m = (modo === "dia" || modo === "noche") ? modo : "auto";
+    var previo = raiz.getAttribute("data-bob-momento");
     var momento = resolverMomentoBob(m);
     raiz.setAttribute("data-bob-momento", momento);
+
+    var debeEmitir = emitirEvento === true || (emitirEvento === "si-cambia" && previo !== momento);
+    if (debeEmitir && typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", {
+        detail: { modo: m, momento: momento }
+      }));
+    }
     return momento;
   }
 
-  aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto");
+  aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto", false);
 
   // Favicon (relativo a assets/)
   try {
@@ -143,9 +151,7 @@
     escalaGlobal: 0.7,
     burbujaHover: 0.15,
     transicionBurbujas: 0.48,
-    popBurbuja: 0.45,
-    corazon: 0.32,
-    corazonSecreto: 0.46
+    popBurbuja: 0.45
   };
 
   function obtenerAudioContext() {
@@ -218,7 +224,6 @@
   };
 
   var ultimoIndiceBurbuja = -1;
-  var ultimoIndiceCorazon = -1;
   var audioTransicionActual = null;
 
   function reproducirArchivoAudio(rutaRelativa, volumenBase) {
@@ -250,21 +255,6 @@
   function reproducirPopBurbuja() {
     if (!sonidoActivo) return;
     reproducirArchivoAudio("audio/burbujas/pop-burbuja.mp3", VOLUMEN_AUDIO.popBurbuja);
-  }
-
-  function reproducirCorazonNormal() {
-    if (!sonidoActivo) return;
-    var indice = Math.floor(Math.random() * 3);
-    if (indice === ultimoIndiceCorazon) {
-      indice = (indice + 1 + Math.floor(Math.random() * 2)) % 3;
-    }
-    ultimoIndiceCorazon = indice;
-    reproducirArchivoAudio("personajes/bob-esponja/audio/corazon-" + (indice + 1) + ".mp3", VOLUMEN_AUDIO.corazon);
-  }
-
-  function reproducirCorazonSecreto() {
-    if (!sonidoActivo) return;
-    reproducirArchivoAudio("personajes/bob-esponja/audio/corazon-secreto.mp3", VOLUMEN_AUDIO.corazonSecreto);
   }
 
   function reproducirTransicionBurbujasAudio() {
@@ -313,8 +303,6 @@
       tecleo: Sonidos.tecleo,
       pop: reproducirPopBurbuja,
       burbujaHover: reproducirBurbujaHover,
-      corazon: reproducirCorazonNormal,
-      corazonSecreto: reproducirCorazonSecreto,
       transicionBurbujas: reproducirTransicionBurbujasAudio,
       reproducirArchivo: reproducirArchivoAudio
     },
@@ -436,13 +424,20 @@
   }
 
   // ---------- 6. ATAJOS DE TECLADO EN ESCRITORIO ----------
+  function obtenerInputBusqueda() {
+    return document.getElementById("buscador") ||
+           document.getElementById("buscador-simbolos") ||
+           document.querySelector('input[type="search"]') ||
+           document.querySelector('input[placeholder*="Buscar"]');
+  }
+
   function registrarAtajos() {
     window.addEventListener("keydown", function (e) {
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       var esInput = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
 
       if (e.key === "Escape") {
-        var buscador = document.getElementById("buscador");
+        var buscador = obtenerInputBusqueda();
         if (buscador && document.activeElement === buscador) {
           if (buscador.value) {
             buscador.value = "";
@@ -457,11 +452,13 @@
       if (esInput) return;
 
       if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
-        var inputBuscador = document.getElementById("buscador");
+        var inputBuscador = obtenerInputBusqueda();
         if (inputBuscador) {
           e.preventDefault();
           inputBuscador.focus();
-          inputBuscador.select();
+          if (typeof inputBuscador.select === "function") {
+            inputBuscador.select();
+          }
           if (sonidoActivo) Sonidos.accion();
         }
         return;

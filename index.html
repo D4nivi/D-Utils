@@ -19,10 +19,13 @@
       <h1 class="portada-titulo">D-Utils</h1>
     </div>
 
-    <div class="search-wrapper portada-busqueda">
-      <span id="portada-search-icon" class="portada-search-icon" aria-hidden="true"></span>
-      <input id="buscador" type="search" placeholder="Buscar utilidad o palabra clave..." aria-label="Buscar utilidad" autocomplete="off" spellcheck="false">
-      <div class="search-kbd"><kbd>/</kbd></div>
+    <div class="portada-busqueda-grupo">
+      <div class="search-wrapper portada-busqueda">
+        <span id="portada-search-icon" class="portada-search-icon" aria-hidden="true"></span>
+        <input id="buscador" type="search" placeholder="Buscar utilidad o palabra clave..." aria-label="Buscar utilidad" autocomplete="off" spellcheck="false">
+        <div class="search-kbd"><kbd>/</kbd></div>
+      </div>
+      <span id="contador-visibles" class="portada-contador-resultados" aria-live="polite" hidden></span>
     </div>
 
     <div class="portada-filtros-fila">
@@ -118,7 +121,9 @@ function iniciarPortada() {
     }
     if (window.DUtilsPersonaje.cambiarPersonaje) {
       window.addEventListener("dutils:vista-cambiada", function (e) {
-        var vista = (e && e.detail && typeof e.detail.vista === "number") ? e.detail.vista : 0;
+        var detail = (e && e.detail) || {};
+        if (detail.motivo === "filtro" || detail.busquedaActiva) return;
+        var vista = (typeof detail.vista === "number") ? detail.vista : 0;
         window.DUtilsPersonaje.cambiarPersonaje(obtenerPersonajeDeVista(vista));
       });
     }

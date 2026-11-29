@@ -257,6 +257,7 @@
   var ojosDOM = [];
   var animId = null;
   var listenersActivos = false;
+  var pausado = false;
   var mediaReducirMovimiento = null;
   var modoDepuracion = false;
 
@@ -598,9 +599,20 @@
     }
   }
 
+  function adornoEstaVisible() {
+    if (!adornoHostActual || adornoHostActual.hidden) return false;
+    if (typeof window.getComputedStyle === "function") {
+      var estilo = window.getComputedStyle(adornoHostActual);
+      if (estilo.visibility === "hidden" || estilo.display === "none" || estilo.opacity === "0") {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function aplicarMiradaHaciaAdorno() {
     if (!ojosDOM.length || reducirMovimientoActivo()) return;
-    if (adornoHostActual && !adornoHostActual.hidden) {
+    if (adornoEstaVisible()) {
       var rect = adornoHostActual.getBoundingClientRect();
       if (rect.width || rect.height) {
         actualizarObjetivosDesdePuntero(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
@@ -618,11 +630,13 @@
 
   function programarInactividadAdorno() {
     limpiarTemporizadorInactividad();
+    if (pausado) return;
     if (!personajeActual || !personajeActual.mirarAdornoTrasInactividadMs) return;
     if (!objetivoPuntero || !paginaConFoco() || reducirMovimientoActivo()) return;
 
     timerInactividad = window.setTimeout(function () {
       timerInactividad = null;
+      if (pausado) return;
       if (!personajeActual || !personajeActual.mirarAdornoTrasInactividadMs) return;
       if (!objetivoPuntero || !paginaConFoco() || reducirMovimientoActivo()) return;
 
@@ -638,6 +652,7 @@
 
   function pasoAnimacion() {
     animId = null;
+    if (pausado) return;
     if (!reducirMovimientoActivo()) {
       if (miradaForzadaReposo) {
         calcularObjetivoReposo();
@@ -654,7 +669,7 @@
   }
 
   function programarActualizacion() {
-    if (!animId && ojosDOM.length) {
+    if (!pausado && !animId && ojosDOM.length) {
       animId = window.requestAnimationFrame(pasoAnimacion);
     }
   }
@@ -666,7 +681,9 @@
     var nuevoSprite = baseRuta + resolverArchivoSprite(personajeActual, momento);
     if (spriteEl.getAttribute("data-src-actual") !== nuevoSprite) {
       spriteEl.setAttribute("data-src-actual", nuevoSprite);
-      spriteEl.classList.remove("sin-sprite");
+      if (escenaEl) {
+        escenaEl.classList.remove("sin-sprite");
+      }
       spriteEl.src = nuevoSprite;
     }
 
@@ -685,6 +702,7 @@
   }
 
   function onPointerMove(e) {
+    if (pausado) return;
     enIdleAdorno = false;
     objetivoPuntero = { x: e.clientX, y: e.clientY };
     programarActualizacion();
@@ -692,6 +710,7 @@
   }
 
   function onPointerLeave() {
+    if (pausado) return;
     limpiarTemporizadorInactividad();
     enIdleAdorno = false;
     objetivoPuntero = null;
@@ -706,6 +725,7 @@
   }
 
   function onResize() {
+    if (pausado) return;
     if (enIdleAdorno && paginaConFoco()) {
       aplicarMiradaHaciaAdorno();
       programarActualizacion();
@@ -888,12 +908,6 @@
     var baseRuta = rutaPersonajeImg(cfg.id);
     var escena = document.createElement("div");
     escena.className = "personaje-escena modo-ojos-" + (cfg.modoOjos || "detras");
-    if (animarEntrada && !reducirMovimientoActivo()) {
-      escena.classList.add("cambiando-entrada");
-      window.setTimeout(function () {
-        escena.classList.remove("cambiando-entrada");
-      }, 360);
-    }
     if (modoDepuracion) {
       escena.classList.add("depurar-ojos");
     }
@@ -925,18 +939,48 @@
       estadoOjos.push({ curX: 0, curY: 0, targetX: 0, targetY: 0 });
     }
 
+    function dispararAnimacionEntrada() {
+      if (!animarEntrada || reducirMovimientoActivo()) return;
+      escena.classList.remove("cambiando-entrada");
+      void escena.offsetWidth;
+      escena.classList.add("cambiando-entrada");
+      window.setTimeout(function () {
+        escena.classList.remove("cambiando-entrada");
+      }, 360);
+    }
+
+    function mostrarEscenaLista() {
+      if (!escena.classList.contains("cargando-sprite")) return;
+      escena.classList.remove("cargando-sprite", "sin-sprite");
+      dispararAnimacionEntrada();
+    }
+
     var rutaSprite = baseRuta + resolverArchivoSprite(cfg, momento);
     var imgSprite = document.createElement("img");
     imgSprite.className = "personaje-sprite";
     imgSprite.setAttribute("data-src-actual", rutaSprite);
-    imgSprite.src = rutaSprite;
     imgSprite.alt = cfg.nombre;
     imgSprite.draggable = false;
     imgSprite.loading = "eager";
     imgSprite.setAttribute("aria-hidden", "true");
+    imgSprite.addEventListener("load", function () {
+      if (typeof imgSprite.decode === "function") {
+        imgSprite.decode().then(mostrarEscenaLista, mostrarEscenaLista);
+      } else {
+        mostrarEscenaLista();
+      }
+    });
     imgSprite.addEventListener("error", function () {
+      escena.classList.remove("cargando-sprite");
       escena.classList.add("sin-sprite");
     });
+    imgSprite.src = rutaSprite;
+
+    if (imgSprite.complete && imgSprite.naturalWidth > 0) {
+      dispararAnimacionEntrada();
+    } else {
+      escena.classList.add("cargando-sprite");
+    }
     spriteEl = imgSprite;
 
     if (cfg.modoOjos === "encima") {
@@ -1076,12 +1120,6 @@
         );
         return;
       }
-    }
-
-    if (esSecreto && typeof audioApi.corazonSecreto === "function") {
-      audioApi.corazonSecreto();
-    } else if (typeof audioApi.corazon === "function") {
-      audioApi.corazon();
     }
   }
 
@@ -1339,6 +1377,28 @@
     programarActualizacion();
   }
 
+  function pausar() {
+    pausado = true;
+    limpiarTemporizadorInactividad();
+    limpiarTimersYAudiosInteraccion();
+    enIdleAdorno = false;
+    objetivoPuntero = null;
+    if (animId) {
+      window.cancelAnimationFrame(animId);
+      animId = null;
+    }
+  }
+
+  function reanudar() {
+    if (!pausado) return;
+    pausado = false;
+    if (personajeActual) {
+      actualizarMomentoVisual();
+      calcularObjetivoReposo();
+      aplicarTransformacionesOjos(true);
+    }
+  }
+
   function registrarPersonaje(config) {
     if (!config || !config.id) return;
     PERSONAJES[config.id] = config;
@@ -1357,6 +1417,8 @@
     cambiarPersonaje: cambiarPersonaje,
     mirarHaciaElemento: mirarHaciaElemento,
     centrarMirada: centrarMirada,
+    pausar: pausar,
+    reanudar: reanudar,
     registrarPersonaje: registrarPersonaje,
     depurar: depurar
   };

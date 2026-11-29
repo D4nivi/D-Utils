@@ -412,9 +412,4 @@
       actualizarUIRadioVolumen();
     }
   };
-
-  // Enlace con window.DUtils si ya existe
-  if (window.DUtils) {
-    window.DUtils.radio = window.DUtilsRadio;
-  }
 })();

@@ -31,6 +31,7 @@
     var soportaHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : true;
     var itemExpandido = null;
     var navegando = false;
+    var pausado = false;
     var timerNavegacion = null;
     var timerEsquiva = new WeakMap();
     var timerHoverExpansion = new WeakMap();
@@ -63,7 +64,7 @@
 
     function pasoDeriva(marcaTiempo) {
       animDerivaId = null;
-      if (reducirMovimiento() || document.hidden || !esEscritorioArco()) {
+      if (pausado || reducirMovimiento() || document.hidden || !esEscritorioArco()) {
         return;
       }
 
@@ -87,7 +88,7 @@
     }
 
     function asegurarDeriva() {
-      if (reducirMovimiento() || document.hidden || !esEscritorioArco()) {
+      if (pausado || reducirMovimiento() || document.hidden || !esEscritorioArco()) {
         if (animDerivaId) {
           window.cancelAnimationFrame(animDerivaId);
           animDerivaId = null;
@@ -235,6 +236,18 @@
       }
     }
 
+    function irADestino(urlDestino) {
+      if (
+        window.DUtilsRouter &&
+        typeof window.DUtilsRouter.puedeNavegar === "function" &&
+        window.DUtilsRouter.puedeNavegar(urlDestino)
+      ) {
+        window.DUtilsRouter.navegarDesdeUrl(urlDestino);
+        return;
+      }
+      window.location.href = urlDestino;
+    }
+
     function explotarYNavegar(li, urlDestino) {
       if (navegando || !urlDestino) return;
       navegando = true;
@@ -250,7 +263,7 @@
       }
 
       if (reducirMovimiento()) {
-        window.location.href = urlDestino;
+        irADestino(urlDestino);
         return;
       }
 
@@ -259,7 +272,7 @@
       }
       timerNavegacion = window.setTimeout(function () {
         timerNavegacion = null;
-        window.location.href = urlDestino;
+        irADestino(urlDestino);
       }, DURACION_EXPLOSION_MS);
     }
 
@@ -328,6 +341,20 @@
     asegurarDeriva();
 
     return {
+      pausar: function () {
+        pausado = true;
+        if (timerNavegacion) {
+          window.clearTimeout(timerNavegacion);
+          timerNavegacion = null;
+        }
+        contraerBurbuja(null);
+        asegurarDeriva();
+      },
+      reanudar: function () {
+        if (!pausado) return;
+        pausado = false;
+        asegurarDeriva();
+      },
       reiniciar: function () {
         if (timerNavegacion) {
           window.clearTimeout(timerNavegacion);
@@ -415,8 +442,11 @@
     var filtroActual = "todos";
     var coincidencias = [];
     var enTransicionVista = false;
+    var buscadorPausado = false;
+    var haInicializadoFiltros = false;
     var timerTransicionVista = null;
     var timerLimpiezaEntrada = null;
+    var timerLimpiezaFiltro = null;
 
     function esEscritorioArco() {
       return window.innerWidth >= 960 && window.innerHeight >= 640;
@@ -432,22 +462,51 @@
       return (tamanoVista > 0 && total > 0) ? Math.ceil(total / tamanoVista) : 1;
     }
 
-    function emitirCambioVista(direccion) {
+    function emitirCambioVista(direccion, motivo) {
+      var textoActual = inputBuscador ? normalizar(inputBuscador.value) : "";
       window.dispatchEvent(new CustomEvent("dutils:vista-cambiada", {
         detail: {
           vista: vistaActual,
           totalVistas: obtenerTotalVistas(),
-          direccion: direccion || 0
+          direccion: direccion || 0,
+          motivo: motivo || "paginacion",
+          busquedaActiva: textoActual.length > 0
         }
       }));
     }
 
     function limpiarClasesOleada() {
       if (!listaEl) return;
-      listaEl.classList.remove("oleada-saliendo", "oleada-entrando");
+      listaEl.classList.remove("oleada-saliendo", "oleada-entrando", "filtro-entrando");
       for (var i = 0; i < items.length; i++) {
         items[i].li.style.removeProperty("--oleada-delay");
       }
+    }
+
+    function animarEntradaFiltro() {
+      if (!listaEl || reducirMovimiento() || !esEscritorioArco()) return;
+      if (timerLimpiezaFiltro) {
+        window.clearTimeout(timerLimpiezaFiltro);
+        timerLimpiezaFiltro = null;
+      }
+      listaEl.classList.remove("filtro-entrando");
+      var visibles = items
+        .filter(function (it) { return !it.li.hidden; })
+        .map(function (it) { return it.li; });
+      if (!visibles.length) return;
+
+      asignarRetardosOleada(visibles, 1);
+      void listaEl.offsetWidth;
+      listaEl.classList.add("filtro-entrando");
+
+      var duracion = (visibles.length - 1) * 26 + 360;
+      timerLimpiezaFiltro = window.setTimeout(function () {
+        timerLimpiezaFiltro = null;
+        if (listaEl) listaEl.classList.remove("filtro-entrando");
+        for (var k = 0; k < items.length; k++) {
+          items[k].li.style.removeProperty("--oleada-delay");
+        }
+      }, duracion);
     }
 
     function asignarRetardosOleada(elementosLi, direccion) {
@@ -458,7 +517,7 @@
       }
     }
 
-    function renderizarVista(direccion, omitirEventoVista) {
+    function renderizarVista(direccion, omitirEventoVista, motivo) {
       if (controladorConstelacion) {
         controladorConstelacion.reiniciar();
       }
@@ -486,6 +545,10 @@
         }
       }
 
+      if (escenarioEl) {
+        escenarioEl.classList.toggle("pocos-resultados", visiblesEnVista.length < 6);
+      }
+
       if (paginadorVistas) {
         paginadorVistas.hidden = !(tamanoVista > 0 && totalVistas > 1);
       }
@@ -500,7 +563,7 @@
       }
 
       if (!omitirEventoVista) {
-        emitirCambioVista(direccion || 0);
+        emitirCambioVista(direccion || 0, motivo);
       }
     }
 
@@ -582,6 +645,10 @@
         window.clearTimeout(timerLimpiezaEntrada);
         timerLimpiezaEntrada = null;
       }
+      if (timerLimpiezaFiltro) {
+        window.clearTimeout(timerLimpiezaFiltro);
+        timerLimpiezaFiltro = null;
+      }
       enTransicionVista = false;
       limpiarClasesOleada();
 
@@ -591,6 +658,11 @@
 
       var consulta = inputBuscador ? normalizar(inputBuscador.value) : "";
       var palabras = consulta.split(/\s+/).filter(Boolean);
+      var hayFiltroActivo = consulta.length > 0 || filtroActual !== "todos";
+
+      if (escenarioEl) {
+        escenarioEl.classList.toggle("filtro-activo", hayFiltroActivo);
+      }
 
       coincidencias = [];
 
@@ -618,10 +690,27 @@
         }
       }
 
-      renderizarVista();
+      renderizarVista(0, false, "filtro");
+
+      if (haInicializadoFiltros) {
+        animarEntradaFiltro();
+      }
+      haInicializadoFiltros = true;
 
       if (contadorVisibles) {
-        contadorVisibles.textContent = coincidencias.length + " de " + items.length + " utilidades";
+        if (tamanoVista > 0) {
+          contadorVisibles.hidden = !hayFiltroActivo;
+          if (hayFiltroActivo) {
+            contadorVisibles.textContent = coincidencias.length === 1
+              ? "1 resultado"
+              : (coincidencias.length + " resultados");
+            contadorVisibles.classList.remove("actualizado");
+            void contadorVisibles.offsetWidth;
+            contadorVisibles.classList.add("actualizado");
+          }
+        } else {
+          contadorVisibles.textContent = coincidencias.length + " de " + items.length + " utilidades";
+        }
       }
       if (contenedorVacio) {
         contenedorVacio.classList.toggle("visible", coincidencias.length === 0);
@@ -668,6 +757,7 @@
 
     if (escenarioEl) {
       escenarioEl.addEventListener("wheel", function (e) {
+        if (buscadorPausado) return;
         if (tamanoVista <= 0 || !esEscritorioArco()) return;
         if (obtenerTotalVistas() <= 1) return;
 
@@ -702,6 +792,7 @@
     }
 
     window.addEventListener("keydown", function (e) {
+      if (buscadorPausado) return;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (tamanoVista <= 0 || obtenerTotalVistas() <= 1) return;
 
@@ -753,6 +844,26 @@
         controladorConstelacion.reiniciar();
       }
     });
+
+    window.DUtilsBuscador = {
+      pausar: function () {
+        buscadorPausado = true;
+        if (controladorConstelacion && controladorConstelacion.pausar) {
+          controladorConstelacion.pausar();
+        }
+      },
+      reanudar: function () {
+        buscadorPausado = false;
+        if (controladorConstelacion && controladorConstelacion.reanudar) {
+          controladorConstelacion.reanudar();
+        }
+      },
+      reiniciar: function () {
+        if (controladorConstelacion && controladorConstelacion.reiniciar) {
+          controladorConstelacion.reiniciar();
+        }
+      }
+    };
 
     actualizarContadoresChips();
     aplicarFiltros(true);

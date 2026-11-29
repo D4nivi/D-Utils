@@ -1,0 +1,65 @@
+/* =========================================================
+   D-Utils · Página de marcador "En construcción"
+   ========================================================= */
+
+.en-construccion-main {
+  max-width: 860px;
+}
+
+.panel-dev {
+  background: var(--card-bg);
+  border: var(--card-border-width, 2.5px) solid var(--card-border);
+  border-radius: var(--radio-card, 18px);
+  box-shadow: var(--sombra-card);
+  padding: 36px 32px;
+  backdrop-filter: blur(14px);
+  position: relative;
+  overflow: hidden;
+}
+
+.dev-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dev-estado-etiqueta {
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.dev-caja-nota {
+  margin: 28px 0;
+  padding: 20px;
+  background: var(--card);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radio-borde, 16px);
+}
+
+.dev-caja-nota p {
+  margin: 0;
+  font-family: var(--fuente-legible);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.dev-acciones {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.dev-acciones a.btn-tactico,
+.dev-acciones a.btn-tactico:hover {
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .panel-dev {
+    padding: 24px 18px;
+  }
+}

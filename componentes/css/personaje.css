@@ -132,7 +132,12 @@
   background: rgba(255, 255, 255, 0.85);
 }
 
-/* Respaldo si falta el archivo del sprite */
+/* Respaldo si falta el archivo del sprite o mientras se descarga */
+.personaje-escena.cargando-sprite {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .personaje-escena.sin-sprite {
   opacity: 0;
 }

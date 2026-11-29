@@ -36,11 +36,41 @@
   letter-spacing: 0.02em;
 }
 
-.portada-busqueda {
+.portada-busqueda-grupo {
   flex: 1 1 260px;
-  max-width: 440px;
+  max-width: 540px;
   min-width: 210px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portada-busqueda {
+  flex: 1 1 auto;
+  max-width: 440px;
+  min-width: 0;
   box-shadow: none !important;
+}
+
+.portada-contador-resultados {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bob-patron-esponja);
+  color: #1f160a;
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 2px 2px 0 var(--bob-tinta);
+  font-family: var(--fuente-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.portada-contador-resultados.actualizado {
+  animation: contador-pulso 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .portada-search-icon {
@@ -201,16 +231,30 @@
   pointer-events: none;
 }
 
-/* Ocultar el corazón si una búsqueda deja una burbuja justo en la cima */
+/* Ocultar el adorno cuando hay menos de 6 resultados en pantalla o una burbuja ocupa la cima */
+.escenario-constelacion.pocos-resultados .escenario-adorno,
 .escenario-constelacion:has([data-slot="cima"]) .escenario-adorno {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+}
+
+/* Destello sutil en las burbujas cuando hay una búsqueda o filtro activo */
+.escenario-constelacion.filtro-activo .burbuja-esfera {
+  box-shadow:
+    0 0 0 2.5px var(--accent),
+    0 10px 24px var(--accent-glow);
+}
+
+.escenario-constelacion.filtro-activo .burbuja-etiqueta {
+  border-color: var(--accent);
 }
 
 /* Posición vertical del personaje (pegado al borde del footer) */
 .escenario-personaje {
   position: relative;
   z-index: 3;
+  flex-shrink: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -577,11 +621,17 @@
 }
 
 /* ---------- Panel de búsqueda vacía ---------- */
+.escenario-constelacion:has(#vacio.visible) {
+  gap: clamp(24px, 4vw, 64px);
+  padding-inline: clamp(28px, 3vw, 56px);
+}
+
 #vacio {
   display: none;
   position: relative;
   z-index: 6;
   align-self: center;
+  flex: 0 1 420px;
   text-align: center;
   max-width: 420px;
   padding: 28px 24px;
@@ -589,7 +639,7 @@
   border: var(--card-border-width, 2.5px) dashed var(--line);
   border-radius: var(--radio-card, 18px);
   box-shadow: var(--sombra-card);
-  margin: auto;
+  margin: 0;
   font-family: var(--fuente);
 }
 
@@ -680,10 +730,27 @@
     max-width: 100%;
   }
 
-  .portada-busqueda {
+  .portada-busqueda-grupo {
     flex: 1 1 100%;
     min-width: 0;
     max-width: none;
+  }
+
+  .portada-busqueda {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  #vacio {
+    flex: 0 0 auto;
+    order: 2;
+    margin: 0 auto;
+    width: min(420px, 100%);
+  }
+
+  .escenario-constelacion:has(#vacio.visible) {
+    padding-inline: 0;
   }
 
   .escenario-constelacion {
@@ -822,9 +889,27 @@
   animation-delay: var(--oleada-delay, 0ms);
 }
 
-.constelacion-burbujas.oleada-entrando .burbuja-etiqueta {
+.constelacion-burbujas.oleada-entrando .burbuja-etiqueta,
+.constelacion-burbujas.filtro-entrando .burbuja-etiqueta {
   animation: oleada-etiqueta-entrar 0.24s ease-out both;
   animation-delay: var(--oleada-delay, 0ms);
+}
+
+.constelacion-burbujas.filtro-entrando .burbuja-esfera {
+  animation: filtro-burbuja-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--oleada-delay, 0ms);
+}
+
+@keyframes contador-pulso {
+  0%   { transform: scale(0.86); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes filtro-burbuja-pop {
+  0%   { opacity: 0.25; transform: scale(0.74); }
+  62%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes oleada-burbuja-salir {
@@ -857,7 +942,10 @@
   .constelacion-burbujas.oleada-saliendo .burbuja-esfera,
   .constelacion-burbujas.oleada-saliendo .burbuja-etiqueta,
   .constelacion-burbujas.oleada-entrando .burbuja-esfera,
-  .constelacion-burbujas.oleada-entrando .burbuja-etiqueta {
+  .constelacion-burbujas.oleada-entrando .burbuja-etiqueta,
+  .constelacion-burbujas.filtro-entrando .burbuja-esfera,
+  .constelacion-burbujas.filtro-entrando .burbuja-etiqueta,
+  .portada-contador-resultados.actualizado {
     animation: none !important;
   }
 

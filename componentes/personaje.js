@@ -212,7 +212,7 @@
           centroY: 6,
           maxDespX: 24,
           maxDespY: 20,
-          limites: { minX: -24, maxX: 24, minY: -10, maxY: 22 },
+          limites: { minX: -24, maxX: 24, minY: -3, maxY: 22 },
           reposo: { x: 0.14, y: -0.35 },
           irisArchivo: "iris-calamardo.png"
         },
@@ -229,7 +229,7 @@
           centroY: 6,
           maxDespX: 24,
           maxDespY: 20,
-          limites: { minX: -24, maxX: 24, minY: -10, maxY: 22 },
+          limites: { minX: -24, maxX: 24, minY: -3, maxY: 22 },
           reposo: { x: -0.14, y: -0.35 },
           irisArchivo: "iris-calamardo.png"
         }

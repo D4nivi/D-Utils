@@ -155,10 +155,19 @@
   filter: drop-shadow(0 7px 12px rgba(43, 29, 14, 0.36)) brightness(1.06);
 }
 
-.escenario-adorno:focus-visible {
-  outline: none;
-  box-shadow: none;
+:root[data-bob-momento="noche"] .escenario-adorno {
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.75));
+}
+
+:root[data-bob-momento="noche"] .escenario-adorno:hover:not(:disabled) {
+  filter: drop-shadow(0 7px 12px rgba(43, 29, 14, 0.36)) brightness(1.06);
+}
+
+.escenario-adorno:focus-visible {
+  outline: 2px dashed rgba(255, 255, 255, 0.85);
+  outline-offset: 4px;
+  border-radius: 50%;
+  box-shadow: none;
 }
 
 /* Efectos al tocar el adorno (extensible por data-efecto) */

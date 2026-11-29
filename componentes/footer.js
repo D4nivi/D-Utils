@@ -6,6 +6,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  if (window.DUtilsFooter && window.DUtilsFooter._inicializado) return;
 
   var ATAJOS_DEFECTO = [
     { tecla: "/", descripcion: "Buscar", accion: "buscar", titulo: "Buscar utilidad o enfocar buscador (/ o Ctrl+K)" },
@@ -166,6 +167,7 @@
   }
 
   window.DUtilsFooter = {
+    _inicializado: true,
     crear: crear,
     montar: montar,
     ejecutarAccion: ejecutarAccionAtajo,

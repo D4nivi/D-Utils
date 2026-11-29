@@ -6,6 +6,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  if (window.DUtilsTemas && window.DUtilsTemas._inicializado) return;
 
   var CLAVE_BOB_MODO = "dutils-bob-modo";
   var raiz = document.documentElement;
@@ -95,6 +96,7 @@
           var actual = aplicarMomentoBob();
           if (actual !== previo) {
             actualizarBotonMomento();
+            window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", { detail: { modo: modoBob, momento: actual } }));
           }
         }
       }, 60000);
@@ -102,6 +104,7 @@
   }
 
   window.DUtilsTemas = {
+    _inicializado: true,
     montar: montar,
     fijarModoBob: fijarModoBob,
     siguienteModoBob: siguienteModoBob,

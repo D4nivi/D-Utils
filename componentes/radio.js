@@ -8,6 +8,7 @@
    ========================================================= */
 (function () {
   "use strict";
+  if (window.DUtilsRadio && window.DUtilsRadio._inicializado) return;
 
   // ▼▼▼ CONFIGURACIÓN DE LA PLAYLIST ▼▼▼ -------------------------------
   // Array de pistas disponibles. Para añadir más temas, agrega aquí
@@ -376,6 +377,7 @@
 
   // Exportar API Global
   window.DUtilsRadio = {
+    _inicializado: true,
     montar: montarWidget,
     reproducir: function () {
       var audio = obtenerAudioRadio();

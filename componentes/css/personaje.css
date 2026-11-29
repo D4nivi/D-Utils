@@ -111,10 +111,56 @@
   opacity: 0;
 }
 
-/* Modo de depuración (?debugOjos=1) para calibrar coordenadas */
-.personaje-escena.depurar-ojos .personaje-cuenca {
-  outline: 2px dashed #ff2e63;
-  background: rgba(255, 46, 99, 0.14);
+/* Capa superpuesta de depuración (?debugOjos=1) para calibrar coordenadas sobre el sprite */
+.personaje-capa-debug {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.personaje-escena.depurar-ojos .personaje-capa-debug {
+  display: block;
+}
+
+.personaje-debug-cuenca {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2.5px dashed #ff2e63;
+  background: rgba(255, 46, 99, 0.08);
+}
+
+/* Cruz central de la cuenca */
+.personaje-debug-cuenca::before,
+.personaje-debug-cuenca::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #ff2e63;
+  transform: translate(-50%, -50%);
+}
+
+.personaje-debug-cuenca::before {
+  width: 16px;
+  height: 2px;
+}
+
+.personaje-debug-cuenca::after {
+  width: 2px;
+  height: 16px;
+}
+
+/* Rango máximo de recorrido del iris */
+.personaje-debug-rango {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dotted #00e5ff;
 }
 
 @media (prefers-reduced-motion: reduce) {

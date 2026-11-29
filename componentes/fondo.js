@@ -211,6 +211,10 @@
     overlay.appendChild(img);
     document.body.appendChild(overlay);
 
+    if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.transicionBurbujas === "function") {
+      window.DUtils.audio.transicionBurbujas();
+    }
+
     transicionTimers.push(window.setTimeout(function () {
       overlay.classList.add("saliendo");
     }, 1150));

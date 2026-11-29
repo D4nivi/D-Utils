@@ -259,21 +259,52 @@
     "chevronDer":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polyline points="9 18 15 12 9 6"/>' +
-      '</svg>',
-
-    "corazonBob":
-      '<svg viewBox="0 0 64 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<path d="M32 53.5C30.4 52.1 6 33.4 6 18.2C6 9.8 12.6 3.5 20.6 3.5C25.5 3.5 29.8 6 32 9.6C34.2 6 38.5 3.5 43.4 3.5C51.4 3.5 58 9.8 58 18.2C58 33.4 33.6 52.1 32 53.5Z" fill="#d9222a" stroke="#2b1d0e" stroke-width="3.6" stroke-linejoin="round"/>' +
-        '<ellipse cx="18.5" cy="14.5" rx="5.5" ry="3.2" transform="rotate(-28 18.5 14.5)" fill="#ff8f94" opacity="0.85"/>' +
-        '<circle cx="15" cy="21" r="1.8" fill="#ffd0d2" opacity="0.8"/>' +
       '</svg>'
   };
 
+  // Genera un contorno SVG sinusoidal cerrado (8 ondas suaves alrededor de la burbuja)
+  function generarBordeOndaBurbuja() {
+    var puntos = [];
+    var pasos = 180;
+    var radioBase = 94.5;
+    var amplitud = 1.45;
+    var ondas = 8;
+
+    for (var i = 0; i < pasos; i++) {
+      var ang = (i / pasos) * Math.PI * 2;
+      var r = radioBase + Math.sin(ang * ondas) * amplitud;
+      var x = (100 + Math.cos(ang) * r).toFixed(2);
+      var y = (100 + Math.sin(ang) * r).toFixed(2);
+      puntos.push((i === 0 ? "M" : "L") + x + "," + y);
+    }
+    puntos.push("Z");
+    var d = puntos.join(" ");
+
+    return (
+      '<svg class="burbuja-onda-svg" viewBox="0 0 200 200" aria-hidden="true">' +
+        '<path d="' + d + '" fill="rgba(165, 236, 255, 0.16)" stroke="rgba(255, 255, 255, 0.90)" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '</svg>'
+    );
+  }
+
+  window.DUtilsIconos.bordeOndaBurbuja = generarBordeOndaBurbuja();
+
+  var ADORNOS_IMAGEN = {
+    "corazonBob": {
+      archivo: "img/bob-esponja/corazon.png",
+      alt: ""
+    }
+  };
+
   window.DUtilsIconos.obtener = function (id) {
+    var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
     if (PREVIEWS_UTILIDADES[id]) {
-      var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
       var src = baseAssets + "img/bob-esponja/previews/" + id + ".jpg";
       return '<img class="tool-preview-img" src="' + src + '" alt="' + PREVIEWS_UTILIDADES[id] + '" loading="lazy">';
+    }
+    if (ADORNOS_IMAGEN[id]) {
+      var adorno = ADORNOS_IMAGEN[id];
+      return '<img class="adorno-img" src="' + baseAssets + adorno.archivo + '" alt="' + adorno.alt + '" draggable="false">';
     }
     return window.DUtilsIconos[id] || "";
   };

@@ -21,6 +21,8 @@
   font-weight: 400 900;
   font-display: swap;
   src: url("../fonts/spongeboy-me-bob.ttf") format("truetype");
+  /* Excluir I mayúscula (U+0049) porque esta fuente la dibuja con punto como i minúscula */
+  unicode-range: U+0000-0048, U+004A-FFFF;
 }
 @font-face {
   font-family: "Rubik";

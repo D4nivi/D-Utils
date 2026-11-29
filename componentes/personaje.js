@@ -1,8 +1,8 @@
 /* =========================================================
    D-Utils · Personaje central con seguimiento ocular en tiempo real
    - Arquitectura declarativa por coordenadas porcentuales
+   - Soporta variantes automáticas Día / Noche para sprite e iris
    - Soporta cuencas transparentes ("detras") y sólidas ("encima")
-   - Permite iris por imagen PNG o generado por CSS
    ========================================================= */
 (function () {
   "use strict";
@@ -12,10 +12,19 @@
       id: "bob-esponja",
       nombre: "Bob Esponja",
       archivo: "bob-esponja.webp",
+      archivosPorMomento: {
+        dia: "bob-esponja-dia.webp",
+        noche: "bob-esponja.webp"
+      },
       anchoBase: 2122,
       altoBase: 1984,
       modoOjos: "detras",
-      miradaReposo: { x: 0, y: -0.22 },
+      miradaReposo: { x: 0, y: 0.14 },
+      adorno: {
+        icono: "corazonBob",
+        etiqueta: "Corazón de Bob Esponja",
+        efecto: "bobbing"
+      },
       ojos: [
         {
           id: "izquierdo",
@@ -26,7 +35,13 @@
           tamanoIris: 38,
           maxDespX: 25,
           maxDespY: 24,
+          // Reposo por ojo: mira ligeramente hacia la nariz (x positivo = derecha hacia el centro)
+          reposo: { x: 0.44, y: 0.16 },
           irisArchivo: "iris-bob-esponja.png",
+          irisPorMomento: {
+            dia: "iris-bob-esponja-dia.png",
+            noche: "iris-bob-esponja.png"
+          },
           colorIris: "#42b8f5",
           colorBordeIris: "#16618a"
         },
@@ -39,7 +54,13 @@
           tamanoIris: 39,
           maxDespX: 25,
           maxDespY: 24,
+          // Reposo por ojo: mira ligeramente hacia la nariz (x negativo = izquierda hacia el centro)
+          reposo: { x: -0.44, y: 0.16 },
           irisArchivo: "iris-bob-esponja.png",
+          irisPorMomento: {
+            dia: "iris-bob-esponja-dia.png",
+            noche: "iris-bob-esponja.png"
+          },
           colorIris: "#42b8f5",
           colorBordeIris: "#16618a"
         }
@@ -48,7 +69,9 @@
   };
 
   var hostActual = null;
+  var adornoHostActual = null;
   var escenaEl = null;
+  var spriteEl = null;
   var personajeActual = null;
   var ojosDOM = [];
   var animId = null;
@@ -64,11 +87,29 @@
     return baseAssets + "img/bob-esponja/personajes/";
   }
 
+  function obtenerMomentoActual() {
+    return document.documentElement.getAttribute("data-bob-momento") === "dia" ? "dia" : "noche";
+  }
+
+  function resolverArchivoSprite(cfg, momento) {
+    if (cfg.archivosPorMomento && cfg.archivosPorMomento[momento]) {
+      return cfg.archivosPorMomento[momento];
+    }
+    return cfg.archivo;
+  }
+
+  function resolverArchivoIris(ojoCfg, momento) {
+    if (ojoCfg.irisPorMomento && ojoCfg.irisPorMomento[momento]) {
+      return ojoCfg.irisPorMomento[momento];
+    }
+    return ojoCfg.irisArchivo || null;
+  }
+
   function reducirMovimientoActivo() {
     return !!(mediaReducirMovimiento && mediaReducirMovimiento.matches);
   }
 
-  function crearCapaOjo(ojoCfg, baseRuta) {
+  function crearCapaOjo(ojoCfg, baseRuta, momento) {
     var cuenca = document.createElement("div");
     cuenca.className = "personaje-cuenca";
     cuenca.setAttribute("data-ojo", ojoCfg.id);
@@ -84,10 +125,13 @@
     iris.className = "personaje-iris";
     iris.style.width = ojoCfg.tamanoIris + "%";
 
-    if (ojoCfg.irisArchivo) {
-      var imgIris = document.createElement("img");
+    var archivoIris = resolverArchivoIris(ojoCfg, momento);
+    var imgIris = null;
+
+    if (archivoIris) {
+      imgIris = document.createElement("img");
       imgIris.className = "personaje-iris-img";
-      imgIris.src = baseRuta + ojoCfg.irisArchivo;
+      imgIris.src = baseRuta + archivoIris;
       imgIris.alt = "";
       imgIris.draggable = false;
       iris.appendChild(imgIris);
@@ -103,19 +147,36 @@
     esclera.appendChild(iris);
     cuenca.appendChild(esclera);
 
+    var debugEl = document.createElement("div");
+    debugEl.className = "personaje-debug-cuenca";
+    debugEl.style.left = ojoCfg.cx + "%";
+    debugEl.style.top = ojoCfg.cy + "%";
+    debugEl.style.width = ojoCfg.ancho + "%";
+    debugEl.style.height = ojoCfg.alto + "%";
+    debugEl.setAttribute("data-label", ojoCfg.id + " (" + ojoCfg.cx + "%, " + ojoCfg.cy + "%)");
+
+    var debugRango = document.createElement("div");
+    debugRango.className = "personaje-debug-rango";
+    debugRango.style.width = (ojoCfg.maxDespX * 2) + "%";
+    debugRango.style.height = (ojoCfg.maxDespY * 2) + "%";
+    debugEl.appendChild(debugRango);
+
     return {
       cfg: ojoCfg,
       cuenca: cuenca,
-      iris: iris
+      iris: iris,
+      imgIris: imgIris,
+      debugEl: debugEl
     };
   }
 
   function calcularObjetivoReposo() {
-    var reposo = (personajeActual && personajeActual.miradaReposo) || { x: 0, y: 0 };
+    var reposoBase = (personajeActual && personajeActual.miradaReposo) || { x: 0, y: 0 };
     for (var i = 0; i < ojosDOM.length; i++) {
       var cfg = ojosDOM[i].cfg;
-      estadoOjos[i].targetX = reposo.x * cfg.maxDespX;
-      estadoOjos[i].targetY = reposo.y * cfg.maxDespY;
+      var reposoOjo = cfg.reposo || reposoBase;
+      estadoOjos[i].targetX = reposoOjo.x * cfg.maxDespX;
+      estadoOjos[i].targetY = reposoOjo.y * cfg.maxDespY;
     }
   }
 
@@ -202,6 +263,31 @@
     }
   }
 
+  function actualizarMomentoVisual() {
+    if (!personajeActual || !spriteEl) return;
+    var momento = obtenerMomentoActual();
+    var baseRuta = rutaPersonajes();
+    var nuevoSprite = baseRuta + resolverArchivoSprite(personajeActual, momento);
+    if (spriteEl.getAttribute("data-src-actual") !== nuevoSprite) {
+      spriteEl.setAttribute("data-src-actual", nuevoSprite);
+      spriteEl.classList.remove("sin-sprite");
+      spriteEl.src = nuevoSprite;
+    }
+
+    for (var i = 0; i < ojosDOM.length; i++) {
+      var item = ojosDOM[i];
+      if (!item.imgIris) continue;
+      var archivoIris = resolverArchivoIris(item.cfg, momento);
+      if (archivoIris) {
+        var nuevoIris = baseRuta + archivoIris;
+        if (item.imgIris.getAttribute("data-src-actual") !== nuevoIris) {
+          item.imgIris.setAttribute("data-src-actual", nuevoIris);
+          item.imgIris.src = nuevoIris;
+        }
+      }
+    }
+  }
+
   function onPointerMove(e) {
     objetivoPuntero = { x: e.clientX, y: e.clientY };
     programarActualizacion();
@@ -228,6 +314,7 @@
     document.addEventListener("mouseleave", onPointerLeave, { passive: true });
     window.addEventListener("blur", onPointerLeave, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("dutils:bob-momento-cambiado", actualizarMomentoVisual);
 
     mediaReducirMovimiento = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     if (mediaReducirMovimiento && mediaReducirMovimiento.addEventListener) {
@@ -255,6 +342,7 @@
     ojosDOM = [];
     estadoOjos = [];
 
+    var momento = obtenerMomentoActual();
     var baseRuta = rutaPersonajes();
     var escena = document.createElement("div");
     escena.className = "personaje-escena modo-ojos-" + (cfg.modoOjos || "detras");
@@ -268,22 +356,29 @@
     var capaOjos = document.createElement("div");
     capaOjos.className = "personaje-capa-ojos";
 
+    var capaDebug = document.createElement("div");
+    capaDebug.className = "personaje-capa-debug";
+
     for (var i = 0; i < cfg.ojos.length; i++) {
-      var ojoRender = crearCapaOjo(cfg.ojos[i], baseRuta);
+      var ojoRender = crearCapaOjo(cfg.ojos[i], baseRuta, momento);
       capaOjos.appendChild(ojoRender.cuenca);
+      capaDebug.appendChild(ojoRender.debugEl);
       ojosDOM.push(ojoRender);
       estadoOjos.push({ curX: 0, curY: 0, targetX: 0, targetY: 0 });
     }
 
+    var rutaSprite = baseRuta + resolverArchivoSprite(cfg, momento);
     var imgSprite = document.createElement("img");
     imgSprite.className = "personaje-sprite";
-    imgSprite.src = baseRuta + cfg.archivo;
+    imgSprite.setAttribute("data-src-actual", rutaSprite);
+    imgSprite.src = rutaSprite;
     imgSprite.alt = cfg.nombre;
     imgSprite.draggable = false;
     imgSprite.loading = "eager";
     imgSprite.addEventListener("error", function () {
       escena.classList.add("sin-sprite");
     });
+    spriteEl = imgSprite;
 
     if (cfg.modoOjos === "encima") {
       escena.appendChild(imgSprite);
@@ -292,13 +387,79 @@
       escena.appendChild(capaOjos);
       escena.appendChild(imgSprite);
     }
+    escena.appendChild(capaDebug);
 
     hostActual.appendChild(escena);
     escenaEl = escena;
 
     calcularObjetivoReposo();
     aplicarTransformacionesOjos(true);
+    actualizarAdornoPersonaje(cfg);
     return escena;
+  }
+
+  function actualizarAdornoPersonaje(cfg) {
+    if (!adornoHostActual || !cfg) return;
+    var adornoCfg = cfg.adorno;
+    if (!adornoCfg) {
+      adornoHostActual.hidden = true;
+      adornoHostActual.innerHTML = "";
+      return;
+    }
+
+    adornoHostActual.hidden = false;
+    adornoHostActual.setAttribute("data-efecto", adornoCfg.efecto || "bobbing");
+    adornoHostActual.setAttribute("aria-label", adornoCfg.etiqueta || cfg.nombre);
+    if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
+      adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
+    }
+  }
+
+  function montarAdorno(contenedorId, personajeId) {
+    var el = typeof contenedorId === "string"
+      ? document.getElementById(contenedorId)
+      : contenedorId;
+    if (!el) return null;
+
+    adornoHostActual = el;
+    var cfg = PERSONAJES[personajeId || (personajeActual && personajeActual.id) || "bob-esponja"];
+    actualizarAdornoPersonaje(cfg);
+
+    if (!el.getAttribute("data-adorno-vinculado")) {
+      el.setAttribute("data-adorno-vinculado", "1");
+      var timerTocado = null;
+      var clicsAdorno = 0;
+      var metaSecreta = 10 + Math.floor(Math.random() * 10); // Entre 10 y 20 clics
+
+      el.addEventListener("click", function () {
+        clicsAdorno++;
+        var esSecreto = clicsAdorno >= metaSecreta;
+
+        el.classList.remove("adorno-tocado", "adorno-secreto");
+        void el.offsetWidth;
+        el.classList.add(esSecreto ? "adorno-secreto" : "adorno-tocado");
+        mirarHaciaElemento(el);
+
+        if (window.DUtils && window.DUtils.audio) {
+          if (esSecreto && typeof window.DUtils.audio.corazonSecreto === "function") {
+            window.DUtils.audio.corazonSecreto();
+          } else if (typeof window.DUtils.audio.corazon === "function") {
+            window.DUtils.audio.corazon();
+          }
+        }
+
+        if (esSecreto) {
+          clicsAdorno = 0;
+          metaSecreta = 15 + Math.floor(Math.random() * 16);
+        }
+
+        if (timerTocado) window.clearTimeout(timerTocado);
+        timerTocado = window.setTimeout(function () {
+          el.classList.remove("adorno-tocado", "adorno-secreto");
+        }, 540);
+      });
+    }
+    return el;
   }
 
   function montar(contenedorId, personajeId) {
@@ -352,6 +513,7 @@
 
   window.DUtilsPersonaje = {
     montar: montar,
+    montarAdorno: montarAdorno,
     cambiarPersonaje: cambiarPersonaje,
     mirarHaciaElemento: mirarHaciaElemento,
     centrarMirada: centrarMirada,

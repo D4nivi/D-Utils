@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>D-Utils · Utilidades de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.4">
-<link rel="stylesheet" href="componentes/css/personaje.css?v=2.4">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.4">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.4">
-<script src="assets/base.js?v=2.4"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=2.5">
+<link rel="stylesheet" href="componentes/css/personaje.css?v=2.5">
+<link rel="stylesheet" href="assets/css/portada.css?v=2.5">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=2.5">
+<script src="assets/base.js?v=2.5"></script>
 </head>
 <body class="portada-bob">
 <main class="portada-main">
@@ -17,7 +17,6 @@
   <header class="portada-cabecera" aria-label="Cabecera y controles de búsqueda">
     <div class="portada-cabecera-marca">
       <h1 class="portada-titulo">D-Utils</h1>
-      <span id="contador-visibles" class="portada-contador">10 de 10 utilidades</span>
     </div>
 
     <div class="search-wrapper portada-busqueda">
@@ -44,7 +43,7 @@
 
   <!-- Escenario central: 6 burbujas en arco alrededor del personaje -->
   <section class="escenario-constelacion" aria-label="Constelación de utilidades">
-    <div id="escenario-adorno" class="escenario-adorno" aria-hidden="true"></div>
+    <button type="button" id="escenario-adorno" class="escenario-adorno" data-efecto="bobbing" data-sonido-propio="true" aria-label="Corazón de Bob Esponja"></button>
 
     <ul id="lista" class="constelacion-burbujas" data-vista-tamano="6"></ul>
 
@@ -64,14 +63,14 @@
 </main>
 
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.4"></script>
-<script src="componentes/temas.js?v=2.4"></script>
-<script src="componentes/fondo.js?v=2.4"></script>
-<script src="componentes/radio.js?v=2.4"></script>
-<script src="componentes/personaje.js?v=2.4"></script>
-<script src="componentes/catalogo.js?v=2.4"></script>
-<script src="componentes/buscador.js?v=2.4"></script>
-<script src="componentes/footer.js?v=2.4"></script>
+<script src="componentes/iconos.js?v=2.5"></script>
+<script src="componentes/temas.js?v=2.5"></script>
+<script src="componentes/fondo.js?v=2.5"></script>
+<script src="componentes/radio.js?v=2.5"></script>
+<script src="componentes/personaje.js?v=2.5"></script>
+<script src="componentes/catalogo.js?v=2.5"></script>
+<script src="componentes/buscador.js?v=2.5"></script>
+<script src="componentes/footer.js?v=2.5"></script>
 <script>
 "use strict";
 function iniciarPortada() {
@@ -88,16 +87,15 @@ function iniciarPortada() {
     if (btnNext && window.DUtilsIconos.chevronDer) {
       btnNext.innerHTML = window.DUtilsIconos.chevronDer;
     }
-    var adorno = document.getElementById("escenario-adorno");
-    if (adorno && window.DUtilsIconos.corazonBob) {
-      adorno.innerHTML = window.DUtilsIconos.corazonBob;
-    }
   }
 
   if (window.DUtilsRenderizarCatalogo) window.DUtilsRenderizarCatalogo("lista");
   if (window.DUtilsInicializarBuscador) window.DUtilsInicializarBuscador();
   if (window.DUtilsPersonaje && window.DUtilsPersonaje.montar) {
     window.DUtilsPersonaje.montar("personaje-host", "bob-esponja");
+    if (window.DUtilsPersonaje.montarAdorno) {
+      window.DUtilsPersonaje.montarAdorno("escenario-adorno", "bob-esponja");
+    }
     var lista = document.getElementById("lista");
     if (lista) {
       lista.addEventListener("focusin", function (e) {

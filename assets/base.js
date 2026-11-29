@@ -159,9 +159,19 @@
     }
   }
 
-  // ---------- 2. MOTOR DE AUDIO SINTÉTICO (Web Audio API) ----------
+  // ---------- 2. MOTOR DE AUDIO SINTÉTICO Y EFECTOS MP3 ----------
   var audioCtx = null;
   var sonidoActivo = leerLS(CLAVE_SONIDO) === "1"; // por defecto silenciado
+
+  // Niveles de volumen configurables (escalaGlobal al 70% sobre los niveles base)
+  var VOLUMEN_AUDIO = {
+    escalaGlobal: 0.7,
+    burbujaHover: 0.15,
+    transicionBurbujas: 0.48,
+    popBurbuja: 0.45,
+    corazon: 0.42,
+    corazonSecreto: 0.46
+  };
 
   function obtenerAudioContext() {
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
@@ -190,7 +200,7 @@
         osc.frequency.exponentialRampToValueAtTime(Math.max(10, freqFin), now + duracion);
       }
 
-      var maxVol = gananciaMax || 0.025;
+      var maxVol = (gananciaMax || 0.025) * VOLUMEN_AUDIO.escalaGlobal;
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(maxVol, now + duracion * 0.15);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duracion);
@@ -218,6 +228,9 @@
     tecleo: function () {
       reproducirTono(1200, 900, 0.015, "triangle", 0.012);
     },
+    pop: function () {
+      reproducirTono(340, 1180, 0.065, "sine", 0.055);
+    },
     activado: function () {
       reproducirTono(440, 660, 0.06, "sine", 0.035);
       setTimeout(function () {
@@ -228,6 +241,67 @@
       reproducirTono(550, 320, 0.07, "sine", 0.03);
     }
   };
+
+  var ultimoIndiceBurbuja = -1;
+  var ultimoIndiceCorazon = -1;
+  var audioTransicionActual = null;
+
+  function reproducirArchivoAudio(rutaRelativa, volumenBase) {
+    if (!sonidoActivo || typeof Audio === "undefined") return null;
+    try {
+      var audio = new Audio(urlAssets + rutaRelativa);
+      var vol = (typeof volumenBase === "number" ? volumenBase : 0.45) * VOLUMEN_AUDIO.escalaGlobal;
+      audio.volume = Math.max(0, Math.min(1, vol));
+      var promesa = audio.play();
+      if (promesa && typeof promesa.catch === "function") {
+        promesa.catch(function () { /* autoplay bloqueado antes de interacción */ });
+      }
+      return audio;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function reproducirBurbujaHover() {
+    if (!sonidoActivo) return;
+    var indice = Math.floor(Math.random() * 7);
+    if (indice === ultimoIndiceBurbuja) {
+      indice = (indice + 1 + Math.floor(Math.random() * 6)) % 7;
+    }
+    ultimoIndiceBurbuja = indice;
+    reproducirArchivoAudio("audio/burbujas/burbujas-" + (indice + 1) + ".mp3", VOLUMEN_AUDIO.burbujaHover);
+  }
+
+  function reproducirPopBurbuja() {
+    if (!sonidoActivo) return;
+    reproducirArchivoAudio("audio/burbujas/pop-burbuja.mp3", VOLUMEN_AUDIO.popBurbuja);
+  }
+
+  function reproducirCorazonNormal() {
+    if (!sonidoActivo) return;
+    var indice = Math.floor(Math.random() * 3);
+    if (indice === ultimoIndiceCorazon) {
+      indice = (indice + 1 + Math.floor(Math.random() * 2)) % 3;
+    }
+    ultimoIndiceCorazon = indice;
+    reproducirArchivoAudio("audio/burbujas/corazon-" + (indice + 1) + ".mp3", VOLUMEN_AUDIO.corazon);
+  }
+
+  function reproducirCorazonSecreto() {
+    if (!sonidoActivo) return;
+    reproducirArchivoAudio("audio/burbujas/corazon-secreto.mp3", VOLUMEN_AUDIO.corazonSecreto);
+  }
+
+  function reproducirTransicionBurbujasAudio() {
+    if (!sonidoActivo) return;
+    if (audioTransicionActual) {
+      try {
+        audioTransicionActual.pause();
+        audioTransicionActual.currentTime = 0;
+      } catch (e) { /* ignorar */ }
+    }
+    audioTransicionActual = reproducirArchivoAudio("audio/burbujas/burbujas-transicion.mp3", VOLUMEN_AUDIO.transicionBurbujas);
+  }
 
   function fijarSonido(activo, conSonidoFeedback) {
     sonidoActivo = !!activo;
@@ -261,7 +335,12 @@
       hover: Sonidos.hover,
       click: Sonidos.click,
       accion: Sonidos.accion,
-      tecleo: Sonidos.tecleo
+      tecleo: Sonidos.tecleo,
+      pop: reproducirPopBurbuja,
+      burbujaHover: reproducirBurbujaHover,
+      corazon: reproducirCorazonNormal,
+      corazonSecreto: reproducirCorazonSecreto,
+      transicionBurbujas: reproducirTransicionBurbujasAudio
     },
     get radio() {
       return window.DUtilsRadio;
@@ -353,7 +432,7 @@
     document.addEventListener("mouseover", function (e) {
       if (!sonidoActivo) return;
       var el = e.target.closest("a, button, .tool-card, .filter-chip, input, select");
-      if (!el || el.disabled) {
+      if (!el || el.disabled || el.matches(".burbuja-card, .escenario-adorno, [data-sonido-propio='true']")) {
         ultimoElementoHover = null;
         return;
       }
@@ -374,7 +453,7 @@
 
     document.addEventListener("click", function (e) {
       var el = e.target.closest("a, button, .filter-chip, .tool-card");
-      if (el && !el.disabled && sonidoActivo) {
+      if (el && !el.disabled && sonidoActivo && !el.matches(".burbuja-card, .escenario-adorno, [data-sonido-propio='true']")) {
         Sonidos.click();
       }
     });

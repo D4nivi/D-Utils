@@ -188,6 +188,10 @@
         item.keywords
       ].join(" ");
 
+      var ondaHtml = (window.DUtilsIconos && window.DUtilsIconos.bordeOndaBurbuja)
+        ? window.DUtilsIconos.bordeOndaBurbuja
+        : "";
+
       return (
         '<li class="burbuja-item"' +
             ' data-id="' + escaparAtributo(item.id) + '"' +
@@ -197,12 +201,22 @@
             ' data-keywords="' + escaparAtributo(textoIndexado) + '">' +
           '<a class="burbuja-card' + esConstruccion + '"' +
              ' href="' + escaparAtributo(urlDestino) + '"' +
+             ' data-sonido-propio="true"' +
              ' title="' + escaparAtributo(item.titulo + " — " + item.descripcion) + '"' +
              ' aria-label="' + escaparAtributo(item.titulo + ". " + item.descripcion) + '">' +
             '<div class="burbuja-esfera">' +
               iconoHtml +
               '<span class="burbuja-arco" aria-hidden="true"></span>' +
+              '<span class="burbuja-piel" aria-hidden="true">' + ondaHtml + '</span>' +
               '<span class="burbuja-brillo" aria-hidden="true"></span>' +
+              '<div class="burbuja-detalle">' +
+                '<div class="burbuja-detalle-top">' +
+                  '<span class="hud-badge ' + escaparAtributo(item.badgeClase) + '"><span class="pulse-dot"></span>' + item.badgeTexto + '</span>' +
+                  '<span class="burbuja-cat">' + item.categoriaTexto + '</span>' +
+                '</div>' +
+                '<h2 class="burbuja-detalle-titulo">' + item.titulo + '</h2>' +
+                '<p class="burbuja-detalle-desc">' + item.descripcion + '</p>' +
+              '</div>' +
             '</div>' +
             '<span class="burbuja-etiqueta">' +
               '<span class="burbuja-estado-dot" aria-hidden="true"></span>' +

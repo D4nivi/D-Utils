@@ -1,6 +1,6 @@
 /* =========================================================
-   D-Utils · Lógica del buscador, normalización, filtros rápidos
-   y agrupación por vistas de burbujas en portada
+   D-Utils · Lógica del buscador, filtros rápidos, vistas de 6
+   burbujas e interacciones (deriva, hover, explosión y transición)
    ========================================================= */
 (function () {
   "use strict";
@@ -15,9 +15,323 @@
     6: ["0", "1", "2", "3", "4", "5"]
   };
 
+  // Tiempos de interacción de burbujas (ajustables)
+  var RETARDO_HOVER_EXPANSION_MS = 220; // Espera antes de abrir el detalle al pasar el ratón
+  var DURACION_EXPLOSION_MS = 190;      // Tiempo del estallido antes de entrar en la utilidad
+
   // Normalización estricta: ignora mayúsculas, tildes y diacríticos
   function normalizar(s) {
     return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function inicializarInteraccionesConstelacion(listaEl, items) {
+    if (!listaEl || !items.length) return;
+
+    var mediaReducir = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var soportaHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : true;
+    var itemExpandido = null;
+    var navegando = false;
+    var timerEsquiva = new WeakMap();
+    var timerHoverExpansion = new WeakMap();
+
+    // Parámetros orgánicos independientes por burbuja para la deriva caótica
+    var semillasDeriva = items.map(function (it, idx) {
+      var enlace = it.li.querySelector(".burbuja-card");
+      return {
+        li: it.li,
+        card: enlace,
+        fx1: 0.00072 + ((idx * 17) % 11) * 0.00007,
+        fx2: 0.00131 + ((idx * 23) % 9) * 0.00009,
+        fy1: 0.00084 + ((idx * 13) % 10) * 0.00008,
+        fy2: 0.00147 + ((idx * 19) % 7) * 0.00011,
+        px1: idx * 1.37,
+        px2: idx * 2.51 + 0.8,
+        py1: idx * 1.93 + 0.4,
+        py2: idx * 2.89 + 1.2
+      };
+    });
+    var animDerivaId = null;
+
+    function esEscritorioArco() {
+      return window.innerWidth >= 960 && window.innerHeight >= 640;
+    }
+
+    function reducirMovimiento() {
+      return !!(mediaReducir && mediaReducir.matches);
+    }
+
+    function pasoDeriva(marcaTiempo) {
+      animDerivaId = null;
+      if (reducirMovimiento() || document.hidden || !esEscritorioArco()) {
+        return;
+      }
+
+      for (var i = 0; i < semillasDeriva.length; i++) {
+        var s = semillasDeriva[i];
+        if (!s.card || s.li.hidden) continue;
+
+        if (s.li === itemExpandido || s.li.classList.contains("explotando")) {
+          s.card.style.setProperty("--flotar-x", "0px");
+          s.card.style.setProperty("--flotar-y", "0px");
+          continue;
+        }
+
+        var dx = Math.sin(marcaTiempo * s.fx1 + s.px1) * 7.5 + Math.sin(marcaTiempo * s.fx2 + s.px2) * 3.8;
+        var dy = Math.cos(marcaTiempo * s.fy1 + s.py1) * 8.5 + Math.sin(marcaTiempo * s.fy2 + s.py2) * 4.2;
+        s.card.style.setProperty("--flotar-x", dx.toFixed(2) + "px");
+        s.card.style.setProperty("--flotar-y", dy.toFixed(2) + "px");
+      }
+
+      animDerivaId = window.requestAnimationFrame(pasoDeriva);
+    }
+
+    function asegurarDeriva() {
+      if (reducirMovimiento() || document.hidden || !esEscritorioArco()) {
+        if (animDerivaId) {
+          window.cancelAnimationFrame(animDerivaId);
+          animDerivaId = null;
+        }
+        for (var i = 0; i < semillasDeriva.length; i++) {
+          if (semillasDeriva[i].card) {
+            semillasDeriva[i].card.style.setProperty("--flotar-x", "0px");
+            semillasDeriva[i].card.style.setProperty("--flotar-y", "0px");
+          }
+        }
+        return;
+      }
+      if (!animDerivaId) {
+        animDerivaId = window.requestAnimationFrame(pasoDeriva);
+      }
+    }
+
+    function limpiarRepulsion() {
+      for (var i = 0; i < items.length; i++) {
+        var li = items[i].li;
+        li.style.setProperty("--rep-x", "0px");
+        li.style.setProperty("--rep-y", "0px");
+      }
+    }
+
+    function aplicarRepulsionVecinas(origenLi) {
+      if (!esEscritorioArco() || !origenLi) {
+        limpiarRepulsion();
+        return;
+      }
+
+      var escenario = listaEl.closest(".escenario-constelacion");
+      var escRect = escenario ? escenario.getBoundingClientRect() : null;
+      var origRect = origenLi.getBoundingClientRect();
+      var ox = origRect.left + origRect.width * 0.5;
+      var oy = origRect.top + origRect.height * 0.5;
+      var radioInfluencia = Math.max(290, origRect.width * 2.15);
+
+      for (var i = 0; i < items.length; i++) {
+        var vecino = items[i].li;
+        if (vecino.hidden || vecino === origenLi) {
+          vecino.style.setProperty("--rep-x", "0px");
+          vecino.style.setProperty("--rep-y", "0px");
+          continue;
+        }
+
+        var repActualX = parseFloat(vecino.style.getPropertyValue("--rep-x")) || 0;
+        var repActualY = parseFloat(vecino.style.getPropertyValue("--rep-y")) || 0;
+        var rect = vecino.getBoundingClientRect();
+        var bx = (rect.left + rect.width * 0.5) - repActualX;
+        var by = (rect.top + rect.height * 0.5) - repActualY;
+
+        var dx = bx - ox;
+        var dy = by - oy;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1 || dist > radioInfluencia) {
+          vecino.style.setProperty("--rep-x", "0px");
+          vecino.style.setProperty("--rep-y", "0px");
+          continue;
+        }
+
+        var factor = 1 - (dist / radioInfluencia);
+        var empuje = 18 + factor * 52;
+        var rx = (dx / dist) * empuje;
+        var ry = (dy / dist) * empuje;
+
+        if (escRect) {
+          var margen = rect.width * 0.45;
+          var minX = (escRect.left + margen) - bx;
+          var maxX = (escRect.right - margen) - bx;
+          var minY = (escRect.top + margen * 0.65) - by;
+          var maxY = (escRect.bottom - margen * 0.85) - by;
+          rx = Math.max(minX, Math.min(maxX, rx));
+          ry = Math.max(minY, Math.min(maxY, ry));
+        }
+
+        vecino.style.setProperty("--rep-x", rx.toFixed(1) + "px");
+        vecino.style.setProperty("--rep-y", ry.toFixed(1) + "px");
+      }
+    }
+
+    function activarRetrocesoSuave(li, clientX, clientY) {
+      if (reducirMovimiento() || !esEscritorioArco()) return;
+      if (typeof clientX !== "number" || typeof clientY !== "number") return;
+
+      var rect = li.getBoundingClientRect();
+      var cx = rect.left + rect.width * 0.5;
+      var cy = rect.top + rect.height * 0.5;
+      var dx = cx - clientX;
+      var dy = cy - clientY;
+      var dist = Math.hypot(dx, dy) || 1;
+
+      var ex = (dx / dist) * 13;
+      var ey = (dy / dist) * 11;
+
+      var previo = timerEsquiva.get(li);
+      if (previo) window.clearTimeout(previo);
+
+      li.classList.add("esquivando");
+      li.style.setProperty("--esquiva-x", ex.toFixed(1) + "px");
+      li.style.setProperty("--esquiva-y", ey.toFixed(1) + "px");
+
+      var t = window.setTimeout(function () {
+        li.classList.remove("esquivando");
+        li.style.setProperty("--esquiva-x", "0px");
+        li.style.setProperty("--esquiva-y", "0px");
+      }, 150);
+      timerEsquiva.set(li, t);
+    }
+
+    function cancelarHoverPendiente(li) {
+      var timer = timerHoverExpansion.get(li);
+      if (timer) {
+        window.clearTimeout(timer);
+        timerHoverExpansion.delete(li);
+      }
+    }
+
+    function expandirBurbuja(li) {
+      if (!esEscritorioArco() || navegando) return;
+      if (itemExpandido && itemExpandido !== li) {
+        itemExpandido.classList.remove("expandida");
+      }
+      itemExpandido = li;
+      li.classList.add("expandida");
+      aplicarRepulsionVecinas(li);
+    }
+
+    function contraerBurbuja(li) {
+      if (li) {
+        cancelarHoverPendiente(li);
+        li.classList.remove("expandida");
+        if (itemExpandido === li) {
+          itemExpandido = null;
+          limpiarRepulsion();
+        }
+      } else {
+        for (var i = 0; i < items.length; i++) {
+          cancelarHoverPendiente(items[i].li);
+          items[i].li.classList.remove("expandida");
+        }
+        itemExpandido = null;
+        limpiarRepulsion();
+      }
+    }
+
+    function explotarYNavegar(li, urlDestino) {
+      if (navegando || !urlDestino) return;
+      navegando = true;
+
+      // Al explotar, las demás burbujas se reacomodan suavemente como si se hubiera dejado de tocar
+      contraerBurbuja(null);
+      li.style.setProperty("--esquiva-x", "0px");
+      li.style.setProperty("--esquiva-y", "0px");
+      li.classList.add("explotando");
+
+      if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.pop === "function") {
+        window.DUtils.audio.pop();
+      }
+
+      if (reducirMovimiento()) {
+        window.location.href = urlDestino;
+        return;
+      }
+
+      window.setTimeout(function () {
+        window.location.href = urlDestino;
+      }, DURACION_EXPLOSION_MS);
+    }
+
+    items.forEach(function (item) {
+      var li = item.li;
+      var enlace = li.querySelector(".burbuja-card");
+      if (!enlace) return;
+
+      if (soportaHover) {
+        li.addEventListener("pointerenter", function (e) {
+          if (li.hidden || navegando) return;
+
+          if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.burbujaHover === "function") {
+            window.DUtils.audio.burbujaHover();
+          }
+
+          activarRetrocesoSuave(li, e.clientX, e.clientY);
+          cancelarHoverPendiente(li);
+
+          var timer = window.setTimeout(function () {
+            timerHoverExpansion.delete(li);
+            expandirBurbuja(li);
+          }, RETARDO_HOVER_EXPANSION_MS);
+          timerHoverExpansion.set(li, timer);
+        });
+
+        li.addEventListener("pointerleave", function () {
+          if (navegando) return;
+          contraerBurbuja(li);
+        });
+      }
+
+      enlace.addEventListener("focus", function () {
+        if (!li.hidden && !navegando) expandirBurbuja(li);
+      });
+
+      enlace.addEventListener("blur", function () {
+        if (!navegando) contraerBurbuja(li);
+      });
+
+      enlace.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+          return;
+        }
+        var destino = enlace.getAttribute("href");
+        if (!destino) return;
+        e.preventDefault();
+        explotarYNavegar(li, destino);
+      });
+    });
+
+    window.addEventListener("resize", function () {
+      asegurarDeriva();
+      if (!esEscritorioArco()) {
+        contraerBurbuja(null);
+      } else if (itemExpandido) {
+        aplicarRepulsionVecinas(itemExpandido);
+      }
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", asegurarDeriva);
+    if (mediaReducir && mediaReducir.addEventListener) {
+      mediaReducir.addEventListener("change", asegurarDeriva);
+    }
+
+    asegurarDeriva();
+
+    return {
+      reiniciar: function () {
+        contraerBurbuja(null);
+        for (var i = 0; i < items.length; i++) {
+          items[i].li.style.setProperty("--esquiva-x", "0px");
+          items[i].li.style.setProperty("--esquiva-y", "0px");
+        }
+        asegurarDeriva();
+      }
+    };
   }
 
   function inicializarBuscador() {
@@ -36,7 +350,6 @@
     var tamanoVista = listaEl ? parseInt(listaEl.getAttribute("data-vista-tamano") || "0", 10) : 0;
     var vistaActual = 0;
 
-    // Indexar elementos con su texto y metadatos
     var elementosLi = Array.prototype.slice.call(document.querySelectorAll("#lista > li"));
     var items = elementosLi.map(function (li) {
       var estado = li.getAttribute("data-estado") || "";
@@ -52,7 +365,10 @@
       };
     });
 
-    // Sincronizar contadores reales en chips de filtro
+    var controladorConstelacion = (tamanoVista > 0)
+      ? inicializarInteraccionesConstelacion(listaEl, items)
+      : null;
+
     function actualizarContadoresChips() {
       chipsFiltro.forEach(function (chip) {
         var filtro = chip.getAttribute("data-filtro") || "todos";
@@ -79,6 +395,10 @@
     var coincidencias = [];
 
     function renderizarVista() {
+      if (controladorConstelacion) {
+        controladorConstelacion.reiniciar();
+      }
+
       var total = coincidencias.length;
       var totalVistas = (tamanoVista > 0 && total > 0) ? Math.ceil(total / tamanoVista) : 1;
       if (vistaActual >= totalVistas) vistaActual = Math.max(0, totalVistas - 1);

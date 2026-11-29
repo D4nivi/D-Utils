@@ -711,6 +711,12 @@
     document.addEventListener("mouseleave", onPointerLeave, { passive: true });
     window.addEventListener("blur", onPointerLeave, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pageshow", function (e) {
+      if (e && e.persisted && personajeActual) {
+        actualizarMomentoVisual();
+        onPointerLeave();
+      }
+    });
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("dutils:bob-momento-cambiado", actualizarMomentoVisual);
 

@@ -31,6 +31,7 @@
     var soportaHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : true;
     var itemExpandido = null;
     var navegando = false;
+    var timerNavegacion = null;
     var timerEsquiva = new WeakMap();
     var timerHoverExpansion = new WeakMap();
 
@@ -253,7 +254,11 @@
         return;
       }
 
-      window.setTimeout(function () {
+      if (timerNavegacion) {
+        window.clearTimeout(timerNavegacion);
+      }
+      timerNavegacion = window.setTimeout(function () {
+        timerNavegacion = null;
         window.location.href = urlDestino;
       }, DURACION_EXPLOSION_MS);
     }
@@ -324,10 +329,26 @@
 
     return {
       reiniciar: function () {
+        if (timerNavegacion) {
+          window.clearTimeout(timerNavegacion);
+          timerNavegacion = null;
+        }
+        navegando = false;
         contraerBurbuja(null);
         for (var i = 0; i < items.length; i++) {
-          items[i].li.style.setProperty("--esquiva-x", "0px");
-          items[i].li.style.setProperty("--esquiva-y", "0px");
+          var li = items[i].li;
+          var timerElEsquiva = timerEsquiva.get(li);
+          if (timerElEsquiva) {
+            window.clearTimeout(timerElEsquiva);
+            timerEsquiva.delete(li);
+          }
+          li.classList.remove("explotando", "esquivando");
+          li.style.setProperty("--esquiva-x", "0px");
+          li.style.setProperty("--esquiva-y", "0px");
+          if (semillasDeriva[i] && semillasDeriva[i].card) {
+            semillasDeriva[i].card.style.setProperty("--flotar-x", "0px");
+            semillasDeriva[i].card.style.setProperty("--flotar-y", "0px");
+          }
         }
         asegurarDeriva();
       }
@@ -712,6 +733,26 @@
         }
       });
     }
+
+    // Restaurar burbujas e interacción al volver desde el historial (bfcache)
+    window.addEventListener("pageshow", function (e) {
+      if (timerTransicionVista) {
+        window.clearTimeout(timerTransicionVista);
+        timerTransicionVista = null;
+      }
+      if (timerLimpiezaEntrada) {
+        window.clearTimeout(timerLimpiezaEntrada);
+        timerLimpiezaEntrada = null;
+      }
+      enTransicionVista = false;
+      limpiarClasesOleada();
+
+      if (e && e.persisted) {
+        renderizarVista(0, true);
+      } else if (controladorConstelacion) {
+        controladorConstelacion.reiniciar();
+      }
+    });
 
     actualizarContadoresChips();
     aplicarFiltros(true);

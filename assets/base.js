@@ -15,6 +15,12 @@
   var CLAVE_BOB_MODO = "dutils-bob-modo";
   var raiz = document.documentElement;
   var base = document.currentScript ? document.currentScript.src : location.href;
+  var sufijoVersion = "";
+  try {
+    sufijoVersion = new URL(base).search || "";
+  } catch (e) {
+    sufijoVersion = "";
+  }
   var urlRaiz = "";
   var urlRaizDir = "";
   var urlAssets = "";
@@ -66,97 +72,66 @@
     try {
       var linkEstilos = document.createElement("link");
       linkEstilos.rel = "stylesheet";
-      linkEstilos.href = new URL("css/base.css", base).href;
+      linkEstilos.href = new URL("css/base.css" + sufijoVersion, base).href;
       document.head.appendChild(linkEstilos);
     } catch (e) {
       /* fallback si URL falla */
     }
   }
 
-  // Asegura la disponibilidad de iconos UI desde componentes/iconos.js
-  if (typeof window !== "undefined" && !window.DUtilsIconos) {
+  // Carga bajo demanda solo los componentes compartidos ausentes tras parsear el HTML,
+  // propagando el parámetro de versión (?v=...) de base.js para evitar cachés obsoletas.
+  function inyectarScriptSiFalta(existe, rutaRelativa, alCargar) {
+    if (typeof window === "undefined" || existe) return;
     try {
-      var scriptIconos = document.createElement("script");
-      scriptIconos.src = new URL("../componentes/iconos.js", base).href;
-      scriptIconos.onload = function () {
-        actualizarBotonSonido();
-        if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
-          window.DUtilsTemas.actualizarIconos();
-        }
-        if (window.DUtilsRadio && window.DUtilsRadio.actualizarIconos) {
-          window.DUtilsRadio.actualizarIconos();
-        }
-      };
-      document.head.appendChild(scriptIconos);
+      var ruta = rutaRelativa + sufijoVersion;
+      var script = document.createElement("script");
+      script.src = new URL(ruta, base).href;
+      if (typeof alCargar === "function") {
+        script.onload = alCargar;
+      }
+      document.head.appendChild(script);
     } catch (e) {
       /* fallback si URL falla */
     }
   }
 
-  // Asegura la disponibilidad del control Día/Noche desde componentes/temas.js
-  if (typeof window !== "undefined" && !window.DUtilsTemas) {
-    try {
-      var scriptTemas = document.createElement("script");
-      scriptTemas.src = new URL("../componentes/temas.js", base).href;
-      scriptTemas.onload = function () {
-        var host = document.getElementById("tema-host");
-        if (host && window.DUtilsTemas && window.DUtilsTemas.montar) {
-          window.DUtilsTemas.montar(host);
-        }
-      };
-      document.head.appendChild(scriptTemas);
-    } catch (e) {
-      /* fallback si URL falla */
-    }
-  }
+  function asegurarComponentesBase() {
+    inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/iconos.js", function () {
+      actualizarBotonSonido();
+      if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
+        window.DUtilsTemas.actualizarIconos();
+      }
+      if (window.DUtilsRadio && window.DUtilsRadio.actualizarIconos) {
+        window.DUtilsRadio.actualizarIconos();
+      }
+    });
 
-  // Asegura la disponibilidad del módulo de radio integrada desde componentes/radio.js
-  if (typeof window !== "undefined" && !window.DUtilsRadio) {
-    try {
-      var scriptRadio = document.createElement("script");
-      scriptRadio.src = new URL("../componentes/radio.js", base).href;
-      scriptRadio.onload = function () {
-        var host = document.getElementById("radio-host");
-        if (host && window.DUtilsRadio && window.DUtilsRadio.montar) {
-          window.DUtilsRadio.montar(host);
-        }
-      };
-      document.head.appendChild(scriptRadio);
-    } catch (e) {
-      /* fallback si URL falla */
-    }
-  }
+    inyectarScriptSiFalta(!!window.DUtilsTemas, "../componentes/temas.js", function () {
+      var host = document.getElementById("tema-host");
+      if (host && window.DUtilsTemas && window.DUtilsTemas.montar) {
+        window.DUtilsTemas.montar(host);
+      }
+    });
 
-  // Asegura la disponibilidad del fondo de burbujas desde componentes/fondo.js
-  if (typeof window !== "undefined" && !window.DUtilsFondo) {
-    try {
-      var scriptFondo = document.createElement("script");
-      scriptFondo.src = new URL("../componentes/fondo.js", base).href;
-      scriptFondo.onload = function () {
-        if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
-          window.DUtilsFondo.iniciar();
-        }
-      };
-      document.head.appendChild(scriptFondo);
-    } catch (e) {
-      /* fallback si URL falla */
-    }
-  }
+    inyectarScriptSiFalta(!!window.DUtilsRadio, "../componentes/radio.js", function () {
+      var host = document.getElementById("radio-host");
+      if (host && window.DUtilsRadio && window.DUtilsRadio.montar) {
+        window.DUtilsRadio.montar(host);
+      }
+    });
 
-  // Asegura la disponibilidad del pie de página desde componentes/footer.js
-  if (typeof window !== "undefined" && !window.DUtilsFooter) {
-    try {
-      var scriptFooter = document.createElement("script");
-      scriptFooter.src = new URL("../componentes/footer.js", base).href;
-      scriptFooter.onload = function () {
-        if (window.DUtilsFooter && window.DUtilsFooter.montar) {
-          window.DUtilsFooter.montar();
-        }
-      };
-      document.head.appendChild(scriptFooter);
-    } catch (e) {
-      /* fallback si URL falla */
-    }
+    inyectarScriptSiFalta(!!window.DUtilsFondo, "../componentes/fondo.js", function () {
+      if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
+        window.DUtilsFondo.iniciar();
+      }
+    });
+
+    inyectarScriptSiFalta(!!window.DUtilsFooter, "../componentes/footer.js", function () {
+      if (window.DUtilsFooter && window.DUtilsFooter.montar) {
+        window.DUtilsFooter.montar();
+      }
+    });
   }
 
   // ---------- 2. MOTOR DE AUDIO SINTÉTICO Y EFECTOS MP3 ----------
@@ -508,28 +483,23 @@
     });
   }
 
-  // Inicialización cuando el DOM esté listo
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      montarTopbar();
-      delegarSonidos();
-      registrarAtajos();
-      if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
-        window.DUtilsFondo.iniciar();
-      }
-      if (window.DUtilsFooter && window.DUtilsFooter.montar) {
-        window.DUtilsFooter.montar();
-      }
-    });
-  } else {
+  function inicializarBase() {
     montarTopbar();
     delegarSonidos();
     registrarAtajos();
+    asegurarComponentesBase();
     if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
       window.DUtilsFondo.iniciar();
     }
     if (window.DUtilsFooter && window.DUtilsFooter.montar) {
       window.DUtilsFooter.montar();
     }
+  }
+
+  // Inicialización cuando el DOM esté listo
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", inicializarBase);
+  } else {
+    inicializarBase();
   }
 })();

@@ -39,6 +39,9 @@ jobs:
           npm --prefix . install --no-save "tesseract.js@5.1.1" "tesseract.js-core@5.1.1" "@tesseract.js-data/spa@1.0.0" "@tesseract.js-data/eng@1.0.0"
           node scripts/preparar-ocr-assets.js
 
+      - name: Estampar versión de cache-busting para Pages
+        run: node scripts/estampar-version-deploy.js "${{ github.sha }}"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

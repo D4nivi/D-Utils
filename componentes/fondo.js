@@ -294,6 +294,20 @@
 
     window.addEventListener("resize", redimensionar, { passive: true });
     document.addEventListener("visibilitychange", onVisibilidadCambiada);
+    window.addEventListener("pageshow", function (e) {
+      if (e && e.persisted) {
+        limpiarTimersTransicion();
+        var overlayResidual = document.getElementById("dutils-bob-transicion");
+        if (overlayResidual && overlayResidual.parentNode) {
+          overlayResidual.parentNode.removeChild(overlayResidual);
+        }
+        if (mediaReducirMovimiento && mediaReducirMovimiento.matches) {
+          renderizarFotogramaEstatico();
+        } else if (!document.hidden) {
+          reanudar();
+        }
+      }
+    });
 
     if (mediaReducirMovimiento && mediaReducirMovimiento.matches) {
       renderizarFotogramaEstatico();

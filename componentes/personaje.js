@@ -43,10 +43,10 @@
           maxDespY: 24,
           // Reposo por ojo: mira ligeramente hacia la nariz (x positivo = derecha hacia el centro)
           reposo: { x: 0.44, y: 0.16 },
-          irisArchivo: "iris-bob-esponja.png",
+          irisArchivo: "iris-bob-esponja.webp",
           irisPorMomento: {
-            dia: "iris-bob-esponja-dia.png",
-            noche: "iris-bob-esponja.png"
+            dia: "iris-bob-esponja-dia.webp",
+            noche: "iris-bob-esponja.webp"
           },
           colorIris: "#42b8f5",
           colorBordeIris: "#16618a"
@@ -62,10 +62,10 @@
           maxDespY: 24,
           // Reposo por ojo: mira ligeramente hacia la nariz (x negativo = izquierda hacia el centro)
           reposo: { x: -0.44, y: 0.16 },
-          irisArchivo: "iris-bob-esponja.png",
+          irisArchivo: "iris-bob-esponja.webp",
           irisPorMomento: {
-            dia: "iris-bob-esponja-dia.png",
-            noche: "iris-bob-esponja.png"
+            dia: "iris-bob-esponja-dia.webp",
+            noche: "iris-bob-esponja.webp"
           },
           colorIris: "#42b8f5",
           colorBordeIris: "#16618a"
@@ -75,10 +75,10 @@
     "patricio": {
       id: "patricio",
       nombre: "Patricio",
-      archivo: "patricio-dia.png",
+      archivo: "patricio-dia.webp",
       archivosPorMomento: {
-        dia: "patricio-dia.png",
-        noche: "patricio-dia.png"
+        dia: "patricio-dia.webp",
+        noche: "patricio-noche.webp"
       },
       anchoBase: 1754,
       altoBase: 1979,
@@ -90,12 +90,12 @@
       mirarAdornoTrasInactividadMs: 1000,
       duracionMiradaAdornoMs: 800,
       adorno: {
-        archivo: "cangreburguer.png",
+        archivo: "cangreburguer.webp",
         imagenesSecretas: [
-          "cangreburguer-secreta-1.png",
-          "cangreburguer-secreta-2.png",
-          "cangreburguer-secreta-3.png",
-          "cangreburguer-secreta-4.png"
+          "cangreburguer-secreta-1.webp",
+          "cangreburguer-secreta-2.webp",
+          "cangreburguer-secreta-3.webp",
+          "cangreburguer-secreta-4.webp"
         ],
         etiqueta: "Cangreburguer de Patricio",
         efecto: "bobbing",
@@ -124,7 +124,7 @@
           // Límites absolutos (% de la cuenca): minY = techo bajo el párpado
           limites: { minX: -34, maxX: 23, minY: -8, maxY: 25 },
           reposo: { x: 0.35, y: 0.05 },
-          irisArchivo: "iris-patricio.png"
+          irisArchivo: "iris-patricio.webp"
         },
         {
           id: "derecho",
@@ -143,21 +143,33 @@
           // Límites absolutos (% de la cuenca): minY = techo bajo el párpado
           limites: { minX: -23, maxX: 14, minY: -8, maxY: 25 },
           reposo: { x: -0.35, y: 0.05 },
-          irisArchivo: "iris-patricio.png"
+          irisArchivo: "iris-patricio.webp"
         }
       ]
     },
     "calamardo": {
       id: "calamardo",
       nombre: "Calamardo",
-      archivo: "calamardo-dia.png",
+      archivo: "calamardo-dia.webp",
       estadosSprite: {
-        idle: "calamardo-dia.png",
-        adornoTocado: "calamardo-ceno-fruncido-dia.png",
-        adornoSecreto: "calamardo-sin-parpados-dia.png",
-        cuerpoTocado: "calamardo-enfadado.png"
+        idle: {
+          dia: "calamardo-dia.webp",
+          noche: "calamardo-noche.webp"
+        },
+        adornoTocado: {
+          dia: "calamardo-ceno-fruncido-dia.webp",
+          noche: "calamardo-ceno-fruncido-noche.webp"
+        },
+        adornoSecreto: {
+          dia: "calamardo-sin-parpados-dia.webp",
+          noche: "calamardo-sin-parpados-noche.webp"
+        },
+        cuerpoTocado: {
+          dia: "calamardo-enfadado.webp",
+          noche: "calamardo-enfadado-noche.webp"
+        }
       },
-      duracionAdornoTocadoMs: 1100,
+      duracionAdornoTocadoMs: 2100,
       anchoBase: 904,
       altoBase: 1702,
       escalaAncho: 0.62,
@@ -165,12 +177,12 @@
       colorEsclera: "radial-gradient(circle at 46% 42%, #f8f3cd 74%, #eae2ae 100%)",
       miradaReposo: { x: 0, y: -0.35 },
       adorno: {
-        archivo: "clarinete.png",
+        archivo: "clarinete.webp",
         escala: 1.45,
         secretos: [
           { archivo: "aguila.webp", audio: "aguila.mp3", volumen: 0.24, etiqueta: "Águila de Calamardo" },
           { archivo: "atrevido-y-desenvuelto.webp", audio: "atrevido-y-desenvuelto.mp3", etiqueta: "Atrevido y desenvuelto" },
-          { archivo: "clarinete-esponja.png", audio: "clarinete-esponja.mp3", escala: 1.45, etiqueta: "Clarinete de Bob Esponja" }
+          { archivo: "clarinete-esponja.webp", audio: "clarinete-esponja.mp3", escala: 1.45, etiqueta: "Clarinete de Bob Esponja" }
         ],
         etiqueta: "Clarinete de Calamardo",
         efecto: "bobbing",
@@ -214,7 +226,7 @@
           maxDespY: 20,
           limites: { minX: -24, maxX: 24, minY: -3, maxY: 22 },
           reposo: { x: 0.14, y: -0.35 },
-          irisArchivo: "iris-calamardo.png"
+          irisArchivo: "iris-calamardo.webp"
         },
         {
           id: "derecho",
@@ -231,7 +243,7 @@
           maxDespY: 20,
           limites: { minX: -24, maxX: 24, minY: -3, maxY: 22 },
           reposo: { x: -0.14, y: -0.35 },
-          irisArchivo: "iris-calamardo.png"
+          irisArchivo: "iris-calamardo.webp"
         }
       ]
     }

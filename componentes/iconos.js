@@ -18,7 +18,7 @@
     "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF",
     "image-to-webp": "Bob Esponja · Imagen a WebP",
     "en-construccion": {
-      archivo: "en-construccion.jpg",
+      archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"
     }
   };
@@ -296,7 +296,7 @@
 
   var ADORNOS_IMAGEN = {
     "corazonBob": {
-      archivo: "personajes/bob-esponja/img/corazon.png",
+      archivo: "personajes/bob-esponja/img/corazon.webp",
       alt: ""
     }
   };
@@ -305,7 +305,7 @@
     var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
     if (PREVIEWS_UTILIDADES[id]) {
       var preview = PREVIEWS_UTILIDADES[id];
-      var archivoPreview = typeof preview === "string" ? (id + ".jpg") : (preview.archivo || (id + ".jpg"));
+      var archivoPreview = typeof preview === "string" ? (id + ".webp") : (preview.archivo || (id + ".webp"));
       var altPreview = typeof preview === "string" ? preview : (preview.alt || "");
       var src = baseAssets + "img/previews-burbujas/" + archivoPreview;
       return '<img class="tool-preview-img" src="' + src + '" alt="' + altPreview + '" loading="lazy">';

@@ -27,7 +27,7 @@
 
     <div class="portada-filtros-fila">
       <div class="filter-group" role="tablist" aria-label="Filtros por categoría">
-        <button type="button" class="filter-chip active" data-filtro="todos">Todas <span class="chip-count">10</span></button>
+        <button type="button" class="filter-chip active" data-filtro="todos">Todas <span class="chip-count">30</span></button>
         <button type="button" class="filter-chip" data-filtro="cat-imagen">Imagen <span class="chip-count">3</span></button>
         <button type="button" class="filter-chip" data-filtro="cat-texto">Texto <span class="chip-count">5</span></button>
         <button type="button" class="filter-chip" data-filtro="cat-utilidad">Utilidades <span class="chip-count">2</span></button>
@@ -35,7 +35,7 @@
 
       <div id="paginador-vistas" class="paginador-vistas" aria-label="Cambiar vista de burbujas" hidden>
         <button type="button" id="btn-vista-prev" class="btn-tactico btn-vista-pag" data-sonido-propio="true" aria-label="Vista anterior" title="Vista anterior"></button>
-        <span id="indicador-vista" class="indicador-vista" aria-live="polite">1 / 2</span>
+        <span id="indicador-vista" class="indicador-vista" aria-live="polite">1 / 5</span>
         <button type="button" id="btn-vista-next" class="btn-tactico btn-vista-pag" data-sonido-propio="true" aria-label="Vista siguiente" title="Vista siguiente"></button>
       </div>
     </div>
@@ -73,14 +73,27 @@
 <script src="componentes/footer.js?v=2.8"></script>
 <script>
 "use strict";
-var PERSONAJES_POR_VISTA = ["bob-esponja", "patricio"];
+var PERSONAJES_POR_VISTA = ["bob-esponja", "patricio", "calamardo"];
 
 function obtenerPersonajeDeVista(indiceVista) {
-  var idx = Math.max(0, indiceVista || 0) % PERSONAJES_POR_VISTA.length;
-  return PERSONAJES_POR_VISTA[idx];
+  var idx = Math.max(0, indiceVista || 0);
+  return PERSONAJES_POR_VISTA[idx] || null;
 }
 
 function iniciarPortada() {
+  if (window.DUtilsFooter && window.DUtilsFooter.montar) {
+    var baseAtajos = Array.isArray(window.DUtilsFooter.atajosPorDefecto)
+      ? window.DUtilsFooter.atajosPorDefecto
+      : [];
+    window.DUtilsFooter.montar("#footer-host", {
+      reemplazar: true,
+      atajos: baseAtajos.concat([
+        { tecla: "←", descripcion: "Anterior", accion: "vista-prev", titulo: "Vista anterior de burbujas (Flecha izquierda)" },
+        { tecla: "→", descripcion: "Siguiente", accion: "vista-next", titulo: "Vista siguiente de burbujas (Flecha derecha)" }
+      ])
+    });
+  }
+
   if (window.DUtilsIconos) {
     var slotLupa = document.getElementById("portada-search-icon");
     if (slotLupa && window.DUtilsIconos.lupa) {

@@ -309,7 +309,7 @@ pre {
 /* 1. Botones Primarios -> Estampado de Piña */
 .btn-tactico-primario,
 .btn-tactico.btn-primario,
-button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno) {
+button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic) {
   background: var(--bob-patron-pina);
   color: #1f1204;
   border: 2.5px solid var(--bob-tinta);
@@ -322,7 +322,7 @@ button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-ce
 
 .btn-tactico-primario:hover:not(:disabled),
 .btn-tactico.btn-primario:hover:not(:disabled),
-button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):hover:not(:disabled) {
+button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled) {
   background: var(--bob-patron-esponja);
   color: #1f1204;
   border-color: var(--bob-tinta);

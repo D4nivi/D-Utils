@@ -15,7 +15,11 @@
     "indexator": "Apuntes de Bob Esponja · Indexator",
     "superscript": "Bob Esponja sonriendo · Superscript",
     "descargar-momos": "Meme de Bob Esponja · Descargar momos",
-    "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF"
+    "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF",
+    "en-construccion": {
+      archivo: "en-construccion.jpg",
+      alt: "Utilidad en construcción"
+    }
   };
 
   window.DUtilsIconos = {

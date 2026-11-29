@@ -472,10 +472,10 @@
         indicadorVista.textContent = (vistaActual + 1) + " / " + totalVistas;
       }
       if (btnVistaPrev) {
-        btnVistaPrev.disabled = vistaActual <= 0;
+        btnVistaPrev.disabled = totalVistas <= 1;
       }
       if (btnVistaNext) {
-        btnVistaNext.disabled = vistaActual >= totalVistas - 1;
+        btnVistaNext.disabled = totalVistas <= 1;
       }
 
       if (!omitirEventoVista) {
@@ -485,7 +485,12 @@
 
     function cambiarVista(nuevaVista, direccion) {
       var totalVistas = obtenerTotalVistas();
-      if (nuevaVista < 0 || nuevaVista >= totalVistas || nuevaVista === vistaActual || enTransicionVista) {
+      if (totalVistas <= 1 || enTransicionVista) {
+        return false;
+      }
+
+      var vistaDestino = ((nuevaVista % totalVistas) + totalVistas) % totalVistas;
+      if (vistaDestino === vistaActual) {
         return false;
       }
 
@@ -496,7 +501,7 @@
       }
 
       if (!listaEl || reducirMovimiento() || !esEscritorioArco()) {
-        vistaActual = nuevaVista;
+        vistaActual = vistaDestino;
         renderizarVista(dir, false);
         return true;
       }
@@ -518,7 +523,7 @@
       void listaEl.offsetWidth;
       listaEl.classList.add("oleada-saliendo");
 
-      vistaActual = nuevaVista;
+      vistaActual = vistaDestino;
       emitirCambioVista(dir);
 
       var esperaSalida = Math.max(140, Math.min(260, (visiblesSalientes.length - 1) * 26 + 130));

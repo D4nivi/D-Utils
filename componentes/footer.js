@@ -27,7 +27,18 @@
   }
 
   function ejecutarAccionAtajo(accion) {
-    reproducirClick();
+    if (accion !== "vista-prev" && accion !== "vista-next") {
+      reproducirClick();
+    }
+
+    if (accion === "vista-prev" || accion === "vista-next") {
+      var idBtn = accion === "vista-prev" ? "btn-vista-prev" : "btn-vista-next";
+      var btnVista = document.getElementById(idBtn);
+      if (btnVista && !btnVista.disabled) {
+        btnVista.click();
+      }
+      return;
+    }
 
     if (accion === "buscar") {
       var buscador = document.getElementById("buscador") ||
@@ -126,8 +137,9 @@
    * Monta el footer en el contenedor indicado o al final de <main> o <body>
    */
   function montar(contenedor, opciones) {
+    opciones = opciones || {};
     var existente = document.querySelector(".system-footer");
-    if (existente) {
+    if (existente && !opciones.reemplazar) {
       return existente;
     }
 
@@ -140,10 +152,12 @@
       host = document.getElementById("footer-host") || document.querySelector("main") || document.body;
     }
 
-    if (!host) return null;
+    if (!host && !existente) return null;
 
     var footer = crear(opciones);
-    if (host.id === "footer-host") {
+    if (existente) {
+      existente.replaceWith(footer);
+    } else if (host.id === "footer-host") {
       host.replaceWith(footer);
     } else {
       host.appendChild(footer);

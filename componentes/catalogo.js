@@ -157,6 +157,27 @@
     }
   ];
 
+  // Rellena con utilidades en construcción hasta completar 5 páginas de 6 burbujas (30 en total)
+  var TOTAL_BURBUJAS_OBJETIVO = 30;
+  var faltantes = Math.max(0, TOTAL_BURBUJAS_OBJETIVO - window.DUtilsCatalogo.length);
+  for (var i = 1; i <= faltantes; i++) {
+    window.DUtilsCatalogo.push({
+      id: "proximamente-" + i,
+      titulo: "Próximamente",
+      url: "en-construccion.html",
+      estado: "construccion",
+      badgeClase: "hud-badge-warn",
+      badgeTexto: "EN CONSTRUCCIÓN",
+      categoria: "cat-pendiente",
+      categoriaTexto: "PRÓXIMAMENTE",
+      descripcion: "Nueva utilidad en desarrollo. Próximamente disponible en D-Utils.",
+      tags: ["EN CONSTRUCCIÓN", "PRÓXIMAMENTE"],
+      accionTexto: "Ver estado →",
+      icono: "en-construccion",
+      keywords: "en construccion proximamente pendiente tbd nueva utilidad"
+    });
+  }
+
   function escaparAtributo(texto) {
     return String(texto || "")
       .replace(/&/g, "&amp;")
@@ -176,7 +197,7 @@
         : ((window.DUtilsIconos && window.DUtilsIconos[item.icono]) || "");
       var esConstruccion = item.estado === "construccion" ? " en-construccion" : "";
       var urlDestino = item.url;
-      if (typeof location !== "undefined" && location.protocol === "file:") {
+      if (typeof location !== "undefined" && location.protocol === "file:" && !/\.html([?#].*)?$/i.test(urlDestino)) {
         urlDestino = item.url.replace(/\/?$/, "/index.html");
       }
 

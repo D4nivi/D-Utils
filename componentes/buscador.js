@@ -68,7 +68,7 @@
 
       // Actualizar contador e interfaz de resultado vacío
       if (contadorVisibles) {
-        contadorVisibles.textContent = visibles + " de " + items.length + " módulos disponibles";
+        contadorVisibles.textContent = visibles + " de " + items.length + " utilidades";
       }
       if (contenedorVacio) {
         contenedorVacio.classList.toggle("visible", visibles === 0);

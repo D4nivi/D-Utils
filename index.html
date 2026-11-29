@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>D-Utils · Micro-utilidades tácticas de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.2">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.2">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.2">
-<script src="assets/base.js?v=2.2"></script>
+<title>D-Utils · Utilidades de navegador</title>
+<link rel="stylesheet" href="assets/css/base.css?v=2.3">
+<link rel="stylesheet" href="assets/css/portada.css?v=2.3">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=2.3">
+<script src="assets/base.js?v=2.3"></script>
 </head>
 <body>
 <main>
-  <!-- Hero Táctico -->
+  <!-- Cabecera de portada -->
   <section class="hero">
-    <div class="hero-tag">SYS.CORE // V2.0 · LOCAL RUNTIME</div>
-    <h1 class="hero-title">D-Utils · Colección Táctica</h1>
-    <p class="hero-desc">Micro-utilidades para flujos de trabajo rápidos y precisos. Cada herramienta se ejecuta de forma autónoma en tu navegador con total privacidad.</p>
+    <h1 class="hero-title">D-Utils</h1>
+    <p class="hero-desc">Utilidades para flujos de trabajo rápidos y precisos. Cada herramienta se ejecuta de forma autónoma en tu navegador con total privacidad.</p>
   </section>
 
-  <!-- Consola de Búsqueda y Filtros Rápidos -->
+  <!-- Buscador y Filtros Rápidos -->
   <section class="control-bar" aria-label="Buscador y filtros">
     <div class="search-wrapper">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -41,14 +40,12 @@
       </div>
 
       <div class="meta-stats">
-        <span id="contador-visibles">10 módulos disponibles</span>
-        <span>•</span>
-        <span>CLIENT-SIDE ONLY</span>
+        <span id="contador-visibles">10 utilidades disponibles</span>
       </div>
     </div>
   </section>
 
-  <!-- Grid de Tarjetas Rectangulares Horizontales (Renderizado por componentes/catalogo.js) -->
+  <!-- Grid de Tarjetas (Renderizado por componentes/catalogo.js) -->
   <ul id="lista" class="tools-grid"></ul>
 
   <!-- Panel de búsqueda sin resultados -->
@@ -59,50 +56,24 @@
     <button id="btnResetSearch" class="sec" style="margin-top: 14px;">Restablecer filtros</button>
   </div>
 
-  <!-- Pie del sistema con telemetría y atajos (Host del componente footer) -->
+  <!-- Pie del sistema con atajos -->
   <div id="footer-host"></div>
 </main>
 
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.2"></script>
-<script src="componentes/temas.js?v=2.2"></script>
-<script src="componentes/fondo.js?v=2.2"></script>
-<script src="componentes/radio.js?v=2.2"></script>
-<script src="componentes/catalogo.js?v=2.2"></script>
-<script src="componentes/buscador.js?v=2.2"></script>
-<script src="componentes/footer.js?v=2.2"></script>
+<script src="componentes/iconos.js?v=2.3"></script>
+<script src="componentes/temas.js?v=2.3"></script>
+<script src="componentes/fondo.js?v=2.3"></script>
+<script src="componentes/radio.js?v=2.3"></script>
+<script src="componentes/catalogo.js?v=2.3"></script>
+<script src="componentes/buscador.js?v=2.3"></script>
+<script src="componentes/footer.js?v=2.3"></script>
 <script>
 "use strict";
-function actualizarTextosPortada(tema) {
-  var t = tema || document.documentElement.getAttribute("data-theme") || "bob-esponja";
-  var heroTag = document.querySelector(".hero-tag");
-  var heroTitle = document.querySelector(".hero-title");
-  var heroDesc = document.querySelector(".hero-desc");
-  var esBob = (t === "bob-esponja");
-  if (heroTag) {
-    heroTag.textContent = esBob
-      ? "PINA_OS // FONDO DE BIKINI · 100% LOCAL"
-      : "SYS.CORE // V2.0 · LOCAL RUNTIME";
-  }
-  if (heroTitle) {
-    heroTitle.textContent = esBob
-      ? "D-Utils · Fondo de Bikini"
-      : "D-Utils · Colección Táctica";
-  }
-  if (heroDesc) {
-    heroDesc.textContent = esBob
-      ? "Utilidades submarinas rápidas y precisas bajo la piña. Cada herramienta funciona directamente en tu navegador con total privacidad."
-      : "Micro-utilidades para flujos de trabajo rápidos y precisos. Cada herramienta se ejecuta de forma autónoma en tu navegador con total privacidad.";
-  }
-}
 function iniciarPortada() {
-  actualizarTextosPortada();
   if (window.DUtilsRenderizarCatalogo) window.DUtilsRenderizarCatalogo("lista");
   if (window.DUtilsInicializarBuscador) window.DUtilsInicializarBuscador();
 }
-window.addEventListener("dutils:tema-cambiado", function (e) {
-  actualizarTextosPortada(e && e.detail && e.detail.tema);
-});
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", iniciarPortada);
 } else {

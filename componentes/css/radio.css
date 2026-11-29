@@ -40,12 +40,6 @@
   transition: border-color .15s ease, background-color .15s ease;
 }
 
-:root[data-theme="tactico"] .radio-display,
-:root[data-theme="gatos"] .radio-display,
-:root[data-theme="dark"] .radio-display {
-  background: rgba(0, 0, 0, 0.28);
-}
-
 .radio-widget.playing .radio-display {
   border-color: rgba(var(--accent-rgb), 0.35);
   background: rgba(var(--accent-rgb), 0.06);

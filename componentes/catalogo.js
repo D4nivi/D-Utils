@@ -13,10 +13,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN // MOD_01",
+      categoriaTexto: "IMAGEN",
       descripcion: "Quita el fondo blanco sobrante y deja un margen fijo exacto en lotes de imágenes. Soporte para arrastrar archivos o URLs con CORS.",
       tags: ["100% LOCAL", "ZIP BATCH", "JPG/PNG"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "recortar",
       keywords: "imagen foto recortar recorte fondo blanco margen lote batch jpg png transparente autocrop"
     },
@@ -28,10 +28,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-texto",
-      categoriaTexto: "TEXTO // MOD_02",
+      categoriaTexto: "TEXTO",
       descripcion: "Colección de símbolos técnicos, glifos estéticos y caracteres frecuentes listos para transferir al portapapeles con un solo toque.",
       tags: ["PORTAPAPELES", "UNICODE", "GLIFOS"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "simbolos",
       keywords: "simbolos caracteres texto glifos copiar pegar unicode flechas matematicas latex kaomoji emoticonos iconos portapapeles clipboard alt codigos oem"
     },
@@ -43,10 +43,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD // MOD_03",
+      categoriaTexto: "UTILIDAD",
       descripcion: "Ruleta visual interactiva estilo arcade para sorteos justos, rifas y toma de decisiones aleatorias en vivo sin registros.",
-      tags: ["RNG ENGINE", "ANIMACIÓN", "PROBABILIDAD"],
-      accionTexto: "ABRIR MÓDULO →",
+      tags: ["SORTEOS", "ANIMACIÓN", "PROBABILIDAD"],
+      accionTexto: "Abrir →",
       icono: "ruleta",
       keywords: "ruleta sorteos sorteo azar aleatorio nombres decisiones ganador premios arcade wheel spinner probabilidad"
     },
@@ -58,10 +58,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-texto",
-      categoriaTexto: "TEXTO // MOD_04",
+      categoriaTexto: "TEXTO",
       descripcion: "Métricas avanzadas de redacción en tiempo real: palabras, caracteres, tiempos estimados, lectura/habla y densidad léxica.",
-      tags: ["KPI HERO", "LECTURA/HABLA", "DENSIDAD"],
-      accionTexto: "ABRIR MÓDULO →",
+      tags: ["MÉTRICAS", "LECTURA/HABLA", "DENSIDAD"],
+      accionTexto: "Abrir →",
       icono: "contador-palabras",
       keywords: "contador palabras caracteres texto longitud parrafos tiempo lectura frecuencia densidad analisis estadisticas wpm bigramas stopwords oraciones lineas paginas habla"
     },
@@ -73,12 +73,12 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-texto",
-      categoriaTexto: "TEXTO // MOD_05",
+      categoriaTexto: "TEXTO",
       descripcion: "Inspección lado a lado con diff en dos niveles (líneas y caracteres) para identificar inserciones, supresiones y modificaciones.",
       tags: ["DIFF 2 NIVELES", "SIN NUBE", "UNICODE"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "comparador-textos",
-      keywords: "comparador textos diferencias diff comparar codigo version texto cambios cambios resaltar lineas cotejo myers lcs"
+      keywords: "comparador textos diferencias diff comparar codigo version texto cambios resaltar lineas cotejo myers lcs"
     },
     {
       id: "ocr",
@@ -88,10 +88,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN // MOD_06",
+      categoriaTexto: "IMAGEN",
       descripcion: "Convierte imágenes, fotos y capturas en texto editable con Tesseract WebAssembly 100% en local. Modelos fast y best para español e inglés.",
       tags: ["TESSERACT WASM", "100% LOCAL", "SPA / ENG"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "ocr",
       keywords: "ocr reconocimiento texto imagen capturas escanear extraer letras optical character recognition fotos tesseract wasm"
     },
@@ -103,10 +103,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-texto",
-      categoriaTexto: "TEXTO // MOD_07",
+      categoriaTexto: "TEXTO",
       descripcion: "Indexador jerárquico de notas Markdown para Obsidian. Genera índices navegables automáticos, numera apartados y soporta wikilinks.",
       tags: ["OBSIDIAN", "MARKDOWN", "ÍNDICES"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "indexator",
       keywords: "indexator indexar obsidian markdown indice contenidos encabezados titulos wikilinks notas reindexar jerarquia subdivision"
     },
@@ -118,10 +118,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-texto",
-      categoriaTexto: "TEXTO // MOD_08",
+      categoriaTexto: "TEXTO",
       descripcion: "Transforma texto normal al instante en caracteres superíndice Unicode (Superscript) listos para copiar en cualquier chat o red social.",
       tags: ["SUPERÍNDICE", "UNICODE", "INSTANTÁNEO"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "superscript",
       keywords: "superscript superindice texto letras pequeñas elevar exponente unicode caracteres copiar pegar transformador conversor"
     },
@@ -133,10 +133,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD // MOD_09",
-      descripcion: "Extractor y descargador táctico de vídeos, imágenes y GIFs de Twitter / X, Instagram y TikTok con selección de calidades.",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Descargador de vídeos, imágenes y GIFs de Twitter / X, Instagram y TikTok con selección de calidades.",
       tags: ["REDES SOCIALES", "VÍDEOS/GIFS", "CALIDADES"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "descargar-momos",
       keywords: "descargar momos memes videos fotos imagenes gifs twitter x instagram tiktok reels shorts tikwm vxtwitter extractor multimedia calidad"
     },
@@ -148,10 +148,10 @@
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
       categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN // MOD_10",
+      categoriaTexto: "IMAGEN",
       descripcion: "Convierte vídeos MP4, WebM, AVI, MOV, FLV o WMV a GIF animado en tu navegador. Recorte de tiempo, FPS, repeticiones y transparencia.",
       tags: ["GIF89A LOCAL", "ALFA / LOOP", "1–25 FPS"],
-      accionTexto: "ABRIR MÓDULO →",
+      accionTexto: "Abrir →",
       icono: "video-to-gif",
       keywords: "video a gif convertir mp4 webm avi mov flv wmv transparente alfa alpha recortar tiempo fps loop repeticiones animacion"
     }
@@ -162,18 +162,11 @@
     var contenedor = document.getElementById(contenedorId || "lista");
     if (!contenedor) return;
 
-    var temaActual = (window.DUtilsTemas && window.DUtilsTemas.temaActual)
-      ? window.DUtilsTemas.temaActual()
-      : (document.documentElement.getAttribute("data-theme") || "bob-esponja");
-
     var html = window.DUtilsCatalogo.map(function (item) {
-      var svgIcono = (window.DUtilsIconos && window.DUtilsIconos.obtener)
-        ? window.DUtilsIconos.obtener(item.icono, temaActual)
+      var iconoHtml = (window.DUtilsIconos && window.DUtilsIconos.obtener)
+        ? window.DUtilsIconos.obtener(item.icono)
         : ((window.DUtilsIconos && window.DUtilsIconos[item.icono]) || "");
       var esConstruccion = item.estado === "construccion" ? " en-construccion" : "";
-      var accionTexto = (temaActual === "bob-esponja" && item.estado === "disponibles")
-        ? "ABRIR UTILIDAD →"
-        : item.accionTexto;
       var tagsHtml = item.tags.map(function (t) {
         return '<span class="tool-tag-mini">' + t + '</span>';
       }).join("");
@@ -191,7 +184,7 @@
           '<a class="tool-card' + esConstruccion + '" href="' + urlDestino + '">' +
             '<div class="tool-preview">' +
               '<div class="preview-hud"></div>' +
-              svgIcono +
+              iconoHtml +
             '</div>' +
             '<div class="tool-content">' +
               '<div class="tool-header">' +
@@ -204,7 +197,7 @@
               '</div>' +
               '<div class="tool-footer">' +
                 '<div class="tool-tags">' + tagsHtml + '</div>' +
-                '<span class="tool-action">' + accionTexto + '</span>' +
+                '<span class="tool-action">' + item.accionTexto + '</span>' +
               '</div>' +
             '</div>' +
           '</a>' +
@@ -214,16 +207,4 @@
 
     contenedor.innerHTML = html;
   };
-
-  // Re-renderizado reactivo automático cuando cambia el tema visual
-  if (typeof window !== "undefined") {
-    window.addEventListener("dutils:tema-cambiado", function () {
-      if (document.getElementById("lista")) {
-        window.DUtilsRenderizarCatalogo("lista");
-        if (window.DUtilsInicializarBuscador) {
-          window.DUtilsInicializarBuscador();
-        }
-      }
-    });
-  }
 })();

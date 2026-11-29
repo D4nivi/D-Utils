@@ -16,7 +16,7 @@
     {
       title: "Freaky Menu",
       artist: "Spongephanes",
-      tag: "MENU // OST",
+      tag: "OST",
       src: "audio/freakyMenu.ogg"
     }
   ];
@@ -203,7 +203,7 @@
     radioWidgetEl.classList.toggle("playing", radioSonando);
     radioWidgetEl.classList.toggle("single-track", PLAYLIST.length <= 1);
 
-    var pista = PLAYLIST[indicePistaActual] || { title: "D-Utils Radio", artist: "Tactical", tag: "SYS" };
+    var pista = PLAYLIST[indicePistaActual] || { title: "D-Utils Radio", artist: "", tag: "OST" };
 
     if (radioTrackEl) {
       radioTrackEl.textContent = pista.title;
@@ -252,7 +252,7 @@
     var widget = document.createElement("div");
     widget.className = "radio-widget" + (PLAYLIST.length <= 1 ? " single-track" : "");
     widget.setAttribute("role", "region");
-    widget.setAttribute("aria-label", "Radio táctica integrada");
+    widget.setAttribute("aria-label", "Radio integrada");
     radioWidgetEl = widget;
 
     // 1. Display con indicador de ecualizador y nombre de pista
@@ -271,7 +271,7 @@
 
     var meta = document.createElement("div");
     meta.className = "radio-meta";
-    meta.innerHTML = '<span class="radio-tag">RAD //</span><span class="radio-title">...</span>';
+    meta.innerHTML = '<span class="radio-tag">RADIO</span><span class="radio-title">...</span>';
     radioTrackEl = meta.querySelector(".radio-title");
 
     display.appendChild(eq);

@@ -1,20 +1,16 @@
 /* =========================================================
    D-Utils · Código común a todas las páginas
-   - Aplica el tema claro/oscuro antes de pintar (sin parpadeos)
-   - Inserta la barra superior (topbar) con slot de radio, tema y sonido
+   - Aplica el momento Día/Noche antes de pintar (sin parpadeos)
+   - Inserta la barra superior (topbar) con radio, sonido y modo Día/Noche
    - Gestiona el favicon
-   - Motor de efectos de sonido sintéticos tácticos (Web Audio API)
-   - Atajos de teclado en escritorio
+   - Motor de efectos de sonido sintéticos (Web Audio API)
+   - Atajos de teclado en escritorio (/, Esc, M, R)
    Se carga en el <head> de cada página, sin "defer".
    ========================================================= */
 (function () {
   "use strict";
 
-  // ▼▼▼ FAVICON ▼▼▼ ----------------------------------------------------
   var FAVICON = "favicon.png";
-  // ▲▲▲ FAVICON ▲▲▲ ----------------------------------------------------
-
-  var CLAVE_TEMA = "dutils-tema";
   var CLAVE_SONIDO = "dutils-sonido";
   var CLAVE_BOB_MODO = "dutils-bob-modo";
   var raiz = document.documentElement;
@@ -39,13 +35,7 @@
     try { localStorage.setItem(clave, valor); } catch (e) { /* sin almacenamiento */ }
   }
 
-  // ---------- 1. GESTIÓN DEL TEMA Y CICLO DÍA/NOCHE (inmediato en <head>) ----------
-  function normalizarTemaInicial(t) {
-    if (t === "dark") return "tactico";
-    if (t === "light") return "laboratorio";
-    return t || "bob-esponja";
-  }
-
+  // ---------- 1. CICLO DÍA / NOCHE (inmediato en <head>) ----------
   function resolverMomentoBob(modo) {
     if (modo === "dia" || modo === "noche") return modo;
     var hora = new Date().getHours();
@@ -59,8 +49,6 @@
     return momento;
   }
 
-  var temaGuardado = normalizarTemaInicial(leerLS(CLAVE_TEMA));
-  raiz.setAttribute("data-theme", temaGuardado);
   aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto");
 
   // Favicon (relativo a assets/)
@@ -105,7 +93,7 @@
     }
   }
 
-  // Asegura la disponibilidad del selector de temas desde componentes/temas.js
+  // Asegura la disponibilidad del control Día/Noche desde componentes/temas.js
   if (typeof window !== "undefined" && !window.DUtilsTemas) {
     try {
       var scriptTemas = document.createElement("script");
@@ -122,7 +110,7 @@
     }
   }
 
-  // Asegura la disponibilidad del módulo de radio táctica desde componentes/radio.js
+  // Asegura la disponibilidad del módulo de radio integrada desde componentes/radio.js
   if (typeof window !== "undefined" && !window.DUtilsRadio) {
     try {
       var scriptRadio = document.createElement("script");
@@ -139,7 +127,7 @@
     }
   }
 
-  // Asegura la disponibilidad del fondo interactivo táctico desde componentes/fondo.js
+  // Asegura la disponibilidad del fondo de burbujas desde componentes/fondo.js
   if (typeof window !== "undefined" && !window.DUtilsFondo) {
     try {
       var scriptFondo = document.createElement("script");
@@ -155,7 +143,7 @@
     }
   }
 
-  // Asegura la disponibilidad del pie de página táctico desde componentes/footer.js
+  // Asegura la disponibilidad del pie de página desde componentes/footer.js
   if (typeof window !== "undefined" && !window.DUtilsFooter) {
     try {
       var scriptFooter = document.createElement("script");
@@ -172,7 +160,6 @@
   }
 
   // ---------- 2. MOTOR DE AUDIO SINTÉTICO (Web Audio API) ----------
-  // Sin archivos externos: audio táctico generado en tiempo real para clics/hovers.
   var audioCtx = null;
   var sonidoActivo = leerLS(CLAVE_SONIDO) === "1"; // por defecto silenciado
 
@@ -285,26 +272,10 @@
     get footer() {
       return window.DUtilsFooter;
     },
-    tema: {
-      actual: function () { return raiz.getAttribute("data-theme") || "bob-esponja"; },
-      fijar: function (id) {
-        if (window.DUtilsTemas && window.DUtilsTemas.fijarTema) {
-          window.DUtilsTemas.fijarTema(id, true);
-        } else {
-          raiz.setAttribute("data-theme", id);
-          guardarLS(CLAVE_TEMA, id);
-        }
-      },
-      siguiente: function () {
-        if (window.DUtilsTemas && window.DUtilsTemas.siguienteTema) {
-          window.DUtilsTemas.siguienteTema();
-        }
-      },
-      aplicarMomentoBob: aplicarMomentoBob
-    }
+    aplicarMomentoBob: aplicarMomentoBob
   };
 
-  // ---------- 4. MONTAJE DE LA INTERFAZ SUPERIOR (TOPBAR) ----------
+  // ---------- 4. MONTAJE DE LA BARRA SUPERIOR (TOPBAR) ----------
   var botonSonidoEl = null;
 
   function actualizarBotonSonido() {
@@ -321,44 +292,24 @@
     }
 
     botonSonidoEl.title = sonidoActivo
-      ? "Efectos de sonido tácticos activados (Pulsa M para silenciar)"
+      ? "Efectos de sonido activados (Pulsa M para silenciar)"
       : "Efectos de sonido silenciados (Pulsa M para activar)";
   }
 
-  var enlaceInicioEl = null;
-
-  function actualizarMarcaTopbar(tema) {
-    if (!enlaceInicioEl) return;
-    var t = tema || raiz.getAttribute("data-theme") || "bob-esponja";
-    if (t === "bob-esponja") {
-      enlaceInicioEl.innerHTML = '<span class="topbar-brand-mark">B</span><span>D-UTILS // FONDO DE BIKINI</span>';
-    } else {
-      enlaceInicioEl.innerHTML = '<span class="topbar-brand-mark">D</span><span>D-UTILS // TACTICAL</span>';
-    }
-  }
-
   function montarTopbar() {
-    // Si ya existe una barra topbar en el DOM, no crear duplicados
     if (document.querySelector(".topbar")) return;
 
     var barra = document.createElement("header");
     barra.className = "topbar";
 
-    // Logo / Brand que lleva al inicio
     var enlaceInicio = document.createElement("a");
     enlaceInicio.className = "topbar-brand";
     enlaceInicio.href = urlRaiz || "index.html";
-    enlaceInicioEl = enlaceInicio;
-    actualizarMarcaTopbar();
-
-    window.addEventListener("dutils:tema-cambiado", function (e) {
-      actualizarMarcaTopbar(e && e.detail && e.detail.tema);
-    });
+    enlaceInicio.innerHTML = '<span class="topbar-brand-mark">B</span><span>D-Utils</span>';
 
     var contenedorControles = document.createElement("div");
     contenedorControles.className = "topbar-controls";
 
-    // Slot receptor para el componente modular de la radio táctica
     var slotRadio = document.createElement("div");
     slotRadio.className = "topbar-radio-slot";
     slotRadio.id = "radio-host";
@@ -367,19 +318,16 @@
     }
     contenedorControles.appendChild(slotRadio);
 
-    // Botón de sonido sintético (FX)
     botonSonidoEl = document.createElement("button");
     botonSonidoEl.type = "button";
     botonSonidoEl.className = "sound-btn";
     botonSonidoEl.setAttribute("aria-label", "Activar o desactivar efectos de sonido");
     var iconoSonido = (window.DUtilsIconos && window.DUtilsIconos.sonido) || "";
     botonSonidoEl.innerHTML = iconoSonido + '<span class="sound-text">FX: OFF</span>';
-
     botonSonidoEl.addEventListener("click", function () {
       alternarSonido();
     });
 
-    // Slot receptor para el componente modular de selección de temas
     var slotTema = document.createElement("div");
     slotTema.className = "topbar-theme-slot";
     slotTema.id = "tema-host";
@@ -438,7 +386,6 @@
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       var esInput = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
 
-      // Tecla Escape: deseleccionar o limpiar buscador
       if (e.key === "Escape") {
         var buscador = document.getElementById("buscador");
         if (buscador && document.activeElement === buscador) {
@@ -454,7 +401,6 @@
 
       if (esInput) return;
 
-      // Atajo [ / ] o [ Ctrl+K ]: enfocar buscador
       if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
         var inputBuscador = document.getElementById("buscador");
         if (inputBuscador) {
@@ -466,27 +412,16 @@
         return;
       }
 
-      // Atajo [ M ]: alternar sonido FX
       if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         alternarSonido();
         return;
       }
 
-      // Atajo [ R ]: alternar radio (play / pause)
       if (e.key === "r" || e.key === "R") {
         e.preventDefault();
         if (window.DUtilsRadio && window.DUtilsRadio.alternar) {
           window.DUtilsRadio.alternar();
-        }
-        return;
-      }
-
-      // Atajo [ T ]: siguiente tema visual
-      if (e.key === "t" || e.key === "T") {
-        e.preventDefault();
-        if (window.DUtilsTemas && window.DUtilsTemas.siguienteTema) {
-          window.DUtilsTemas.siguienteTema();
         }
         return;
       }

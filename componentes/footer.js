@@ -1,7 +1,7 @@
 /* =========================================================
-   D-Utils · Componente de Pie de Página Táctico (Footer)
-   - Telemetría del sistema (STATIC GITHUB PAGES · ZERO SERVERS)
-   - Atajos de teclado interactivos (/ Buscar, Esc Limpiar, T Tema, M SFX, R Radio)
+   D-Utils · Componente de Pie de Página (Footer)
+   - Información local del navegador
+   - Atajos de teclado interactivos (/ Buscar, Esc Limpiar, M SFX, R Radio)
    - Reutilizable en la portada y en todas las páginas de herramientas
    ========================================================= */
 (function () {
@@ -10,19 +10,11 @@
   var ATAJOS_DEFECTO = [
     { tecla: "/", descripcion: "Buscar", accion: "buscar", titulo: "Buscar utilidad o enfocar buscador (/ o Ctrl+K)" },
     { tecla: "Esc", descripcion: "Limpiar", accion: "limpiar", titulo: "Limpiar búsqueda o deseleccionar (Esc)" },
-    { tecla: "T", descripcion: "Tema", accion: "tema", titulo: "Cambiar al siguiente tema visual (T)" },
     { tecla: "M", descripcion: "SFX", accion: "sfx", titulo: "Activar o silenciar efectos de sonido (M)" },
-    { tecla: "R", descripcion: "Radio", accion: "radio", titulo: "Reproducir o pausar la radio táctica (R)" }
+    { tecla: "R", descripcion: "Radio", accion: "radio", titulo: "Reproducir o pausar la radio (R)" }
   ];
 
-  var TEXTO_DEFECTO = "D-UTILS // 100% STATIC GITHUB PAGES · ZERO SERVERS";
-  var TEXTO_BOB = "D-UTILS // FONDO DE BIKINI · 100% LOCAL Y SIN SERVIDORES";
-
-  function textoPorTema(tema, textoPersonalizado) {
-    if (typeof textoPersonalizado === "string") return textoPersonalizado;
-    var t = tema || document.documentElement.getAttribute("data-theme") || "bob-esponja";
-    return (t === "bob-esponja") ? TEXTO_BOB : TEXTO_DEFECTO;
-  }
+  var TEXTO_DEFECTO = "D-Utils · Funciona 100% en tu navegador";
 
   function reproducirClick() {
     if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.click === "function") {
@@ -61,15 +53,6 @@
       return;
     }
 
-    if (accion === "tema") {
-      if (window.DUtils && window.DUtils.tema && typeof window.DUtils.tema.siguiente === "function") {
-        window.DUtils.tema.siguiente();
-      } else if (window.DUtilsTemas && typeof window.DUtilsTemas.siguienteTema === "function") {
-        window.DUtilsTemas.siguienteTema();
-      }
-      return;
-    }
-
     if (accion === "sfx") {
       if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.alternar === "function") {
         window.DUtils.audio.alternar();
@@ -86,12 +69,11 @@
   }
 
   /**
-   * Crea el elemento DOM del footer táctico
+   * Crea el elemento DOM del pie de página
    */
   function crear(opciones) {
     opciones = opciones || {};
-    var textoPersonalizado = (typeof opciones.texto === "string") ? opciones.texto : null;
-    var texto = textoPorTema(null, textoPersonalizado);
+    var texto = typeof opciones.texto === "string" ? opciones.texto : TEXTO_DEFECTO;
     var atajos = Array.isArray(opciones.atajos) ? opciones.atajos : ATAJOS_DEFECTO;
 
     var footer = document.createElement("footer");
@@ -100,12 +82,6 @@
     var telemetria = document.createElement("div");
     telemetria.className = "system-telemetry";
     telemetria.textContent = texto;
-
-    if (!textoPersonalizado) {
-      window.addEventListener("dutils:tema-cambiado", function (e) {
-        telemetria.textContent = textoPorTema(e && e.detail && e.detail.tema, null);
-      });
-    }
 
     var contenedorAtajos = document.createElement("div");
     contenedorAtajos.className = "system-shortcuts";
@@ -150,7 +126,6 @@
    * Monta el footer en el contenedor indicado o al final de <main> o <body>
    */
   function montar(contenedor, opciones) {
-    // Si ya existe un .system-footer en el documento, evitar duplicados
     var existente = document.querySelector(".system-footer");
     if (existente) {
       return existente;
@@ -176,7 +151,6 @@
     return footer;
   }
 
-  // API pública del componente
   window.DUtilsFooter = {
     crear: crear,
     montar: montar,
@@ -185,7 +159,6 @@
   };
   window.DUtilsPie = window.DUtilsFooter;
 
-  // Auto-montaje al cargar la página si aún no existe en el DOM
   function autoMontar() {
     if (!document.querySelector(".system-footer")) {
       montar();

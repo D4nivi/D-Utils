@@ -1,12 +1,16 @@
 /* =========================================================
-   D-Utils · Fondo Dinámico de Burbujas y Transición de Entrada
+   D-Utils · Fondo Dinámico de Burbujas y Motor de Transiciones
    - Burbujas iridiscentes ascendentes sobre <canvas> transparente
+   - Motor extensible de transiciones coordinadas (punto ciego,
+     precarga en paralelo, tiempo mínimo, timeout seguro y cancelación)
    - Transición inicial con burbujas.gif al entrar a cualquier página
    - Detección de DPR, resize, visibilidad y prefers-reduced-motion
    ========================================================= */
 (function () {
   "use strict";
   if (window.DUtilsFondo && window.DUtilsFondo._inicializado) return;
+
+  var TIMEOUT_SEGURO_DEFECTO_MS = 4500;
 
   var canvas = null;
   var ctx = null;
@@ -24,7 +28,11 @@
   var burbujas = [];
   var anchoBurbujas = 0;
   var transicionInicialReproducida = false;
-  var transicionTimers = [];
+  var contadorTransiciones = 0;
+  var transicionActiva = null;
+  var blobGifBurbujas = null;
+  var precargaGifIniciada = false;
+  var TRANSICIONES = {};
 
   function crearOEncontrarCanvas() {
     canvas = document.getElementById("dutils-fondo-canvas");
@@ -180,50 +188,546 @@
     }
   }
 
-  function limpiarTimersTransicion() {
-    while (transicionTimers.length) {
-      window.clearTimeout(transicionTimers.pop());
+  // ---------- MOTOR DE TRANSICIONES COORDINADAS ----------
+
+  function debeReducirMovimiento() {
+    if (mediaReducirMovimiento) return !!mediaReducirMovimiento.matches;
+    if (window.matchMedia) {
+      mediaReducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+      return !!mediaReducirMovimiento.matches;
     }
+    return false;
   }
 
-  function reproducirTransicionBurbujas(forzar) {
-    if (!document.body) return;
-    if (mediaReducirMovimiento && mediaReducirMovimiento.matches) return;
-    if (!forzar && transicionInicialReproducida) return;
-    transicionInicialReproducida = true;
+  function esThenable(valor) {
+    return !!(valor && (typeof valor === "object" || typeof valor === "function") && typeof valor.then === "function");
+  }
 
-    limpiarTimersTransicion();
+  function obtenerRutaAssets() {
+    return (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
+  }
+
+  function limpiarOverlayResidual() {
     var previo = document.getElementById("dutils-bob-transicion");
     if (previo && previo.parentNode) {
       previo.parentNode.removeChild(previo);
     }
+  }
 
-    var rutaBase = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
-    var srcGif = rutaBase + "img/burbujas.gif?t=" + Date.now();
+  function precargarGifBurbujas() {
+    if (precargaGifIniciada || blobGifBurbujas) return;
+    if (typeof window.fetch !== "function" || !window.URL || typeof window.URL.createObjectURL !== "function") {
+      return;
+    }
+    var protocolo = (window.location && window.location.protocol) || "";
+    if (protocolo !== "http:" && protocolo !== "https:") {
+      return;
+    }
+    precargaGifIniciada = true;
 
-    var overlay = document.createElement("div");
-    overlay.id = "dutils-bob-transicion";
-    overlay.setAttribute("aria-hidden", "true");
+    var urlGif = obtenerRutaAssets() + "img/burbujas.gif";
+    window.fetch(urlGif, { cache: "force-cache" })
+      .then(function (resp) {
+        if (!resp || !resp.ok) return null;
+        return resp.blob();
+      })
+      .then(function (blob) {
+        if (blob && blob.size > 0) {
+          blobGifBurbujas = blob;
+        }
+      })
+      .catch(function () {
+        /* fallback silencioso a URL directa con marca temporal */
+      });
+  }
 
-    var img = document.createElement("img");
-    img.alt = "";
-    img.src = srcGif;
-    overlay.appendChild(img);
-    document.body.appendChild(overlay);
+  function normalizarDefinicionTransicion(nombre, def) {
+    if (!nombre || typeof nombre !== "string" || !def || typeof def.montar !== "function") {
+      return null;
+    }
+    return {
+      nombre: nombre,
+      puntoCiegoMs: (typeof def.puntoCiegoMs === "number" && def.puntoCiegoMs >= 0) ? def.puntoCiegoMs : 420,
+      inicioSalidaMs: (typeof def.inicioSalidaMs === "number" && def.inicioSalidaMs >= 0) ? def.inicioSalidaMs : 1150,
+      duracionSalidaMs: (typeof def.duracionSalidaMs === "number" && def.duracionSalidaMs >= 0) ? def.duracionSalidaMs : 240,
+      esperaVisualMaxMs: (typeof def.esperaVisualMaxMs === "number" && def.esperaVisualMaxMs >= 0) ? def.esperaVisualMaxMs : 350,
+      montar: def.montar
+    };
+  }
 
-    if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.transicionBurbujas === "function") {
-      window.DUtils.audio.transicionBurbujas();
+  function registrarTransicion(nombre, definicion) {
+    var normalizada = normalizarDefinicionTransicion(nombre, definicion);
+    if (!normalizada) return false;
+    TRANSICIONES[normalizada.nombre] = normalizada;
+    return true;
+  }
+
+  // Transición por defecto: cortina de burbujas (burbujas.gif, 22 fotogramas / 1360 ms)
+  registrarTransicion("burbujas", {
+    puntoCiegoMs: 420,
+    inicioSalidaMs: 1150,
+    duracionSalidaMs: 240,
+    esperaVisualMaxMs: 350,
+    montar: function (entorno) {
+      limpiarOverlayResidual();
+
+      var overlay = document.createElement("div");
+      overlay.id = "dutils-bob-transicion";
+      overlay.setAttribute("data-transicion-tipo", "burbujas");
+      overlay.setAttribute("aria-hidden", "true");
+
+      var img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "sync";
+
+      var urlBlobCreada = null;
+      var srcGif = "";
+      if (blobGifBurbujas && window.URL && typeof window.URL.createObjectURL === "function") {
+        try {
+          urlBlobCreada = window.URL.createObjectURL(blobGifBurbujas);
+          srcGif = urlBlobCreada;
+        } catch (e) {
+          urlBlobCreada = null;
+        }
+      }
+      if (!srcGif) {
+        srcGif = entorno.rutaAssets + "img/burbujas.gif?t=" + Date.now();
+      }
+
+      var notificado = false;
+      var timerEsperaImg = null;
+      function notificarLista() {
+        if (notificado) return;
+        notificado = true;
+        if (timerEsperaImg) {
+          window.clearTimeout(timerEsperaImg);
+          timerEsperaImg = null;
+        }
+        img.onload = null;
+        img.onerror = null;
+        if (typeof entorno.alEstarListaVisual === "function") {
+          entorno.alEstarListaVisual();
+        }
+      }
+
+      img.onload = notificarLista;
+      img.onerror = notificarLista;
+      img.src = srcGif;
+
+      overlay.appendChild(img);
+      document.body.appendChild(overlay);
+
+      if (!entorno.silencioso && window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.transicionBurbujas === "function") {
+        window.DUtils.audio.transicionBurbujas();
+      }
+
+      if (img.complete && img.naturalWidth > 0) {
+        notificarLista();
+      } else {
+        timerEsperaImg = window.setTimeout(notificarLista, entorno.esperaVisualMaxMs);
+      }
+
+      return {
+        overlay: overlay,
+        iniciarSalida: function () {
+          overlay.classList.add("saliendo");
+        },
+        desmontar: function () {
+          if (timerEsperaImg) {
+            window.clearTimeout(timerEsperaImg);
+            timerEsperaImg = null;
+          }
+          img.onload = null;
+          img.onerror = null;
+          if (overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+          }
+          if (urlBlobCreada && window.URL && typeof window.URL.revokeObjectURL === "function") {
+            try {
+              window.URL.revokeObjectURL(urlBlobCreada);
+            } catch (e) { /* ignorar */ }
+            urlBlobCreada = null;
+          }
+        }
+      };
+    }
+  });
+
+  function programarTimerEstado(estado, fn, delayMs) {
+    var id = window.setTimeout(function () {
+      var idx = estado.timers.indexOf(id);
+      if (idx !== -1) estado.timers.splice(idx, 1);
+      fn();
+    }, delayMs);
+    estado.timers.push(id);
+    return id;
+  }
+
+  function limpiarTimersEstado(estado) {
+    while (estado.timers.length) {
+      window.clearTimeout(estado.timers.pop());
+    }
+  }
+
+  function esperarThenables(lista, alCompletar) {
+    var pendientes = [];
+    for (var i = 0; i < lista.length; i++) {
+      if (esThenable(lista[i])) {
+        pendientes.push(lista[i]);
+      }
+    }
+    if (!pendientes.length) {
+      alCompletar();
+      return;
     }
 
-    transicionTimers.push(window.setTimeout(function () {
-      overlay.classList.add("saliendo");
-    }, 1150));
-
-    transicionTimers.push(window.setTimeout(function () {
-      if (overlay.parentNode) {
-        overlay.parentNode.removeChild(overlay);
+    var restantes = pendientes.length;
+    var llamado = false;
+    function marcarUno(err, esError) {
+      if (esError && typeof console !== "undefined" && console.error) {
+        console.error("[D-Utils] Error en promesa de transición:", err);
       }
-    }, 1390));
+      restantes -= 1;
+      if (restantes <= 0 && !llamado) {
+        llamado = true;
+        alCompletar();
+      }
+    }
+
+    for (var j = 0; j < pendientes.length; j++) {
+      (function (thenable) {
+        var yaResuelta = false;
+        thenable.then(
+          function () {
+            if (yaResuelta) return;
+            yaResuelta = true;
+            marcarUno(null, false);
+          },
+          function (err) {
+            if (yaResuelta) return;
+            yaResuelta = true;
+            marcarUno(err, true);
+          }
+        );
+      })(pendientes[j]);
+    }
+  }
+
+  function cancelarEstado(estado) {
+    if (!estado || estado.cancelada || estado.terminada) return;
+    estado.cancelada = true;
+    estado.terminada = true;
+    limpiarTimersEstado(estado);
+
+    if (transicionActiva === estado) {
+      transicionActiva = null;
+    }
+
+    var listeners = estado.listenersCancelar.slice();
+    estado.listenersCancelar.length = 0;
+    for (var i = 0; i < listeners.length; i++) {
+      try {
+        listeners[i]();
+      } catch (err) {
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[D-Utils] Error en alCancelar de transición:", err);
+        }
+      }
+    }
+
+    if (estado.instanciaVisual && typeof estado.instanciaVisual.desmontar === "function") {
+      try {
+        estado.instanciaVisual.desmontar();
+      } catch (e) { /* ignorar */ }
+    } else {
+      limpiarOverlayResidual();
+    }
+
+    if (typeof estado.resolverPromesa === "function") {
+      var resolver = estado.resolverPromesa;
+      estado.resolverPromesa = null;
+      resolver({
+        completada: false,
+        cancelada: true,
+        porTimeout: false,
+        reducida: estado.reducida,
+        tipo: estado.tipo
+      });
+    }
+  }
+
+  function cancelarTransicion() {
+    if (transicionActiva) {
+      cancelarEstado(transicionActiva);
+    } else {
+      limpiarOverlayResidual();
+    }
+  }
+
+  function enTransicion() {
+    return !!(transicionActiva && !transicionActiva.cancelada && !transicionActiva.terminada);
+  }
+
+  function ejecutarTransicion(opciones) {
+    var opts = opciones || {};
+    var tipoSolicitado = (typeof opts.tipo === "string" && opts.tipo) ? opts.tipo : "burbujas";
+    var def = TRANSICIONES[tipoSolicitado] || TRANSICIONES.burbujas;
+
+    // Cancelar limpiamente cualquier transición previa en curso (navegaciones rápidas)
+    if (transicionActiva) {
+      cancelarEstado(transicionActiva);
+    }
+
+    contadorTransiciones += 1;
+    var reducida = debeReducirMovimiento() || !document.body;
+    var timeoutBase = (typeof opts.timeoutSeguroMs === "number" && opts.timeoutSeguroMs > 0)
+      ? opts.timeoutSeguroMs
+      : TIMEOUT_SEGURO_DEFECTO_MS;
+    var timeoutSeguroMs = reducida
+      ? timeoutBase
+      : Math.max(timeoutBase, def.puntoCiegoMs + 400);
+
+    var estado = {
+      id: contadorTransiciones,
+      tipo: def.nombre,
+      reducida: reducida,
+      cancelada: false,
+      saliendo: false,
+      terminada: false,
+      porTimeout: false,
+      yaEjecutoAlCubrir: false,
+      timers: [],
+      listenersCancelar: [],
+      instanciaVisual: null,
+      resolverPromesa: null
+    };
+
+    var contexto = {
+      id: estado.id,
+      tipo: estado.tipo,
+      reducida: estado.reducida,
+      cancelada: function () {
+        return estado.cancelada;
+      },
+      alCancelar: function (fn) {
+        if (typeof fn !== "function") return;
+        if (estado.cancelada) {
+          try { fn(); } catch (err) { /* ignorar */ }
+          return;
+        }
+        if (!estado.terminada) {
+          estado.listenersCancelar.push(fn);
+        }
+      }
+    };
+
+    transicionActiva = estado;
+
+    return new Promise(function (resolve) {
+      estado.resolverPromesa = resolve;
+
+      function finalizarCompletada() {
+        if (estado.cancelada || estado.terminada) return;
+        estado.terminada = true;
+        limpiarTimersEstado(estado);
+        estado.listenersCancelar.length = 0;
+
+        if (estado.instanciaVisual && typeof estado.instanciaVisual.desmontar === "function") {
+          try {
+            estado.instanciaVisual.desmontar();
+          } catch (e) { /* ignorar */ }
+        }
+        if (transicionActiva === estado) {
+          transicionActiva = null;
+        }
+
+        var resolver = estado.resolverPromesa;
+        estado.resolverPromesa = null;
+        if (typeof resolver === "function") {
+          resolver({
+            completada: true,
+            cancelada: false,
+            porTimeout: estado.porTimeout,
+            reducida: estado.reducida,
+            tipo: estado.tipo
+          });
+        }
+      }
+
+      function iniciarSalidaVisual() {
+        if (estado.cancelada || estado.saliendo || estado.terminada) return;
+        estado.saliendo = true;
+        limpiarTimersEstado(estado);
+
+        if (estado.instanciaVisual && typeof estado.instanciaVisual.iniciarSalida === "function") {
+          try {
+            estado.instanciaVisual.iniciarSalida();
+          } catch (e) { /* ignorar */ }
+        }
+
+        if (def.duracionSalidaMs <= 0) {
+          finalizarCompletada();
+          return;
+        }
+        programarTimerEstado(estado, finalizarCompletada, def.duracionSalidaMs);
+      }
+
+      function invocarAlCubrirSeguro() {
+        if (estado.cancelada || estado.yaEjecutoAlCubrir) return null;
+        estado.yaEjecutoAlCubrir = true;
+        if (typeof opts.alCubrir !== "function") return null;
+        try {
+          return opts.alCubrir(contexto);
+        } catch (err) {
+          if (typeof console !== "undefined" && console.error) {
+            console.error("[D-Utils] Error en alCubrir de transición:", err);
+          }
+          return null;
+        }
+      }
+
+      function invocarAlTimeoutSeguro() {
+        if (estado.cancelada || typeof opts.alTimeout !== "function") return;
+        try {
+          opts.alTimeout(contexto);
+        } catch (err) {
+          if (typeof console !== "undefined" && console.error) {
+            console.error("[D-Utils] Error en alTimeout de transición:", err);
+          }
+        }
+      }
+
+      // 1. Callback de inicio en paralelo (t = 0 ms, p. ej. precarga de iframe)
+      var promesaInicio = null;
+      if (typeof opts.alIniciar === "function") {
+        try {
+          promesaInicio = opts.alIniciar(contexto);
+        } catch (err) {
+          if (typeof console !== "undefined" && console.error) {
+            console.error("[D-Utils] Error en alIniciar de transición:", err);
+          }
+        }
+        if (estado.cancelada) return;
+      }
+
+      // 2. Camino inmediato para prefers-reduced-motion: reduce (o sin body)
+      if (reducida) {
+        var promesaCubrirReducida = invocarAlCubrirSeguro();
+        if (estado.cancelada) return;
+
+        var promesasReducidas = [promesaInicio, promesaCubrirReducida];
+        var hayPromesasReducidas = esThenable(promesaInicio) || esThenable(promesaCubrirReducida);
+
+        if (!hayPromesasReducidas) {
+          finalizarCompletada();
+          return;
+        }
+
+        programarTimerEstado(estado, function () {
+          if (estado.cancelada || estado.terminada) return;
+          estado.porTimeout = true;
+          invocarAlTimeoutSeguro();
+          if (estado.cancelada) return;
+          finalizarCompletada();
+        }, timeoutSeguroMs);
+
+        esperarThenables(promesasReducidas, function () {
+          if (estado.cancelada || estado.terminada) return;
+          finalizarCompletada();
+        });
+        return;
+      }
+
+      // 3. Camino visual coordinado (cortina animada)
+      var marcaInicioVisual = 0;
+      var cronometroArrancado = false;
+      var visualLista = false;
+      var montajeTerminado = false;
+
+      // Timeout de seguridad global desde t = 0 ms
+      programarTimerEstado(estado, function () {
+        if (estado.cancelada || estado.saliendo || estado.terminada) return;
+        estado.porTimeout = true;
+        if (!estado.yaEjecutoAlCubrir) {
+          invocarAlCubrirSeguro();
+          if (estado.cancelada) return;
+        }
+        invocarAlTimeoutSeguro();
+        if (estado.cancelada) return;
+        iniciarSalidaVisual();
+      }, timeoutSeguroMs);
+
+      function arrancarCronometroVisual() {
+        if (cronometroArrancado || estado.cancelada || estado.saliendo || estado.terminada) return;
+        cronometroArrancado = true;
+        marcaInicioVisual = Date.now();
+
+        function enPuntoCiego() {
+          if (estado.cancelada || estado.saliendo || estado.terminada) return;
+
+          var promesaCubrir = invocarAlCubrirSeguro();
+          if (estado.cancelada || estado.saliendo || estado.terminada) return;
+
+          esperarThenables([promesaInicio, promesaCubrir], function () {
+            if (estado.cancelada || estado.saliendo || estado.terminada) return;
+            var transcurrido = Date.now() - marcaInicioVisual;
+            var restante = Math.max(0, def.inicioSalidaMs - transcurrido);
+            if (restante > 0) {
+              programarTimerEstado(estado, iniciarSalidaVisual, restante);
+            } else {
+              iniciarSalidaVisual();
+            }
+          });
+        }
+
+        if (def.puntoCiegoMs <= 0) {
+          enPuntoCiego();
+        } else {
+          programarTimerEstado(estado, enPuntoCiego, def.puntoCiegoMs);
+        }
+      }
+
+      function marcarVisualLista() {
+        if (visualLista || estado.cancelada || estado.saliendo || estado.terminada) return;
+        visualLista = true;
+        if (montajeTerminado) {
+          arrancarCronometroVisual();
+        }
+      }
+
+      try {
+        estado.instanciaVisual = def.montar({
+          rutaAssets: obtenerRutaAssets(),
+          silencioso: !!opts.silencioso,
+          esperaVisualMaxMs: def.esperaVisualMaxMs,
+          alEstarListaVisual: marcarVisualLista
+        });
+      } catch (err) {
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[D-Utils] Error al montar transición:", err);
+        }
+        visualLista = true;
+      }
+
+      montajeTerminado = true;
+      if (estado.cancelada || estado.terminada) return;
+
+      // Si el montaje ya avisó (o si una transición personalizada no llama a alEstarListaVisual),
+      // garantizamos que el cronómetro arranque como máximo tras esperaVisualMaxMs.
+      if (visualLista) {
+        arrancarCronometroVisual();
+      } else {
+        programarTimerEstado(estado, marcarVisualLista, def.esperaVisualMaxMs);
+      }
+    });
+  }
+
+  function reproducirTransicionBurbujas(forzar) {
+    if (!document.body) return null;
+    if (debeReducirMovimiento()) return null;
+    if (!forzar && transicionInicialReproducida) return null;
+    transicionInicialReproducida = true;
+    return ejecutarTransicion({ tipo: "burbujas" });
   }
 
   function bucleAnimacion(marcaTiempo) {
@@ -280,6 +784,8 @@
     }
   }
 
+  var listenerMovimientoRegistrado = false;
+
   function iniciar() {
     if (window.DUtilsFondo && window.DUtilsFondo._inicializado && canvas) {
       return;
@@ -287,8 +793,11 @@
     crearOEncontrarCanvas();
     redimensionar();
 
-    mediaReducirMovimiento = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-    if (mediaReducirMovimiento && mediaReducirMovimiento.addEventListener) {
+    if (!mediaReducirMovimiento && window.matchMedia) {
+      mediaReducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+    }
+    if (!listenerMovimientoRegistrado && mediaReducirMovimiento && mediaReducirMovimiento.addEventListener) {
+      listenerMovimientoRegistrado = true;
       mediaReducirMovimiento.addEventListener("change", onPreferenciaMovimientoCambiada);
     }
 
@@ -296,12 +805,8 @@
     document.addEventListener("visibilitychange", onVisibilidadCambiada);
     window.addEventListener("pageshow", function (e) {
       if (e && e.persisted) {
-        limpiarTimersTransicion();
-        var overlayResidual = document.getElementById("dutils-bob-transicion");
-        if (overlayResidual && overlayResidual.parentNode) {
-          overlayResidual.parentNode.removeChild(overlayResidual);
-        }
-        if (mediaReducirMovimiento && mediaReducirMovimiento.matches) {
+        cancelarTransicion();
+        if (debeReducirMovimiento()) {
           renderizarFotogramaEstatico();
         } else if (!document.hidden) {
           reanudar();
@@ -309,7 +814,9 @@
       }
     });
 
-    if (mediaReducirMovimiento && mediaReducirMovimiento.matches) {
+    precargarGifBurbujas();
+
+    if (debeReducirMovimiento()) {
       renderizarFotogramaEstatico();
     } else {
       reanudar();
@@ -323,7 +830,11 @@
     pausar: pausar,
     reanudar: reanudar,
     redimensionar: redimensionar,
-    reproducirTransicionBurbujas: reproducirTransicionBurbujas
+    reproducirTransicionBurbujas: reproducirTransicionBurbujas,
+    ejecutarTransicion: ejecutarTransicion,
+    cancelarTransicion: cancelarTransicion,
+    enTransicion: enTransicion,
+    registrarTransicion: registrarTransicion
   };
 
   if (document.readyState === "loading") {

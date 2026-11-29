@@ -199,7 +199,7 @@
     }
 
     var rutaBase = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
-    var srcGif = rutaBase + "img/bob-esponja/burbujas.gif?t=" + Date.now();
+    var srcGif = rutaBase + "img/burbujas.gif?t=" + Date.now();
 
     var overlay = document.createElement("div");
     overlay.id = "dutils-bob-transicion";

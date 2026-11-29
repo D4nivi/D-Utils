@@ -291,7 +291,7 @@
 
   var ADORNOS_IMAGEN = {
     "corazonBob": {
-      archivo: "img/bob-esponja/corazon.png",
+      archivo: "personajes/bob-esponja/img/corazon.png",
       alt: ""
     }
   };
@@ -299,8 +299,11 @@
   window.DUtilsIconos.obtener = function (id) {
     var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
     if (PREVIEWS_UTILIDADES[id]) {
-      var src = baseAssets + "img/bob-esponja/previews/" + id + ".jpg";
-      return '<img class="tool-preview-img" src="' + src + '" alt="' + PREVIEWS_UTILIDADES[id] + '" loading="lazy">';
+      var preview = PREVIEWS_UTILIDADES[id];
+      var archivoPreview = typeof preview === "string" ? (id + ".jpg") : (preview.archivo || (id + ".jpg"));
+      var altPreview = typeof preview === "string" ? preview : (preview.alt || "");
+      var src = baseAssets + "img/previews-burbujas/" + archivoPreview;
+      return '<img class="tool-preview-img" src="' + src + '" alt="' + altPreview + '" loading="lazy">';
     }
     if (ADORNOS_IMAGEN[id]) {
       var adorno = ADORNOS_IMAGEN[id];

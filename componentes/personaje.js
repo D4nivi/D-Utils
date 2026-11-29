@@ -23,7 +23,13 @@
       adorno: {
         icono: "corazonBob",
         etiqueta: "Corazón de Bob Esponja",
-        efecto: "bobbing"
+        efecto: "bobbing",
+        audio: {
+          normales: ["corazon-1.mp3", "corazon-2.mp3", "corazon-3.mp3"],
+          secreto: "corazon-secreto.mp3",
+          volumenNormal: 0.32,
+          volumenSecreto: 0.46
+        }
       },
       ojos: [
         {
@@ -81,10 +87,11 @@
 
   var objetivoPuntero = null; // { x, y } en coordenadas de viewport
   var estadoOjos = [];        // [{ curX, curY, targetX, targetY }]
+  var ultimoIndiceAudioAdorno = -1;
 
-  function rutaPersonajes() {
+  function rutaPersonajeImg(personajeId) {
     var baseAssets = (window.DUtils && window.DUtils.rutaAssets) ? window.DUtils.rutaAssets : "assets/";
-    return baseAssets + "img/bob-esponja/personajes/";
+    return baseAssets + "personajes/" + (personajeId || "bob-esponja") + "/img/";
   }
 
   function obtenerMomentoActual() {
@@ -266,7 +273,7 @@
   function actualizarMomentoVisual() {
     if (!personajeActual || !spriteEl) return;
     var momento = obtenerMomentoActual();
-    var baseRuta = rutaPersonajes();
+    var baseRuta = rutaPersonajeImg(personajeActual.id);
     var nuevoSprite = baseRuta + resolverArchivoSprite(personajeActual, momento);
     if (spriteEl.getAttribute("data-src-actual") !== nuevoSprite) {
       spriteEl.setAttribute("data-src-actual", nuevoSprite);
@@ -343,7 +350,7 @@
     estadoOjos = [];
 
     var momento = obtenerMomentoActual();
-    var baseRuta = rutaPersonajes();
+    var baseRuta = rutaPersonajeImg(cfg.id);
     var escena = document.createElement("div");
     escena.className = "personaje-escena modo-ojos-" + (cfg.modoOjos || "detras");
     if (modoDepuracion) {
@@ -410,8 +417,52 @@
     adornoHostActual.hidden = false;
     adornoHostActual.setAttribute("data-efecto", adornoCfg.efecto || "bobbing");
     adornoHostActual.setAttribute("aria-label", adornoCfg.etiqueta || cfg.nombre);
-    if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
+    if (adornoCfg.archivo) {
+      var imgAdorno = document.createElement("img");
+      imgAdorno.className = "adorno-img";
+      imgAdorno.src = rutaPersonajeImg(cfg.id) + adornoCfg.archivo;
+      imgAdorno.alt = "";
+      imgAdorno.draggable = false;
+      adornoHostActual.innerHTML = "";
+      adornoHostActual.appendChild(imgAdorno);
+    } else if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
       adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
+    }
+  }
+
+  function reproducirAudioAdorno(cfg, esSecreto) {
+    var audioApi = window.DUtils && window.DUtils.audio;
+    if (!audioApi) return;
+
+    var audioCfg = cfg && cfg.adorno && cfg.adorno.audio;
+    if (audioCfg && typeof audioApi.reproducirArchivo === "function") {
+      if (esSecreto && audioCfg.secreto) {
+        audioApi.reproducirArchivo(
+          "personajes/" + cfg.id + "/audio/" + audioCfg.secreto,
+          typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46
+        );
+        return;
+      }
+
+      var listaNormales = Array.isArray(audioCfg.normales) ? audioCfg.normales : [];
+      if (listaNormales.length > 0) {
+        var indice = Math.floor(Math.random() * listaNormales.length);
+        if (listaNormales.length > 1 && indice === ultimoIndiceAudioAdorno) {
+          indice = (indice + 1 + Math.floor(Math.random() * (listaNormales.length - 1))) % listaNormales.length;
+        }
+        ultimoIndiceAudioAdorno = indice;
+        audioApi.reproducirArchivo(
+          "personajes/" + cfg.id + "/audio/" + listaNormales[indice],
+          typeof audioCfg.volumenNormal === "number" ? audioCfg.volumenNormal : 0.32
+        );
+        return;
+      }
+    }
+
+    if (esSecreto && typeof audioApi.corazonSecreto === "function") {
+      audioApi.corazonSecreto();
+    } else if (typeof audioApi.corazon === "function") {
+      audioApi.corazon();
     }
   }
 
@@ -422,8 +473,8 @@
     if (!el) return null;
 
     adornoHostActual = el;
-    var cfg = PERSONAJES[personajeId || (personajeActual && personajeActual.id) || "bob-esponja"];
-    actualizarAdornoPersonaje(cfg);
+    var cfgInicial = PERSONAJES[personajeId || (personajeActual && personajeActual.id) || "bob-esponja"];
+    actualizarAdornoPersonaje(cfgInicial);
 
     if (!el.getAttribute("data-adorno-vinculado")) {
       el.setAttribute("data-adorno-vinculado", "1");
@@ -434,19 +485,14 @@
       el.addEventListener("click", function () {
         clicsAdorno++;
         var esSecreto = clicsAdorno >= metaSecreta;
+        var cfgActivo = personajeActual || cfgInicial;
 
         el.classList.remove("adorno-tocado", "adorno-secreto");
         void el.offsetWidth;
         el.classList.add(esSecreto ? "adorno-secreto" : "adorno-tocado");
         mirarHaciaElemento(el);
 
-        if (window.DUtils && window.DUtils.audio) {
-          if (esSecreto && typeof window.DUtils.audio.corazonSecreto === "function") {
-            window.DUtils.audio.corazonSecreto();
-          } else if (typeof window.DUtils.audio.corazon === "function") {
-            window.DUtils.audio.corazon();
-          }
-        }
+        reproducirAudioAdorno(cfgActivo, esSecreto);
 
         if (esSecreto) {
           clicsAdorno = 0;

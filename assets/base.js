@@ -284,12 +284,12 @@
       indice = (indice + 1 + Math.floor(Math.random() * 2)) % 3;
     }
     ultimoIndiceCorazon = indice;
-    reproducirArchivoAudio("audio/burbujas/corazon-" + (indice + 1) + ".mp3", VOLUMEN_AUDIO.corazon);
+    reproducirArchivoAudio("personajes/bob-esponja/audio/corazon-" + (indice + 1) + ".mp3", VOLUMEN_AUDIO.corazon);
   }
 
   function reproducirCorazonSecreto() {
     if (!sonidoActivo) return;
-    reproducirArchivoAudio("audio/burbujas/corazon-secreto.mp3", VOLUMEN_AUDIO.corazonSecreto);
+    reproducirArchivoAudio("personajes/bob-esponja/audio/corazon-secreto.mp3", VOLUMEN_AUDIO.corazonSecreto);
   }
 
   function reproducirTransicionBurbujasAudio() {
@@ -340,7 +340,8 @@
       burbujaHover: reproducirBurbujaHover,
       corazon: reproducirCorazonNormal,
       corazonSecreto: reproducirCorazonSecreto,
-      transicionBurbujas: reproducirTransicionBurbujasAudio
+      transicionBurbujas: reproducirTransicionBurbujasAudio,
+      reproducirArchivo: reproducirArchivoAudio
     },
     get radio() {
       return window.DUtilsRadio;

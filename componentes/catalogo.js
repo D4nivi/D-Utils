@@ -154,6 +154,21 @@
       accionTexto: "Abrir →",
       icono: "video-to-gif",
       keywords: "video a gif convertir mp4 webm avi mov flv wmv transparente alfa alpha recortar tiempo fps loop repeticiones animacion"
+    },
+    {
+      id: "image-to-webp",
+      titulo: "Imagen a WebP",
+      url: "pages/image-to-webp/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero en tu navegador, con calidad, redimensionado, alfa y descarga ZIP.",
+      tags: ["100% LOCAL", "LOTE / ZIP", "ALFA / CALIDAD"],
+      accionTexto: "Abrir →",
+      icono: "image-to-webp",
+      keywords: "imagen a webp convertir png jpg jpeg gif svg bmp avif ico lote zip comprimir reducir peso transparencia alfa"
     }
   ];
 

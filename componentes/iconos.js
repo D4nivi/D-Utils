@@ -16,6 +16,7 @@
     "superscript": "Bob Esponja sonriendo · Superscript",
     "descargar-momos": "Meme de Bob Esponja · Descargar momos",
     "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF",
+    "image-to-webp": "Bob Esponja · Imagen a WebP",
     "en-construccion": {
       archivo: "en-construccion.jpg",
       alt: "Utilidad en construcción"

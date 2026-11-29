@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conversor de Imagen a WebP · D-Utils</title>
+<link rel="stylesheet" href="../../assets/css/base.css?v=2.9">
+<link rel="stylesheet" href="../../componentes/css/dropzone.css?v=2.9">
+<link rel="stylesheet" href="image-to-webp.css">
+<script src="../../assets/base.js?v=2.9"></script>
+<script src="../../componentes/iconos.js?v=2.9"></script>
+<script src="../../componentes/dropzone.js?v=2.9"></script>
+<script src="../../componentes/footer.js?v=2.9"></script>
+<script src="converters/conversor-base.js"></script>
+<script src="converters/conversor-png.js"></script>
+<script src="converters/conversor-jpg.js"></script>
+<script src="converters/conversor-gif.js"></script>
+<script src="converters/conversor-svg.js"></script>
+<script src="converters/conversor-generico.js"></script>
+<script src="image-to-webp.js"></script>
+</head>
+<body>
+<main>
+  <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+  <div class="meta-header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+    </div>
+  </div>
+
+  <h1>Conversor de Imagen a WebP</h1>
+  <p class="sub">Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero directamente en tu navegador, con control de calidad, redimensionado, transparencia y descarga en ZIP.</p>
+
+  <!-- Chips informativos de formatos soportados -->
+  <div class="formatos-soportados" aria-label="Formatos soportados">
+    <span class="hud-badge hud-badge-tag">PNG → WebP</span>
+    <span class="hud-badge hud-badge-tag">JPG → WebP</span>
+    <span class="hud-badge hud-badge-tag">GIF → WebP</span>
+    <span class="hud-badge hud-badge-tag">SVG → WebP</span>
+    <span class="hud-badge hud-badge-tag">AVIF / BMP / ICO → WebP</span>
+  </div>
+
+  <!-- Zona de carga múltiple de archivos -->
+  <section class="panel-carga">
+    <div id="drop-imagen"></div>
+
+    <details class="url-remota-caja">
+      <summary>Añadir imágenes desde URLs remotas</summary>
+      <div class="url-remota-bloque">
+        <textarea
+          id="input-urls-imagen"
+          rows="3"
+          placeholder="Una URL por línea (https://ejemplo.com/foto.png)"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="URLs de imágenes remotas"
+        ></textarea>
+        <div class="url-remota-acciones">
+          <button type="button" id="btn-cargar-urls" class="btn-tactico">Añadir URLs a la cola</button>
+        </div>
+      </div>
+      <p class="nota-cors">Solo funciona si el servidor remoto permite CORS. Si el navegador la bloquea, descarga la imagen y arrástrala arriba.</p>
+    </details>
+  </section>
+
+  <!-- Aviso de error -->
+  <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+    <span class="aviso-icono">⚠</span>
+    <span id="aviso-error-texto"></span>
+  </div>
+
+  <!-- Workspace de cola y parámetros (visible al cargar una o más imágenes) -->
+  <section id="panel-editor" class="panel-controles card-accent-top oculto" aria-live="polite">
+    <div class="editor-grid">
+      <!-- Columna izquierda: Cola de imágenes cargadas -->
+      <div class="editor-preview-col">
+        <div class="cola-cabecera">
+          <div class="cola-resumen-badges">
+            <span id="badge-cantidad" class="hud-badge hud-badge-tag">0 imágenes</span>
+            <span id="info-lote-origen" class="meta-code">0 KB en total</span>
+          </div>
+          <div class="cola-acciones-sup">
+            <button type="button" id="btn-anadir-mas" class="btn-tactico btn-tactico-sm">
+              + Añadir más
+            </button>
+            <button type="button" id="btn-vaciar-cola" class="btn-tactico btn-tactico-sm">
+              Vaciar cola
+            </button>
+          </div>
+        </div>
+
+        <ul id="lista-cola" class="cola-lista" aria-label="Imágenes en cola para convertir"></ul>
+        <p class="pista-control" id="pista-cola">Puedes seguir arrastrando o pegando (Ctrl+V) más imágenes antes de convertir.</p>
+      </div>
+
+      <!-- Columna derecha: Parámetros de salida WebP -->
+      <div class="editor-controles-col">
+        <div class="grupo-control">
+          <div class="grupo-titulo">1. Calidad y compresión WebP</div>
+          <div class="selector-segmentado" role="radiogroup" aria-label="Modo de compresión WebP">
+            <button type="button" class="btn-segmento activo" data-modo-calidad="con-perdida" role="radio" aria-checked="true">Con pérdida</button>
+            <button type="button" class="btn-segmento" data-modo-calidad="maxima" role="radio" aria-checked="false">Máxima (100%)</button>
+          </div>
+
+          <div id="caja-calidad-slider" class="campo-tactico">
+            <span>Calidad (1 – 100)</span>
+            <div class="calidad-combo">
+              <input type="range" id="rango-calidad" min="1" max="100" value="85" aria-label="Calidad WebP">
+              <input type="number" id="input-calidad" min="1" max="100" value="85" aria-label="Valor numérico de calidad WebP">
+            </div>
+          </div>
+          <p class="pista-control" id="pista-calidad">85% ofrece un equilibrio óptimo entre nitidez y reducción de peso.</p>
+        </div>
+
+        <div class="grupo-control">
+          <div class="grupo-titulo">2. Dimensiones (solo reducir en raster)</div>
+          <div class="selector-segmentado" role="radiogroup" aria-label="Modo de redimensionado">
+            <button type="button" class="btn-segmento activo" data-modo-dim="original" role="radio" aria-checked="true">Original</button>
+            <button type="button" class="btn-segmento" data-modo-dim="ancho" role="radio" aria-checked="false">Por ancho</button>
+            <button type="button" class="btn-segmento" data-modo-dim="alto" role="radio" aria-checked="false">Por alto</button>
+          </div>
+          <div id="caja-valor-dim" class="fila-dim oculto">
+            <label class="campo-tactico">
+              <span id="label-valor-dim">Ancho máximo (px)</span>
+              <input type="number" id="input-valor-dim" min="16" step="1" value="1280">
+            </label>
+          </div>
+          <p class="pista-control" id="pista-dimensiones">Se mantendrá la resolución original de cada imagen.</p>
+        </div>
+
+        <div class="grupo-control">
+          <div class="grupo-titulo">3. Transparencia y fondo</div>
+          <label class="check-transparencia">
+            <input type="checkbox" id="check-transparencia" checked>
+            <span>Preservar transparencia (canal alfa → WebP transparente)</span>
+          </label>
+          <div id="caja-color-fondo" class="fila-color-fondo oculto">
+            <label class="campo-color-fondo" for="input-color-fondo">
+              <span>Color de fondo al aplanar transparencia:</span>
+              <input type="color" id="input-color-fondo" value="#ffffff">
+            </label>
+          </div>
+          <p class="pista-control" id="pista-transparencia">PNG, GIF y SVG conservarán su fondo transparente; JPG se mantiene opaco.</p>
+        </div>
+
+        <div class="acciones-conversion">
+          <button type="button" id="btn-convertir" class="btn-tactico btn-tactico-primario">
+            Convertir a WebP
+          </button>
+          <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+            Cancelar
+          </button>
+        </div>
+
+        <div id="barra-progreso-caja" class="progreso-caja oculto" aria-live="polite">
+          <div class="progreso-cabecera">
+            <span id="progreso-texto">Preparando lote...</span>
+            <span id="progreso-porcentaje" class="meta-code">0%</span>
+          </div>
+          <div class="progreso-pista">
+            <div id="progreso-relleno" class="progreso-relleno"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resultado del lote convertido -->
+  <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
+    <div class="resultado-header">
+      <h2>WebP generados</h2>
+      <div class="resultado-stats">
+        <span id="res-cantidad" class="hud-badge hud-badge-ok">0 convertidas</span>
+        <span id="res-peso-total" class="hud-badge hud-badge-tag">0 KB → 0 KB</span>
+        <span id="res-ahorro-total" class="hud-badge hud-badge-tag">0%</span>
+      </div>
+    </div>
+
+    <div class="resultado-acciones resultado-acciones-top">
+      <button type="button" id="btn-descargar-zip" class="btn-tactico btn-tactico-primario" disabled>
+        Descargar todo (ZIP)
+      </button>
+      <button type="button" id="btn-limpiar-todo" class="btn-tactico">
+        Limpiar / Nuevo lote
+      </button>
+    </div>
+
+    <div id="grid-resultados" class="resultados-grid"></div>
+  </section>
+
+  <div id="footer-host"></div>
+</main>
+</body>
+</html>

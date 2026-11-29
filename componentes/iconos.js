@@ -243,6 +243,29 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>' +
         '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>' +
+      '</svg>',
+
+    "lupa":
+      '<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="11" cy="11" r="8"></circle>' +
+        '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+      '</svg>',
+
+    "chevronIzq":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="15 18 9 12 15 6"/>' +
+      '</svg>',
+
+    "chevronDer":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="9 18 15 12 9 6"/>' +
+      '</svg>',
+
+    "corazonBob":
+      '<svg viewBox="0 0 64 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M32 53.5C30.4 52.1 6 33.4 6 18.2C6 9.8 12.6 3.5 20.6 3.5C25.5 3.5 29.8 6 32 9.6C34.2 6 38.5 3.5 43.4 3.5C51.4 3.5 58 9.8 58 18.2C58 33.4 33.6 52.1 32 53.5Z" fill="#d9222a" stroke="#2b1d0e" stroke-width="3.6" stroke-linejoin="round"/>' +
+        '<ellipse cx="18.5" cy="14.5" rx="5.5" ry="3.2" transform="rotate(-28 18.5 14.5)" fill="#ff8f94" opacity="0.85"/>' +
+        '<circle cx="15" cy="21" r="1.8" fill="#ffd0d2" opacity="0.8"/>' +
       '</svg>'
   };
 

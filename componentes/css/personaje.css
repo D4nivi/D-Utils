@@ -1,0 +1,124 @@
+/* =========================================================
+   D-Utils · Estilos del personaje central y seguimiento ocular
+   Acompaña a componentes/personaje.js
+   ========================================================= */
+
+.personaje-escena {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(10, 26, 48, 0.28));
+}
+
+.personaje-sprite {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.personaje-capa-ojos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Si las cuencas del sprite están pintadas de blanco sólido */
+.personaje-escena.modo-ojos-encima .personaje-sprite {
+  z-index: 1;
+}
+
+.personaje-escena.modo-ojos-encima .personaje-capa-ojos {
+  z-index: 2;
+}
+
+.personaje-cuenca {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.personaje-esclera {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 42%, #ffffff 74%, #ebf4fa 100%);
+  overflow: hidden;
+}
+
+.personaje-escena.modo-ojos-encima .personaje-esclera {
+  background: transparent;
+}
+
+.personaje-iris {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.personaje-iris-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Iris cartoon de respaldo si el personaje no usa PNG propio */
+.personaje-iris.es-css {
+  border-radius: 50%;
+  background: var(--iris-color, #42b8f5);
+  border: 3px solid var(--iris-borde, #16618a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.16);
+}
+
+.personaje-pupila {
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+  background: #140f08;
+  position: relative;
+}
+
+.personaje-pupila::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 18%;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Respaldo si falta el archivo del sprite */
+.personaje-escena.sin-sprite {
+  opacity: 0;
+}
+
+/* Modo de depuración (?debugOjos=1) para calibrar coordenadas */
+.personaje-escena.depurar-ojos .personaje-cuenca {
+  outline: 2px dashed #ff2e63;
+  background: rgba(255, 46, 99, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .personaje-iris {
+    will-change: auto;
+  }
+}

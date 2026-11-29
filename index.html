@@ -5,74 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>D-Utils · Utilidades de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.3">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.3">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.3">
-<script src="assets/base.js?v=2.3"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=2.4">
+<link rel="stylesheet" href="componentes/css/personaje.css?v=2.4">
+<link rel="stylesheet" href="assets/css/portada.css?v=2.4">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=2.4">
+<script src="assets/base.js?v=2.4"></script>
 </head>
-<body>
-<main>
-  <!-- Cabecera de portada -->
-  <section class="hero">
-    <h1 class="hero-title">D-Utils</h1>
-    <p class="hero-desc">Utilidades para flujos de trabajo rápidos y precisos. Cada herramienta se ejecuta de forma autónoma en tu navegador con total privacidad.</p>
-  </section>
-
-  <!-- Buscador y Filtros Rápidos -->
-  <section class="control-bar" aria-label="Buscador y filtros">
-    <div class="search-wrapper">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input id="buscador" type="search" placeholder="Buscar utilidad por nombre, palabras clave o tarea..." aria-label="Buscar utilidad" autocomplete="off" spellcheck="false">
-      <div class="search-kbd"><kbd>/</kbd> buscar</div>
+<body class="portada-bob">
+<main class="portada-main">
+  <!-- Cabecera compacta: título, buscador, filtros y selector de vista -->
+  <header class="portada-cabecera" aria-label="Cabecera y controles de búsqueda">
+    <div class="portada-cabecera-marca">
+      <h1 class="portada-titulo">D-Utils</h1>
+      <span id="contador-visibles" class="portada-contador">10 de 10 utilidades</span>
     </div>
 
-    <div class="filter-row">
-      <div class="filter-group" role="tablist" aria-label="Filtros rápidos">
-        <button type="button" class="filter-chip active" data-filtro="todos">Todas [10]</button>
-        <button type="button" class="filter-chip" data-filtro="disponibles">Disponibles [10]</button>
-        <button type="button" class="filter-chip" data-filtro="construccion">En construcción [0]</button>
-        <button type="button" class="filter-chip" data-filtro="cat-imagen">Imagen [3]</button>
-        <button type="button" class="filter-chip" data-filtro="cat-texto">Texto [5]</button>
-        <button type="button" class="filter-chip" data-filtro="cat-utilidad">Utilidades [2]</button>
+    <div class="search-wrapper portada-busqueda">
+      <span id="portada-search-icon" class="portada-search-icon" aria-hidden="true"></span>
+      <input id="buscador" type="search" placeholder="Buscar utilidad o palabra clave..." aria-label="Buscar utilidad" autocomplete="off" spellcheck="false">
+      <div class="search-kbd"><kbd>/</kbd></div>
+    </div>
+
+    <div class="portada-filtros-fila">
+      <div class="filter-group" role="tablist" aria-label="Filtros por categoría">
+        <button type="button" class="filter-chip active" data-filtro="todos">Todas <span class="chip-count">10</span></button>
+        <button type="button" class="filter-chip" data-filtro="cat-imagen">Imagen <span class="chip-count">3</span></button>
+        <button type="button" class="filter-chip" data-filtro="cat-texto">Texto <span class="chip-count">5</span></button>
+        <button type="button" class="filter-chip" data-filtro="cat-utilidad">Utilidades <span class="chip-count">2</span></button>
       </div>
 
-      <div class="meta-stats">
-        <span id="contador-visibles">10 utilidades disponibles</span>
+      <div id="paginador-vistas" class="paginador-vistas" aria-label="Cambiar vista de burbujas" hidden>
+        <button type="button" id="btn-vista-prev" class="btn-tactico btn-vista-pag" aria-label="Vista anterior" title="Vista anterior"></button>
+        <span id="indicador-vista" class="indicador-vista" aria-live="polite">1 / 2</span>
+        <button type="button" id="btn-vista-next" class="btn-tactico btn-vista-pag" aria-label="Vista siguiente" title="Vista siguiente"></button>
       </div>
     </div>
+  </header>
+
+  <!-- Escenario central: 6 burbujas en arco alrededor del personaje -->
+  <section class="escenario-constelacion" aria-label="Constelación de utilidades">
+    <div id="escenario-adorno" class="escenario-adorno" aria-hidden="true"></div>
+
+    <ul id="lista" class="constelacion-burbujas" data-vista-tamano="6"></ul>
+
+    <div id="personaje-host" class="escenario-personaje"></div>
+
+    <!-- Panel de búsqueda sin resultados -->
+    <div id="vacio" role="alert">
+      <div class="empty-icon" aria-hidden="true">🫧</div>
+      <h3>No se encontraron utilidades</h3>
+      <p class="note">Prueba con otro término o restablece el filtro activo.</p>
+      <button id="btnResetSearch" class="sec">Restablecer filtros</button>
+    </div>
   </section>
-
-  <!-- Grid de Tarjetas (Renderizado por componentes/catalogo.js) -->
-  <ul id="lista" class="tools-grid"></ul>
-
-  <!-- Panel de búsqueda sin resultados -->
-  <div id="vacio" role="alert">
-    <div class="empty-icon" aria-hidden="true">🔍</div>
-    <h3 style="margin-bottom: 6px;">No se encontraron utilidades</h3>
-    <p class="note">Intenta buscar por otro término o restablece los filtros activos.</p>
-    <button id="btnResetSearch" class="sec" style="margin-top: 14px;">Restablecer filtros</button>
-  </div>
 
   <!-- Pie del sistema con atajos -->
   <div id="footer-host"></div>
 </main>
 
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.3"></script>
-<script src="componentes/temas.js?v=2.3"></script>
-<script src="componentes/fondo.js?v=2.3"></script>
-<script src="componentes/radio.js?v=2.3"></script>
-<script src="componentes/catalogo.js?v=2.3"></script>
-<script src="componentes/buscador.js?v=2.3"></script>
-<script src="componentes/footer.js?v=2.3"></script>
+<script src="componentes/iconos.js?v=2.4"></script>
+<script src="componentes/temas.js?v=2.4"></script>
+<script src="componentes/fondo.js?v=2.4"></script>
+<script src="componentes/radio.js?v=2.4"></script>
+<script src="componentes/personaje.js?v=2.4"></script>
+<script src="componentes/catalogo.js?v=2.4"></script>
+<script src="componentes/buscador.js?v=2.4"></script>
+<script src="componentes/footer.js?v=2.4"></script>
 <script>
 "use strict";
 function iniciarPortada() {
+  if (window.DUtilsIconos) {
+    var slotLupa = document.getElementById("portada-search-icon");
+    if (slotLupa && window.DUtilsIconos.lupa) {
+      slotLupa.innerHTML = window.DUtilsIconos.lupa;
+    }
+    var btnPrev = document.getElementById("btn-vista-prev");
+    if (btnPrev && window.DUtilsIconos.chevronIzq) {
+      btnPrev.innerHTML = window.DUtilsIconos.chevronIzq;
+    }
+    var btnNext = document.getElementById("btn-vista-next");
+    if (btnNext && window.DUtilsIconos.chevronDer) {
+      btnNext.innerHTML = window.DUtilsIconos.chevronDer;
+    }
+    var adorno = document.getElementById("escenario-adorno");
+    if (adorno && window.DUtilsIconos.corazonBob) {
+      adorno.innerHTML = window.DUtilsIconos.corazonBob;
+    }
+  }
+
   if (window.DUtilsRenderizarCatalogo) window.DUtilsRenderizarCatalogo("lista");
   if (window.DUtilsInicializarBuscador) window.DUtilsInicializarBuscador();
+  if (window.DUtilsPersonaje && window.DUtilsPersonaje.montar) {
+    window.DUtilsPersonaje.montar("personaje-host", "bob-esponja");
+    var lista = document.getElementById("lista");
+    if (lista) {
+      lista.addEventListener("focusin", function (e) {
+        var tarjeta = e.target.closest(".burbuja-card");
+        if (tarjeta) window.DUtilsPersonaje.mirarHaciaElemento(tarjeta);
+      });
+    }
+  }
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", iniciarPortada);

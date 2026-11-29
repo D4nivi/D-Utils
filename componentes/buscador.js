@@ -1,8 +1,19 @@
 /* =========================================================
-   D-Utils · Lógica del buscador, normalización y filtros rápidos
+   D-Utils · Lógica del buscador, normalización, filtros rápidos
+   y agrupación por vistas de burbujas en portada
    ========================================================= */
 (function () {
   "use strict";
+
+  // Distribución simétrica en el arco según cantidad visible en la vista (1..6)
+  var SLOTS_POR_CANTIDAD = {
+    1: ["cima"],
+    2: ["2", "3"],
+    3: ["1", "cima", "4"],
+    4: ["1", "2", "3", "4"],
+    5: ["0", "1", "cima", "4", "5"],
+    6: ["0", "1", "2", "3", "4", "5"]
+  };
 
   // Normalización estricta: ignora mayúsculas, tildes y diacríticos
   function normalizar(s) {
@@ -10,11 +21,20 @@
   }
 
   function inicializarBuscador() {
+    var listaEl = document.getElementById("lista");
     var inputBuscador = document.getElementById("buscador");
     var contenedorVacio = document.getElementById("vacio");
     var contadorVisibles = document.getElementById("contador-visibles");
     var chipsFiltro = Array.prototype.slice.call(document.querySelectorAll(".filter-chip"));
     var btnReset = document.getElementById("btnResetSearch");
+
+    var paginadorVistas = document.getElementById("paginador-vistas");
+    var btnVistaPrev = document.getElementById("btn-vista-prev");
+    var btnVistaNext = document.getElementById("btn-vista-next");
+    var indicadorVista = document.getElementById("indicador-vista");
+
+    var tamanoVista = listaEl ? parseInt(listaEl.getAttribute("data-vista-tamano") || "0", 10) : 0;
+    var vistaActual = 0;
 
     // Indexar elementos con su texto y metadatos
     var elementosLi = Array.prototype.slice.call(document.querySelectorAll("#lista > li"));
@@ -32,18 +52,83 @@
       };
     });
 
-    var filtroActual = "todos";
+    // Sincronizar contadores reales en chips de filtro
+    function actualizarContadoresChips() {
+      chipsFiltro.forEach(function (chip) {
+        var filtro = chip.getAttribute("data-filtro") || "todos";
+        var cuenta = 0;
+        if (filtro === "todos") {
+          cuenta = items.length;
+        } else if (filtro === "disponibles" || filtro === "construccion") {
+          cuenta = items.filter(function (it) { return it.estado === filtro; }).length;
+        } else if (filtro.indexOf("cat-") === 0) {
+          cuenta = items.filter(function (it) { return it.categoria === filtro; }).length;
+        }
 
-    function aplicarFiltros() {
+        var badgeCuenta = chip.querySelector(".chip-count");
+        if (badgeCuenta) {
+          badgeCuenta.textContent = String(cuenta);
+        }
+        if (chip.getAttribute("data-ocultar-si-cero") === "true") {
+          chip.hidden = cuenta === 0;
+        }
+      });
+    }
+
+    var filtroActual = "todos";
+    var coincidencias = [];
+
+    function renderizarVista() {
+      var total = coincidencias.length;
+      var totalVistas = (tamanoVista > 0 && total > 0) ? Math.ceil(total / tamanoVista) : 1;
+      if (vistaActual >= totalVistas) vistaActual = Math.max(0, totalVistas - 1);
+
+      var inicio = tamanoVista > 0 ? vistaActual * tamanoVista : 0;
+      var fin = tamanoVista > 0 ? inicio + tamanoVista : total;
+
+      for (var i = 0; i < items.length; i++) {
+        items[i].li.hidden = true;
+        items[i].li.removeAttribute("data-slot");
+      }
+
+      var visiblesEnVista = coincidencias.slice(inicio, fin);
+      var mapaSlots = SLOTS_POR_CANTIDAD[visiblesEnVista.length] || SLOTS_POR_CANTIDAD[6];
+
+      for (var j = 0; j < visiblesEnVista.length; j++) {
+        var item = visiblesEnVista[j];
+        item.li.hidden = false;
+        if (tamanoVista > 0) {
+          item.li.setAttribute("data-slot", mapaSlots[j] || String(j));
+        }
+      }
+
+      if (paginadorVistas) {
+        paginadorVistas.hidden = !(tamanoVista > 0 && totalVistas > 1);
+      }
+      if (indicadorVista) {
+        indicadorVista.textContent = (vistaActual + 1) + " / " + totalVistas;
+      }
+      if (btnVistaPrev) {
+        btnVistaPrev.disabled = vistaActual <= 0;
+      }
+      if (btnVistaNext) {
+        btnVistaNext.disabled = vistaActual >= totalVistas - 1;
+      }
+    }
+
+    function aplicarFiltros(reiniciarVista) {
+      if (reiniciarVista !== false) {
+        vistaActual = 0;
+      }
+
       var consulta = inputBuscador ? normalizar(inputBuscador.value) : "";
       var palabras = consulta.split(/\s+/).filter(Boolean);
 
-      var visibles = 0;
+      coincidencias = [];
 
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
 
-        // 1. Comprobar filtro rápido (estado o categoría)
         var pasaFiltro = true;
         if (filtroActual === "disponibles") {
           pasaFiltro = item.estado === "disponibles";
@@ -53,7 +138,6 @@
           pasaFiltro = item.categoria === filtroActual;
         }
 
-        // 2. Comprobar palabras del buscador
         var pasaTexto = true;
         if (palabras.length > 0) {
           pasaTexto = palabras.every(function (p) {
@@ -61,44 +145,61 @@
           });
         }
 
-        var esVisible = pasaFiltro && pasaTexto;
-        item.li.hidden = !esVisible;
-        if (esVisible) visibles++;
+        if (pasaFiltro && pasaTexto) {
+          coincidencias.push(item);
+        }
       }
 
-      // Actualizar contador e interfaz de resultado vacío
+      renderizarVista();
+
       if (contadorVisibles) {
-        contadorVisibles.textContent = visibles + " de " + items.length + " utilidades";
+        contadorVisibles.textContent = coincidencias.length + " de " + items.length + " utilidades";
       }
       if (contenedorVacio) {
-        contenedorVacio.classList.toggle("visible", visibles === 0);
+        contenedorVacio.classList.toggle("visible", coincidencias.length === 0);
       }
     }
 
-    // Eventos del buscador
     if (inputBuscador) {
       inputBuscador.addEventListener("input", function () {
-        aplicarFiltros();
+        aplicarFiltros(true);
         if (window.DUtils && window.DUtils.audio) {
           window.DUtils.audio.tecleo();
         }
       });
     }
 
-    // Eventos de los filtros rápidos
     chipsFiltro.forEach(function (chip) {
       chip.addEventListener("click", function () {
         chipsFiltro.forEach(function (c) { c.classList.remove("active"); });
         chip.classList.add("active");
         filtroActual = chip.getAttribute("data-filtro") || "todos";
-        aplicarFiltros();
+        aplicarFiltros(true);
         if (window.DUtils && window.DUtils.audio) {
           window.DUtils.audio.accion();
         }
       });
     });
 
-    // Botón de restablecer
+    if (btnVistaPrev) {
+      btnVistaPrev.addEventListener("click", function () {
+        if (vistaActual > 0) {
+          vistaActual--;
+          renderizarVista();
+        }
+      });
+    }
+
+    if (btnVistaNext) {
+      btnVistaNext.addEventListener("click", function () {
+        var totalVistas = tamanoVista > 0 ? Math.ceil(coincidencias.length / tamanoVista) : 1;
+        if (vistaActual < totalVistas - 1) {
+          vistaActual++;
+          renderizarVista();
+        }
+      });
+    }
+
     if (btnReset) {
       btnReset.addEventListener("click", function () {
         if (inputBuscador) inputBuscador.value = "";
@@ -108,7 +209,7 @@
           return c.getAttribute("data-filtro") === "todos";
         })[0];
         if (chipTodos) chipTodos.classList.add("active");
-        aplicarFiltros();
+        aplicarFiltros(true);
         if (inputBuscador) inputBuscador.focus();
         if (window.DUtils && window.DUtils.audio) {
           window.DUtils.audio.accion();
@@ -116,8 +217,8 @@
       });
     }
 
-    // Inicializar estado inicial
-    aplicarFiltros();
+    actualizarContadoresChips();
+    aplicarFiltros(true);
   }
 
   window.DUtilsInicializarBuscador = inicializarBuscador;

@@ -6,6 +6,21 @@
 
   window.DUtilsCatalogo = [
     {
+      id: "indexator",
+      titulo: "Indexator",
+      url: "pages/indexator/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-texto",
+      categoriaTexto: "TEXTO",
+      descripcion: "Indexador jerárquico de notas Markdown para Obsidian. Genera índices navegables automáticos, numera apartados y soporta wikilinks.",
+      tags: ["OBSIDIAN", "MARKDOWN", "ÍNDICES"],
+      accionTexto: "Abrir →",
+      icono: "indexator",
+      keywords: "indexator indexar obsidian markdown indice contenidos encabezados titulos wikilinks notas reindexar jerarquia subdivision"
+    },
+    {
       id: "recortar",
       titulo: "Recortar imágenes",
       url: "pages/recortar/",
@@ -96,21 +111,6 @@
       keywords: "ocr reconocimiento texto imagen capturas escanear extraer letras optical character recognition fotos tesseract wasm"
     },
     {
-      id: "indexator",
-      titulo: "Indexator",
-      url: "pages/indexator/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-texto",
-      categoriaTexto: "TEXTO",
-      descripcion: "Indexador jerárquico de notas Markdown para Obsidian. Genera índices navegables automáticos, numera apartados y soporta wikilinks.",
-      tags: ["OBSIDIAN", "MARKDOWN", "ÍNDICES"],
-      accionTexto: "Abrir →",
-      icono: "indexator",
-      keywords: "indexator indexar obsidian markdown indice contenidos encabezados titulos wikilinks notas reindexar jerarquia subdivision"
-    },
-    {
       id: "superscript",
       titulo: "Superscript",
       url: "pages/superscript/",
@@ -157,49 +157,57 @@
     }
   ];
 
-  // Renderiza el HTML de cada tarjeta en el contenedor indicado
+  function escaparAtributo(texto) {
+    return String(texto || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  // Renderiza cada utilidad como burbuja en la constelación de portada
   window.DUtilsRenderizarCatalogo = function (contenedorId) {
     var contenedor = document.getElementById(contenedorId || "lista");
     if (!contenedor) return;
 
-    var html = window.DUtilsCatalogo.map(function (item) {
+    var html = window.DUtilsCatalogo.map(function (item, idx) {
       var iconoHtml = (window.DUtilsIconos && window.DUtilsIconos.obtener)
         ? window.DUtilsIconos.obtener(item.icono)
         : ((window.DUtilsIconos && window.DUtilsIconos[item.icono]) || "");
       var esConstruccion = item.estado === "construccion" ? " en-construccion" : "";
-      var tagsHtml = item.tags.map(function (t) {
-        return '<span class="tool-tag-mini">' + t + '</span>';
-      }).join("");
-
       var urlDestino = item.url;
       if (typeof location !== "undefined" && location.protocol === "file:") {
         urlDestino = item.url.replace(/\/?$/, "/index.html");
       }
 
+      var textoIndexado = [
+        item.titulo,
+        item.categoriaTexto,
+        item.descripcion,
+        (item.tags || []).join(" "),
+        item.keywords
+      ].join(" ");
+
       return (
-        '<li class="tool-item"' +
-            ' data-estado="' + item.estado + '"' +
-            ' data-categoria="' + item.categoria + '"' +
-            ' data-keywords="' + item.keywords + '">' +
-          '<a class="tool-card' + esConstruccion + '" href="' + urlDestino + '">' +
-            '<div class="tool-preview">' +
-              '<div class="preview-hud"></div>' +
+        '<li class="burbuja-item"' +
+            ' data-id="' + escaparAtributo(item.id) + '"' +
+            ' data-indice="' + idx + '"' +
+            ' data-estado="' + escaparAtributo(item.estado) + '"' +
+            ' data-categoria="' + escaparAtributo(item.categoria) + '"' +
+            ' data-keywords="' + escaparAtributo(textoIndexado) + '">' +
+          '<a class="burbuja-card' + esConstruccion + '"' +
+             ' href="' + escaparAtributo(urlDestino) + '"' +
+             ' title="' + escaparAtributo(item.titulo + " — " + item.descripcion) + '"' +
+             ' aria-label="' + escaparAtributo(item.titulo + ". " + item.descripcion) + '">' +
+            '<div class="burbuja-esfera">' +
               iconoHtml +
+              '<span class="burbuja-arco" aria-hidden="true"></span>' +
+              '<span class="burbuja-brillo" aria-hidden="true"></span>' +
             '</div>' +
-            '<div class="tool-content">' +
-              '<div class="tool-header">' +
-                '<span class="hud-badge ' + item.badgeClase + '"><span class="pulse-dot"></span>' + item.badgeTexto + '</span>' +
-                '<span class="tool-cat">' + item.categoriaTexto + '</span>' +
-              '</div>' +
-              '<div>' +
-                '<h2 class="tool-title">' + item.titulo + '</h2>' +
-                '<p class="tool-desc">' + item.descripcion + '</p>' +
-              '</div>' +
-              '<div class="tool-footer">' +
-                '<div class="tool-tags">' + tagsHtml + '</div>' +
-                '<span class="tool-action">' + item.accionTexto + '</span>' +
-              '</div>' +
-            '</div>' +
+            '<span class="burbuja-etiqueta">' +
+              '<span class="burbuja-estado-dot" aria-hidden="true"></span>' +
+              '<span class="burbuja-titulo">' + item.titulo + '</span>' +
+            '</span>' +
           '</a>' +
         '</li>'
       );

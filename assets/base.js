@@ -169,7 +169,7 @@
     burbujaHover: 0.15,
     transicionBurbujas: 0.48,
     popBurbuja: 0.45,
-    corazon: 0.42,
+    corazon: 0.32,
     corazonSecreto: 0.46
   };
 

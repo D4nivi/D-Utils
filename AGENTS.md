@@ -14,21 +14,22 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
 - `index.html` raíz es el lanzador con buscador, filtros y tarjetas dinámicas.
 - `pages/` contiene todas las herramientas modulares y subaplicaciones (cada una en su propia carpeta autocontenida).
 - `assets/css/` contiene las hojas de estilo de cimientos y variables globales:
-  - `base.css`: reset de estilos, fuentes `@font-face`, etiquetas HTML base, maquetación estructural y orquestador de submódulos mediante `@import`. Carga Rubik y `Spongeboy Me Bob` (`spongeboy-me-bob.ttf`) vía `url("../fonts/...")`.
+  - `base.css`: reset de estilos, fuentes `@font-face`, etiquetas HTML base, maquetación estructural y orquestador de submódulos mediante `@import`. Carga Rubik y `Spongeboy Me Bob` (`spongeboy-me-bob.ttf`) vía `url("../fonts/...")`. Excluye `U+0049` (`I` mayúscula) en `Spongeboy Me Bob` mediante `unicode-range` para que `I` use `Rubik` sin punto superior.
   - `temas.css`: variables CSS globales del tema único **Bob Esponja** en variantes Día (`:root`, 7:00–18:59) y Noche (`:root[data-bob-momento="noche"]`, 19:00–6:59).
   - `tactico-ui.css`: primitivas y controles UI comunes (botones, badges, interruptores, selects, paneles de control).
-  - `portada.css`: maquetación de escritorio, cuadrícula de tarjetas, barra de búsqueda y chips de filtro de la página principal.
+  - `portada.css`: cabecera compacta, escenario a altura de pantalla sin scroll vertical en escritorio, constelación de 6 burbujas en arco con onda sinusoidal, vista de detalle al hover, explosión al clic y adorno interactivo.
   - `animaciones.css`: transiciones y animaciones de interfaz.
-- `assets/base.js` se carga en el `<head>` **sin** atributo `defer`: establece `data-bob-momento` (`dia` o `noche`) antes del primer renderizado para evitar parpadeos visuales (FOUC), inyecta el esqueleto y los slots de la barra superior (control Día/Noche `#tema-host`, efectos de audio con Web Audio API, host de radio) y gestiona los atajos de teclado globales (`/`, `Esc`, `M`, `R`).
+- `assets/base.js` se carga en el `<head>` **sin** atributo `defer`: establece `data-bob-momento` (`dia` o `noche`) antes del primer renderizado para evitar parpadeos visuales (FOUC), inyecta el esqueleto y los slots de la barra superior (control Día/Noche `#tema-host`, efectos de audio con Web Audio API, host de radio) y gestiona los atajos de teclado globales (`/`, `Esc`, `M`, `R`). Centraliza volúmenes en `VOLUMEN_AUDIO` (`escalaGlobal` + efectos MP3 en `assets/audio/burbujas/`) y respeta `data-sonido-propio="true"` para no duplicar sonidos sintéticos en elementos con audio propio.
   NO añadas componentes completos aquí; extrae los componentes compartidos a `componentes/` y los específicos de herramientas a `pages/<carpeta>/`.
 - `componentes/` aloja módulos JavaScript reutilizables compartidos entre múltiples páginas, con sus respectivas hojas de estilo en `componentes/css/`:
   - `css/bob-esponja.css`: piel visual completa (fondos de Conch Street en `assets/img/bob-esponja/`, botones estampados de piña/arena/cielo/esponja, tipografía y exclusiones de legibilidad como `.sym-btn`).
   - `temas.js`: conmutador `Auto / Día / Noche` de Conch Street (`window.DUtilsTemas`).
+  - `personaje.js` / `css/personaje.css`: personaje central con seguimiento ocular por coordenadas, variantes Día/Noche sincronizadas vía `dutils:bob-momento-cambiado`, mirada en reposo por ojo (`reposo`), calibración (`?debugOjos=1`) y adorno interactivo configurable (`montarAdorno` y `data-efecto`).
   - `catalogo.js`: array central de herramientas y renderizador de tarjetas (`window.DUtilsCatalogo`).
   - `iconos.js`: diccionario de iconos SVG de UI e imágenes estáticas de previsualización (`window.DUtilsIconos`). Todos los SVGs pertenecen a este archivo; nunca insertes SVGs directamente en otros scripts.
   - `fondo.js`: motor de burbujas ascendentes en `<canvas>` transparente y transición de entrada con `burbujas.gif` (`window.DUtilsFondo`).
   - `radio.js` / `css/radio.css`: reproductor de radio integrado (`window.DUtilsRadio`).
-  - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro y estado vacío.
+  - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro, estado vacío, paginación en vistas de 6 burbujas e interacciones de la constelación (deriva caótica, retardo de hover, repulsión de vecinas y explosión al clic).
   - `css/modal.css`: ventanas modales y popups (`.modal-overlay`, `.modal-card`).
   - `footer.js` / `css/footer.css`: pie de página y atajos interactivos (`window.DUtilsFooter`).
   - `dropzone.js` / `css/dropzone.css`: panel común de arrastre y subida de archivos parametrizable (`window.DUtilsDropzone`).
@@ -54,6 +55,7 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
     - Estilos de componentes compartidos: van OBLIGATORIAMENTE en `componentes/css/<nombre>.css`, nunca mezclados en la raíz de `componentes/` ni acumulados en `base.css`.
     - Estilos de herramientas individuales: van en `pages/<herramienta>/<herramienta>.css`. NUNCA usar etiquetas `<style>` incrustadas en `index.html`.
   - **Prohibición de re-declaración**: Antes de crear un botón, buscador, diálogo modal, conmutador de pestañas o tarjeta KPI, reutilizar las clases de `tactico-ui.css` o `componentes/css/`. No sobreescribir `.btn-tactico`, `.search-wrapper`, `nav a` ni duplicar gradientes `::before`.
+  - **Botones decorativos o transparentes**: `base.css` y `bob-esponja.css` aplican estilo piña y halo `--accent-glow` a `<button>` genéricos; cualquier botón decorativo (como `.escenario-adorno`) debe excluirse en la regla `:not(...)` de `bob-esponja.css` y anular `border`, `background` y `box-shadow` en `:hover`.
   - **Orquestación en `base.css`**: Los nuevos submódulos CSS comunes que apliquen a toda la aplicación deben registrarse mediante `@import` en `assets/css/base.css`.
   - **Radios de borde (`--radio-borde` vs `--radio-card`)**: `--radio-borde` (`16px`) está pensado para botones, chips y controles pequeños; usa siempre `--radio-card` (`18px`) para cajas, paneles, visores o contenedores rectangulares.
 - Las herramientas terminadas siempre llevan la etiqueta **"Disponible"** (nunca "Lista").

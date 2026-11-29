@@ -249,6 +249,7 @@
       nombre: nombre,
       puntoCiegoMs: (typeof def.puntoCiegoMs === "number" && def.puntoCiegoMs >= 0) ? def.puntoCiegoMs : 420,
       inicioSalidaMs: (typeof def.inicioSalidaMs === "number" && def.inicioSalidaMs >= 0) ? def.inicioSalidaMs : 1150,
+      maxInicioSalidaMs: (typeof def.maxInicioSalidaMs === "number" && def.maxInicioSalidaMs >= 0) ? def.maxInicioSalidaMs : null,
       duracionSalidaMs: (typeof def.duracionSalidaMs === "number" && def.duracionSalidaMs >= 0) ? def.duracionSalidaMs : 240,
       esperaVisualMaxMs: (typeof def.esperaVisualMaxMs === "number" && def.esperaVisualMaxMs >= 0) ? def.esperaVisualMaxMs : 350,
       montar: def.montar
@@ -262,10 +263,12 @@
     return true;
   }
 
-  // Transición por defecto: cortina de burbujas (burbujas.gif, 22 fotogramas / 1360 ms)
+  // Transición por defecto: cortina de burbujas (burbujas.gif, 22 fotogramas / 1360 ms).
+  // maxInicioSalidaMs fija una única pasada visual para evitar que el GIF vuelva a arrancar en bucle.
   registrarTransicion("burbujas", {
     puntoCiegoMs: 420,
     inicioSalidaMs: 1150,
+    maxInicioSalidaMs: 1150,
     duracionSalidaMs: 240,
     esperaVisualMaxMs: 350,
     montar: function (entorno) {
@@ -493,6 +496,8 @@
       reducida: reducida,
       cancelada: false,
       saliendo: false,
+      visualTerminada: false,
+      trabajoTerminado: false,
       terminada: false,
       porTimeout: false,
       yaEjecutoAlCubrir: false,
@@ -526,17 +531,23 @@
     return new Promise(function (resolve) {
       estado.resolverPromesa = resolve;
 
+      function desmontarVisualSiSigueActiva() {
+        if (estado.instanciaVisual && typeof estado.instanciaVisual.desmontar === "function") {
+          var inst = estado.instanciaVisual;
+          estado.instanciaVisual = null;
+          try {
+            inst.desmontar();
+          } catch (e) { /* ignorar */ }
+        }
+      }
+
       function finalizarCompletada() {
         if (estado.cancelada || estado.terminada) return;
         estado.terminada = true;
         limpiarTimersEstado(estado);
         estado.listenersCancelar.length = 0;
 
-        if (estado.instanciaVisual && typeof estado.instanciaVisual.desmontar === "function") {
-          try {
-            estado.instanciaVisual.desmontar();
-          } catch (e) { /* ignorar */ }
-        }
+        desmontarVisualSiSigueActiva();
         if (transicionActiva === estado) {
           transicionActiva = null;
         }
@@ -554,10 +565,23 @@
         }
       }
 
+      function intentarFinalizar() {
+        if (estado.cancelada || estado.terminada) return;
+        if (estado.visualTerminada && estado.trabajoTerminado) {
+          finalizarCompletada();
+        }
+      }
+
+      function completarSalidaVisual() {
+        if (estado.cancelada || estado.terminada || estado.visualTerminada) return;
+        estado.visualTerminada = true;
+        desmontarVisualSiSigueActiva();
+        intentarFinalizar();
+      }
+
       function iniciarSalidaVisual() {
         if (estado.cancelada || estado.saliendo || estado.terminada) return;
         estado.saliendo = true;
-        limpiarTimersEstado(estado);
 
         if (estado.instanciaVisual && typeof estado.instanciaVisual.iniciarSalida === "function") {
           try {
@@ -566,10 +590,10 @@
         }
 
         if (def.duracionSalidaMs <= 0) {
-          finalizarCompletada();
+          completarSalidaVisual();
           return;
         }
-        programarTimerEstado(estado, finalizarCompletada, def.duracionSalidaMs);
+        programarTimerEstado(estado, completarSalidaVisual, def.duracionSalidaMs);
       }
 
       function invocarAlCubrirSeguro() {
@@ -646,30 +670,48 @@
 
       // Timeout de seguridad global desde t = 0 ms
       programarTimerEstado(estado, function () {
-        if (estado.cancelada || estado.saliendo || estado.terminada) return;
+        if (estado.cancelada || estado.terminada || estado.trabajoTerminado) return;
         estado.porTimeout = true;
+        estado.trabajoTerminado = true;
         if (!estado.yaEjecutoAlCubrir) {
           invocarAlCubrirSeguro();
           if (estado.cancelada) return;
         }
         invocarAlTimeoutSeguro();
         if (estado.cancelada) return;
-        iniciarSalidaVisual();
+        if (estado.visualTerminada) {
+          intentarFinalizar();
+        } else {
+          iniciarSalidaVisual();
+        }
       }, timeoutSeguroMs);
 
       function arrancarCronometroVisual() {
-        if (cronometroArrancado || estado.cancelada || estado.saliendo || estado.terminada) return;
+        if (cronometroArrancado || estado.cancelada || estado.terminada) return;
         cronometroArrancado = true;
         marcaInicioVisual = Date.now();
 
+        // Evita que GIFs en bucle infinito inicien una segunda pasada si la carga tarda más
+        if (def.maxInicioSalidaMs !== null) {
+          programarTimerEstado(estado, iniciarSalidaVisual, def.maxInicioSalidaMs);
+        }
+
         function enPuntoCiego() {
-          if (estado.cancelada || estado.saliendo || estado.terminada) return;
+          if (estado.cancelada || estado.terminada || estado.trabajoTerminado) return;
 
           var promesaCubrir = invocarAlCubrirSeguro();
-          if (estado.cancelada || estado.saliendo || estado.terminada) return;
+          if (estado.cancelada || estado.terminada || estado.trabajoTerminado) return;
 
           esperarThenables([promesaInicio, promesaCubrir], function () {
-            if (estado.cancelada || estado.saliendo || estado.terminada) return;
+            if (estado.cancelada || estado.terminada || estado.trabajoTerminado) return;
+            estado.trabajoTerminado = true;
+
+            if (estado.visualTerminada) {
+              intentarFinalizar();
+              return;
+            }
+            if (estado.saliendo) return;
+
             var transcurrido = Date.now() - marcaInicioVisual;
             var restante = Math.max(0, def.inicioSalidaMs - transcurrido);
             if (restante > 0) {

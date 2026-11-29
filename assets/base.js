@@ -1,7 +1,9 @@
 /* =========================================================
    D-Utils · Código común a todas las páginas
+   - Detecta modo embebido en iframe (data-dutils-embebido="1")
    - Aplica el momento Día/Noche antes de pintar (sin parpadeos)
    - Inserta la barra superior (topbar) con radio, sonido y modo Día/Noche
+   - Puente postMessage (canal "dutils-spa") con el shell SPA
    - Gestiona el favicon
    - Motor de efectos de sonido sintéticos (Web Audio API)
    - Atajos de teclado en escritorio (/, Esc, M, R)
@@ -13,8 +15,21 @@
   var FAVICON = "favicon.png";
   var CLAVE_SONIDO = "dutils-sonido";
   var CLAVE_BOB_MODO = "dutils-bob-modo";
+  var CANAL_SPA = "dutils-spa";
   var raiz = document.documentElement;
   var base = document.currentScript ? document.currentScript.src : location.href;
+
+  // Detección síncrona de ejecución embebida dentro del iframe del shell SPA
+  var esEmbebido = false;
+  try {
+    esEmbebido = window.self !== window.top;
+  } catch (e) {
+    esEmbebido = true;
+  }
+  if (esEmbebido) {
+    raiz.setAttribute("data-dutils-embebido", "1");
+  }
+
   var sufijoVersion = "";
   try {
     sufijoVersion = new URL(base).search || "";
@@ -41,6 +56,46 @@
     try { localStorage.setItem(clave, valor); } catch (e) { /* sin almacenamiento */ }
   }
 
+  // ---------- PUENTE POSTMESSAGE (CANAL dutils-spa) ----------
+  function obtenerTargetOrigin() {
+    var orig = window.location && window.location.origin;
+    if (orig && orig !== "null" && /^https?:\/\//i.test(orig)) {
+      return orig;
+    }
+    return "*";
+  }
+
+  function esMensajeDelPadre(evento) {
+    if (!evento || !esEmbebido || evento.source !== window.parent) return false;
+    var datos = evento.data;
+    if (!datos || typeof datos !== "object" || datos.canal !== CANAL_SPA) return false;
+    var origActual = window.location && window.location.origin;
+    if (origActual && origActual !== "null" && /^https?:\/\//i.test(origActual)) {
+      return evento.origin === origActual;
+    }
+    return evento.origin === "null" || evento.origin === "";
+  }
+
+  function enviarAlPadre(carga) {
+    if (!esEmbebido || !window.parent || typeof window.parent.postMessage !== "function") {
+      return false;
+    }
+    var mensaje = { canal: CANAL_SPA };
+    if (carga && typeof carga === "object") {
+      for (var clave in carga) {
+        if (Object.prototype.hasOwnProperty.call(carga, clave)) {
+          mensaje[clave] = carga[clave];
+        }
+      }
+    }
+    try {
+      window.parent.postMessage(mensaje, obtenerTargetOrigin());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // ---------- 1. CICLO DÍA / NOCHE (inmediato en <head>) ----------
   function resolverMomentoBob(modo) {
     if (modo === "dia" || modo === "noche") return modo;
@@ -65,14 +120,16 @@
 
   aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto", false);
 
-  // Favicon (relativo a assets/)
-  try {
-    var icono = document.createElement("link");
-    icono.rel = "icon";
-    icono.href = new URL(FAVICON, base).href;
-    document.head.appendChild(icono);
-  } catch (e) {
-    /* fallback si URL falla */
+  // Favicon (relativo a assets/, omitido en modo embebido)
+  if (!esEmbebido) {
+    try {
+      var icono = document.createElement("link");
+      icono.rel = "icon";
+      icono.href = new URL(FAVICON, base).href;
+      document.head.appendChild(icono);
+    } catch (e) {
+      /* fallback si URL falla */
+    }
   }
 
   // Estilos globales (relativo a assets/css/base.css)
@@ -106,34 +163,38 @@
 
   function asegurarComponentesBase() {
     inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/iconos.js", function () {
-      actualizarBotonSonido();
-      if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
-        window.DUtilsTemas.actualizarIconos();
-      }
-      if (window.DUtilsRadio && window.DUtilsRadio.actualizarIconos) {
-        window.DUtilsRadio.actualizarIconos();
-      }
-    });
-
-    inyectarScriptSiFalta(!!window.DUtilsTemas, "../componentes/temas.js", function () {
-      var host = document.getElementById("tema-host");
-      if (host && window.DUtilsTemas && window.DUtilsTemas.montar) {
-        window.DUtilsTemas.montar(host);
+      if (!esEmbebido) {
+        actualizarBotonSonido();
+        if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
+          window.DUtilsTemas.actualizarIconos();
+        }
+        if (window.DUtilsRadio && window.DUtilsRadio.actualizarIconos) {
+          window.DUtilsRadio.actualizarIconos();
+        }
       }
     });
 
-    inyectarScriptSiFalta(!!window.DUtilsRadio, "../componentes/radio.js", function () {
-      var host = document.getElementById("radio-host");
-      if (host && window.DUtilsRadio && window.DUtilsRadio.montar) {
-        window.DUtilsRadio.montar(host);
-      }
-    });
+    if (!esEmbebido) {
+      inyectarScriptSiFalta(!!window.DUtilsTemas, "../componentes/temas.js", function () {
+        var host = document.getElementById("tema-host");
+        if (host && window.DUtilsTemas && window.DUtilsTemas.montar) {
+          window.DUtilsTemas.montar(host);
+        }
+      });
 
-    inyectarScriptSiFalta(!!window.DUtilsFondo, "../componentes/fondo.js", function () {
-      if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
-        window.DUtilsFondo.iniciar();
-      }
-    });
+      inyectarScriptSiFalta(!!window.DUtilsRadio, "../componentes/radio.js", function () {
+        var host = document.getElementById("radio-host");
+        if (host && window.DUtilsRadio && window.DUtilsRadio.montar) {
+          window.DUtilsRadio.montar(host);
+        }
+      });
+
+      inyectarScriptSiFalta(!!window.DUtilsFondo, "../componentes/fondo.js", function () {
+        if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
+          window.DUtilsFondo.iniciar();
+        }
+      });
+    }
 
     inyectarScriptSiFalta(!!window.DUtilsFooter, "../componentes/footer.js", function () {
       if (window.DUtilsFooter && window.DUtilsFooter.montar) {
@@ -227,7 +288,16 @@
   var audioTransicionActual = null;
 
   function reproducirArchivoAudio(rutaRelativa, volumenBase) {
-    if (!sonidoActivo || typeof Audio === "undefined") return null;
+    if (!sonidoActivo) return null;
+    if (esEmbebido) {
+      enviarAlPadre({
+        tipo: "sfx-archivo",
+        ruta: rutaRelativa,
+        volumen: volumenBase
+      });
+      return null;
+    }
+    if (typeof Audio === "undefined") return null;
     try {
       var audio = new Audio(urlAssets + rutaRelativa);
       var vol = (typeof volumenBase === "number" ? volumenBase : 0.45) * VOLUMEN_AUDIO.escalaGlobal;
@@ -268,16 +338,51 @@
     audioTransicionActual = reproducirArchivoAudio("audio/burbujas/burbujas-transicion.mp3", VOLUMEN_AUDIO.transicionBurbujas);
   }
 
+  var mapaSfxLocal = {
+    hover: Sonidos.hover,
+    click: Sonidos.click,
+    accion: Sonidos.accion,
+    tecleo: Sonidos.tecleo,
+    pop: reproducirPopBurbuja,
+    burbujaHover: reproducirBurbujaHover,
+    transicionBurbujas: reproducirTransicionBurbujasAudio
+  };
+
+  function reproducirSfx(nombre) {
+    if (!sonidoActivo) return;
+    if (esEmbebido) {
+      enviarAlPadre({ tipo: "sfx", nombre: nombre });
+      return;
+    }
+    var fn = mapaSfxLocal[nombre];
+    if (typeof fn === "function") {
+      fn();
+    }
+  }
+
   function fijarSonido(activo, conSonidoFeedback) {
+    if (esEmbebido) {
+      enviarAlPadre({ tipo: "sonido-fijar", activo: !!activo });
+      return;
+    }
     sonidoActivo = !!activo;
     guardarLS(CLAVE_SONIDO, sonidoActivo ? "1" : "0");
     if (sonidoActivo && conSonidoFeedback) {
       Sonidos.activado();
     }
     actualizarBotonSonido();
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("dutils:sonido-cambiado", {
+        detail: { activo: sonidoActivo }
+      }));
+    }
   }
 
   function alternarSonido() {
+    if (esEmbebido) {
+      enviarAlPadre({ tipo: "sonido-alternar" });
+      return;
+    }
     var nuevo = !sonidoActivo;
     if (nuevo) {
       obtenerAudioContext();
@@ -288,8 +393,72 @@
     }
   }
 
+  // ---------- 2b. PROXY DE RADIO Y RECEPTOR DE ESTADO (MODO EMBEBIDO) ----------
+  var estadoRadioRemoto = {
+    sonando: false,
+    volumen: 0.2
+  };
+
+  if (esEmbebido && !window.DUtilsRadio) {
+    window.DUtilsRadio = {
+      _inicializado: true,
+      _esProxy: true,
+      montar: function () { return null; },
+      reproducir: function () { enviarAlPadre({ tipo: "radio", accion: "reproducir" }); },
+      pausar: function () { enviarAlPadre({ tipo: "radio", accion: "pausar" }); },
+      alternar: function () { enviarAlPadre({ tipo: "radio", accion: "alternar" }); },
+      siguiente: function () { enviarAlPadre({ tipo: "radio", accion: "siguiente" }); },
+      anterior: function () { enviarAlPadre({ tipo: "radio", accion: "anterior" }); },
+      fijarVolumen: function (valor) { enviarAlPadre({ tipo: "radio", accion: "fijarVolumen", valor: valor }); },
+      obtenerVolumen: function () { return estadoRadioRemoto.volumen; },
+      estaSonando: function () { return estadoRadioRemoto.sonando; },
+      pistaActual: function () { return null; },
+      playlist: function () { return []; },
+      actualizarIconos: function () {}
+    };
+  }
+
+  function aplicarEstadoSincronizado(msg) {
+    if (!msg || typeof msg !== "object") return;
+
+    if (msg.momentoBob === "dia" || msg.momentoBob === "noche" || msg.modoBob === "auto" || msg.modoBob === "dia" || msg.modoBob === "noche") {
+      var previo = raiz.getAttribute("data-bob-momento");
+      var modo = (msg.modoBob === "dia" || msg.modoBob === "noche") ? msg.modoBob : "auto";
+      var momento = (msg.momentoBob === "dia" || msg.momentoBob === "noche")
+        ? msg.momentoBob
+        : resolverMomentoBob(modo);
+      raiz.setAttribute("data-bob-momento", momento);
+      if (previo !== momento && typeof window !== "undefined" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("dutils:bob-momento-cambiado", {
+          detail: { modo: modo, momento: momento }
+        }));
+      }
+    }
+
+    if (typeof msg.sonidoActivo === "boolean") {
+      sonidoActivo = msg.sonidoActivo;
+    }
+    if (typeof msg.radioSonando === "boolean") {
+      estadoRadioRemoto.sonando = msg.radioSonando;
+    }
+    if (typeof msg.radioVolumen === "number" && !isNaN(msg.radioVolumen)) {
+      estadoRadioRemoto.volumen = Math.max(0, Math.min(1, msg.radioVolumen));
+    }
+  }
+
+  if (esEmbebido && typeof window !== "undefined") {
+    window.addEventListener("message", function (evento) {
+      if (!esMensajeDelPadre(evento)) return;
+      var msg = evento.data;
+      if (msg.tipo === "sincronizar-estado") {
+        aplicarEstadoSincronizado(msg);
+      }
+    });
+  }
+
   // ---------- 3. API GLOBAL WINDOW.DUtils ----------
   window.DUtils = {
+    embebido: esEmbebido,
     rutaAssets: urlAssets,
     rutaRaiz: urlRaizDir,
     audio: {
@@ -297,13 +466,13 @@
       alternar: alternarSonido,
       activar: function () { fijarSonido(true, true); },
       desactivar: function () { fijarSonido(false, false); },
-      hover: Sonidos.hover,
-      click: Sonidos.click,
-      accion: Sonidos.accion,
-      tecleo: Sonidos.tecleo,
-      pop: reproducirPopBurbuja,
-      burbujaHover: reproducirBurbujaHover,
-      transicionBurbujas: reproducirTransicionBurbujasAudio,
+      hover: function () { reproducirSfx("hover"); },
+      click: function () { reproducirSfx("click"); },
+      accion: function () { reproducirSfx("accion"); },
+      tecleo: function () { reproducirSfx("tecleo"); },
+      pop: function () { reproducirSfx("pop"); },
+      burbujaHover: function () { reproducirSfx("burbujaHover"); },
+      transicionBurbujas: function () { reproducirSfx("transicionBurbujas"); },
       reproducirArchivo: reproducirArchivoAudio
     },
     get radio() {
@@ -340,7 +509,7 @@
   }
 
   function montarTopbar() {
-    if (document.querySelector(".topbar")) return;
+    if (esEmbebido || document.querySelector(".topbar")) return;
 
     var barra = document.createElement("header");
     barra.className = "topbar";
@@ -406,7 +575,7 @@
       }
 
       ultimoElementoHover = el;
-      Sonidos.hover();
+      reproducirSfx("hover");
     }, { passive: true });
 
     document.addEventListener("mouseout", function (e) {
@@ -418,7 +587,57 @@
     document.addEventListener("click", function (e) {
       var el = e.target.closest("a, button, .filter-chip, .tool-card");
       if (el && !el.disabled && sonidoActivo && !el.matches(".burbuja-card, .escenario-adorno, [data-sonido-propio='true']")) {
-        Sonidos.click();
+        reproducirSfx("click");
+      }
+    });
+  }
+
+  // ---------- 5b. INTERCEPTACIÓN DE ENLACES A INICIO (MODO EMBEBIDO) ----------
+  function normalizarRutaUrl(urlObj) {
+    var ruta = (urlObj.pathname || "").replace(/\/+$/, "");
+    if (urlObj.protocol === "file:") {
+      ruta = ruta.toLowerCase();
+    }
+    return urlObj.protocol + "//" + urlObj.host + ruta;
+  }
+
+  function interceptarEnlacesInicio() {
+    if (!esEmbebido) return;
+
+    var rutaInicioArchivo = "";
+    var rutaInicioDir = "";
+    try {
+      rutaInicioArchivo = normalizarRutaUrl(new URL(urlRaiz, window.location.href));
+      rutaInicioDir = normalizarRutaUrl(new URL(urlRaizDir, window.location.href));
+    } catch (e) {
+      return;
+    }
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      var enlace = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!enlace || enlace.hasAttribute("download")) return;
+
+      var target = (enlace.getAttribute("target") || "").trim().toLowerCase();
+      if (target && target !== "_self") return;
+
+      var hrefAttr = (enlace.getAttribute("href") || "").trim();
+      if (!hrefAttr || hrefAttr.charAt(0) === "#" || /^(javascript|mailto|tel|blob|data):/i.test(hrefAttr)) {
+        return;
+      }
+
+      try {
+        var destino = new URL(hrefAttr, window.location.href);
+        if (destino.search) return;
+        var rutaDestino = normalizarRutaUrl(destino);
+        if (rutaDestino === rutaInicioArchivo || rutaDestino === rutaInicioDir) {
+          e.preventDefault();
+          enviarAlPadre({ tipo: "navegar-inicio" });
+        }
+      } catch (err) {
+        /* URL no válida: dejar comportamiento por defecto */
       }
     });
   }
@@ -459,7 +678,7 @@
           if (typeof inputBuscador.select === "function") {
             inputBuscador.select();
           }
-          if (sonidoActivo) Sonidos.accion();
+          reproducirSfx("accion");
         }
         return;
       }
@@ -481,15 +700,27 @@
   }
 
   function inicializarBase() {
-    montarTopbar();
+    if (!esEmbebido) {
+      montarTopbar();
+    }
     delegarSonidos();
     registrarAtajos();
+    if (esEmbebido) {
+      interceptarEnlacesInicio();
+    }
     asegurarComponentesBase();
-    if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
+    if (!esEmbebido && window.DUtilsFondo && window.DUtilsFondo.iniciar) {
       window.DUtilsFondo.iniciar();
     }
     if (window.DUtilsFooter && window.DUtilsFooter.montar) {
       window.DUtilsFooter.montar();
+    }
+    if (esEmbebido) {
+      enviarAlPadre({
+        tipo: "listo",
+        titulo: document.title || "",
+        href: window.location.href
+      });
     }
   }
 

@@ -193,12 +193,8 @@
         elCanvas.style.width = "0px";
         elCanvas.style.height = "0px";
 
-        var estilos = global.getComputedStyle ? global.getComputedStyle(elEscenario) : null;
-        var padH = estilos ? ((parseFloat(estilos.paddingLeft) || 0) + (parseFloat(estilos.paddingRight) || 0)) : 36;
-        var padV = estilos ? ((parseFloat(estilos.paddingTop) || 0) + (parseFloat(estilos.paddingBottom) || 0)) : 36;
-
-        var dispW = Math.max(180, elEscenario.clientWidth - padH - 4);
-        var dispH = Math.max(180, elEscenario.clientHeight - padV - 4);
+        var dispW = Math.max(180, elEscenario.clientWidth - 40);
+        var dispH = Math.max(180, elEscenario.clientHeight - 40);
         elEscenario.style.overflow = prevOverflow;
 
         escala = Math.min(dispW / w, dispH / h, 1);
@@ -287,17 +283,22 @@
     }
 
     function actualizarCursorYPista() {
-      elCanvas.classList.remove("cursor-mover", "cursor-texto", "cursor-por-defecto");
+      elCanvas.classList.remove("cursor-mover", "cursor-mano", "cursor-mano-arrastrando", "cursor-texto", "cursor-por-defecto");
       if (ui.pestana === "operaciones") {
-        elCanvas.classList.add("cursor-por-defecto");
+        if (!ui.recorteActivo) {
+          elCanvas.classList.add("cursor-mano");
+        } else {
+          elCanvas.classList.add("cursor-por-defecto");
+        }
         elPistaVisor.textContent = ui.recorteActivo
           ? "Arrastra los tiradores para ajustar el recorte. Pulsa Enter para aplicar o Esc para cancelar."
-          : "Usa el panel derecho para rotar, reflejar, redimensionar o recortar. Ctrl+V pega otra imagen.";
+          : "Usa el panel derecho para operar o arrastra el lienzo si has hecho zoom. Ctrl+V pega otra imagen.";
         return;
       }
 
       var pistas = {
         seleccion: "Haz clic para seleccionar una anotación, arrastra para moverla o pulsa Supr para borrarla.",
+        mano: "Arrastra sobre la imagen para desplazarte libremente por el lienzo (atajo H).",
         rectangulo: "Arrastra sobre la imagen para dibujar un rectángulo (mantén Shift para cuadrado 1:1).",
         circulo: "Arrastra sobre la imagen para dibujar un círculo o elipse (mantén Shift para círculo 1:1).",
         flecha: "Arrastra desde el origen hasta la punta de la flecha (mantén Shift para alinear cada 45°).",
@@ -307,6 +308,7 @@
       };
 
       if (ui.herramienta === "seleccion") elCanvas.classList.add("cursor-mover");
+      else if (ui.herramienta === "mano") elCanvas.classList.add("cursor-mano");
       else if (ui.herramienta === "texto") elCanvas.classList.add("cursor-texto");
 
       elPistaVisor.textContent = pistas[ui.herramienta] || "";
@@ -1208,8 +1210,28 @@
     });
 
     elCanvas.addEventListener("pointerdown", function (e) {
-      if (!Motor.estado.cargada || ui.pestana !== "anotar" || ui.recorteActivo) return;
-      if (e.button !== 0) return;
+      if (!Motor.estado.cargada || ui.recorteActivo) return;
+
+      // Modo mano: herramienta explícita, pestaña Operaciones (sin recorte) o botón central del ratón
+      var esMano = (ui.pestana === "operaciones" && e.button === 0)
+        || (ui.pestana === "anotar" && ui.herramienta === "mano" && e.button === 0)
+        || e.button === 1;
+
+      if (esMano) {
+        e.preventDefault();
+        elCanvas.setPointerCapture(e.pointerId);
+        elCanvas.classList.add("cursor-mano-arrastrando");
+        ui.interaccionCanvas = {
+          tipo: "mano",
+          clientX: e.clientX,
+          clientY: e.clientY,
+          scrollLeft: elEscenario.scrollLeft,
+          scrollTop: elEscenario.scrollTop
+        };
+        return;
+      }
+
+      if (ui.pestana !== "anotar" || e.button !== 0) return;
 
       if (ui.editandoTexto) {
         confirmarEdicionTexto();
@@ -1330,8 +1352,15 @@
 
     elCanvas.addEventListener("pointermove", function (e) {
       if (!ui.interaccionCanvas) return;
-      var pt = obtenerCoordsImagen(e);
       var inter = ui.interaccionCanvas;
+
+      if (inter.tipo === "mano") {
+        elEscenario.scrollLeft = inter.scrollLeft - (e.clientX - inter.clientX);
+        elEscenario.scrollTop = inter.scrollTop - (e.clientY - inter.clientY);
+        return;
+      }
+
+      var pt = obtenerCoordsImagen(e);
 
       if (inter.tipo === "mover") {
         var dx = pt.x - inter.ultimoX;
@@ -1384,10 +1413,13 @@
       if (!ui.interaccionCanvas) return;
       var inter = ui.interaccionCanvas;
       ui.interaccionCanvas = null;
+      elCanvas.classList.remove("cursor-mano-arrastrando");
 
       if (elCanvas.hasPointerCapture && elCanvas.hasPointerCapture(e.pointerId)) {
         elCanvas.releasePointerCapture(e.pointerId);
       }
+
+      if (inter.tipo === "mano") return;
 
       if (inter.tipo === "dibujar" && ui.borrador) {
         var b = ui.borrador;
@@ -1598,6 +1630,11 @@
 
       if (ui.pestana === "anotar" && (e.key === "v" || e.key === "V")) {
         seleccionarHerramienta("seleccion");
+        return;
+      }
+
+      if (ui.pestana === "anotar" && (e.key === "h" || e.key === "H")) {
+        seleccionarHerramienta("mano");
       }
     });
 

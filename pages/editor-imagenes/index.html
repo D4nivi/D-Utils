@@ -83,6 +83,7 @@
 
         <!-- Escenario del canvas con damero para transparencias -->
         <div id="escenario-visor" class="ei-escenario">
+          <div class="ei-escenario-pista">
           <div id="canvas-wrap" class="ei-canvas-wrap">
             <canvas id="canvas-editor" class="ei-canvas" aria-label="Lienzo de edición de imagen"></canvas>
 
@@ -104,6 +105,7 @@
 
             <!-- Editor flotante de texto in situ -->
             <textarea id="input-texto-flotante" class="ei-texto-flotante oculto" rows="1" spellcheck="false" placeholder="Escribe aquí..."></textarea>
+          </div>
           </div>
         </div>
 
@@ -268,6 +270,10 @@
             <button type="button" class="btn-opcion ei-tool-btn" data-tool="seleccion" title="Seleccionar, mover o editar anotaciones (V)">
               <span class="btn-icono" data-icono="punteroSeleccion"></span>
               <span>Mover</span>
+            </button>
+            <button type="button" class="btn-opcion ei-tool-btn" data-tool="mano" title="Desplazarse libremente por el lienzo (H)">
+              <span class="btn-icono" data-icono="cursorMano"></span>
+              <span>Mano</span>
             </button>
             <button type="button" class="btn-opcion ei-tool-btn activo" data-tool="rectangulo" title="Rectángulo">
               <span class="btn-icono" data-icono="rectangulo"></span>

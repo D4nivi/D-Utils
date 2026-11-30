@@ -21,28 +21,26 @@
   ConversorGenerico.prototype = Object.create(Base.prototype);
   ConversorGenerico.prototype.constructor = ConversorGenerico;
 
-  var listaConversores = [
-    new ns.ConversorWebM(),
-    new ns.ConversorMP4(),
+  ns.ConversorGenerico = ConversorGenerico;
+
+  ns.RegistroConversores = global.DUtilsConversor.crearRegistro([
+    {
+      id: "webm",
+      nombre: "WebM",
+      extensiones: [".webm"],
+      mimes: ["video/webm"],
+      soportaAlfa: true
+    },
+    {
+      id: "mp4",
+      nombre: "MP4",
+      extensiones: [".mp4", ".m4v"],
+      mimes: ["video/mp4", "video/x-m4v"],
+      soportaAlfa: false
+    },
     new ns.ConversorMOV(),
     new ns.ConversorAVI(),
     new ns.ConversorFLV(),
     new ConversorGenerico()
-  ];
-
-  ns.ConversorGenerico = ConversorGenerico;
-
-  ns.RegistroConversores = {
-    obtenerPara: function (nombreOUrl, mime) {
-      for (var i = 0; i < listaConversores.length; i++) {
-        if (listaConversores[i].puedeManejar(nombreOUrl, mime)) {
-          return listaConversores[i];
-        }
-      }
-      return listaConversores[listaConversores.length - 1];
-    },
-    listar: function () {
-      return listaConversores.slice();
-    }
-  };
+  ], Base);
 })(window);

@@ -258,6 +258,13 @@
         mostrarToast("Error al copiar portapapeles", false);
       }
 
+      if (window.DUtilsUtil && window.DUtilsUtil.copiarPortapapeles) {
+        window.DUtilsUtil.copiarPortapapeles(txt).then(function (ok) {
+          if (ok) exito(); else fallbackCopiar();
+        });
+        return;
+      }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(exito).catch(function () {
           fallbackCopiar();

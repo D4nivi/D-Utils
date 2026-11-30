@@ -21,27 +21,31 @@
   ConversorGenerico.prototype = Object.create(Base.prototype);
   ConversorGenerico.prototype.constructor = ConversorGenerico;
 
-  var listaConversores = [
-    new ns.ConversorPNG(),
-    new ns.ConversorJPG(),
-    new ns.ConversorGIF(),
-    new ns.ConversorSVG(),
-    new ConversorGenerico()
-  ];
-
   ns.ConversorGenerico = ConversorGenerico;
 
-  ns.RegistroConversores = {
-    obtenerPara: function (nombreOUrl, mime) {
-      for (var i = 0; i < listaConversores.length; i++) {
-        if (listaConversores[i].puedeManejar(nombreOUrl, mime)) {
-          return listaConversores[i];
-        }
-      }
-      return listaConversores[listaConversores.length - 1];
+  ns.RegistroConversores = global.DUtilsConversor.crearRegistro([
+    {
+      id: "png",
+      nombre: "PNG",
+      extensiones: [".png"],
+      mimes: ["image/png"],
+      soportaAlfa: true
     },
-    listar: function () {
-      return listaConversores.slice();
-    }
-  };
+    {
+      id: "jpg",
+      nombre: "JPG",
+      extensiones: [".jpg", ".jpeg", ".jfif"],
+      mimes: ["image/jpeg", "image/jpg"],
+      soportaAlfa: false
+    },
+    {
+      id: "gif",
+      nombre: "GIF",
+      extensiones: [".gif"],
+      mimes: ["image/gif"],
+      soportaAlfa: true
+    },
+    new ns.ConversorSVG(),
+    new ConversorGenerico()
+  ], Base);
 })(window);

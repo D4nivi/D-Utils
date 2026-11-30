@@ -63,15 +63,8 @@
   function copiarAlPortapapeles(char, nombre, btn) {
     const cp = hex(char);
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(char).catch(() => fallbackCopiar(char));
-    } else {
-      fallbackCopiar(char);
-    }
-
-    if (window.DUtils && window.DUtils.audio && window.DUtils.audio.accion) {
-      window.DUtils.audio.accion();
-    }
+    window.DUtilsUtil.copiarPortapapeles(char);
+    window.DUtilsUtil.reproducirSonido("accion");
 
     const tipOriginal = btn.dataset.tip;
     btn.dataset.tip = "¡Copiado!\n" + char + "  ·  " + cp;
@@ -82,23 +75,6 @@
       btn.dataset.tip = tipOriginal;
       btn.classList.remove("copiado");
     }, 900);
-  }
-
-  function fallbackCopiar(text) {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.style.position = "fixed";
-    area.style.top = "-9999px";
-    area.style.left = "-9999px";
-    area.setAttribute("readonly", "");
-    document.body.appendChild(area);
-    area.select();
-    try {
-      document.execCommand("copy");
-    } catch (e) {
-      /* sin permisos */
-    }
-    document.body.removeChild(area);
   }
 
   function crearBotonSimbolo(char, nombre, alt, cat) {

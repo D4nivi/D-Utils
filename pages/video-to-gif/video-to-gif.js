@@ -26,11 +26,7 @@
   }
 
   function reproducirSonido(tipo) {
-    if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio[tipo] === "function") {
-      try {
-        window.DUtils.audio[tipo]();
-      } catch (e) { /* audio silenciado */ }
-    }
+    window.DUtilsUtil.reproducirSonido(tipo);
   }
 
   function mostrarError(mensaje) {
@@ -47,9 +43,7 @@
   }
 
   function formatearTamano(bytes) {
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    return window.DUtilsUtil.formatearTamano(bytes);
   }
 
   function nombreBaseSinExtension(nombre) {
@@ -300,6 +294,7 @@
     liberarUrlResultado();
     var video = $("video-preview");
     if (video) {
+      video.pause();
       video.removeAttribute("src");
       video.load();
     }
@@ -311,9 +306,11 @@
     mostrarError("");
   }
 
+  var dropzoneInst = null;
+
   function inicializar() {
     if (window.DUtilsDropzone) {
-      window.DUtilsDropzone.crear({
+      dropzoneInst = window.DUtilsDropzone.crear({
         contenedor: "#drop-video",
         id: "drop-video",
         idInput: "input-video-file",
@@ -405,6 +402,13 @@
     });
 
     $("btn-limpiar-todo").addEventListener("click", limpiarTodo);
+
+    window.addEventListener("beforeunload", function () {
+      limpiarTodo();
+      if (dropzoneInst && typeof dropzoneInst.destruir === "function") {
+        dropzoneInst.destruir();
+      }
+    });
   }
 
   if (document.readyState === "loading") {

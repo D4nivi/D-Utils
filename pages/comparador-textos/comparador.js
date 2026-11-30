@@ -39,6 +39,7 @@
   // Control de concurrencia y debounce
   var temporizadorDebounce = null;
   var workerActivo = null;
+  var workerBlobUrl = null;
   var idComparacionActual = 0;
   var sincronizandoScroll = false;
 
@@ -57,12 +58,7 @@
    * Escapado estricto contra inyecciones HTML.
    */
   function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return window.DUtilsUtil.escaparHtml(str);
   }
 
   /**
@@ -102,7 +98,8 @@
       ].join("\n");
 
       var blob = new Blob([codigoWorker], { type: "application/javascript" });
-      workerActivo = new Worker(URL.createObjectURL(blob));
+      workerBlobUrl = URL.createObjectURL(blob);
+      workerActivo = new Worker(workerBlobUrl);
 
       workerActivo.onmessage = function (e) {
         var resp = e.data;
@@ -549,6 +546,18 @@
 
     // 5. Primera ejecución con los datos iniciales
     ejecutarComparacion();
+
+    window.addEventListener("beforeunload", function () {
+      if (temporizadorDebounce) clearTimeout(temporizadorDebounce);
+      if (workerActivo) {
+        workerActivo.terminate();
+        workerActivo = null;
+      }
+      if (workerBlobUrl) {
+        URL.revokeObjectURL(workerBlobUrl);
+        workerBlobUrl = null;
+      }
+    });
   }
 
   if (document.readyState === "loading") {

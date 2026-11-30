@@ -22,14 +22,7 @@
   ConversorAVI.prototype = Object.create(Base.prototype);
   ConversorAVI.prototype.constructor = ConversorAVI;
 
-  function leerFourCC(vista, offset) {
-    return String.fromCharCode(
-      vista.getUint8(offset),
-      vista.getUint8(offset + 1),
-      vista.getUint8(offset + 2),
-      vista.getUint8(offset + 3)
-    );
-  }
+  var leerFourCC = global.DUtilsConversor.leerFourCC;
 
   /**
    * Extrae fotogramas JPEG de un contenedor AVI (MJPEG) mediante análisis RIFF.

@@ -45,11 +45,7 @@
   }
 
   function reproducirSonido(tipo) {
-    if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio[tipo] === "function") {
-      try {
-        window.DUtils.audio[tipo]();
-      } catch (e) { /* audio silenciado */ }
-    }
+    window.DUtilsUtil.reproducirSonido(tipo);
   }
 
   function mostrarError(mensaje) {
@@ -66,18 +62,11 @@
   }
 
   function formatearTamano(bytes) {
-    if (!isFinite(bytes) || bytes <= 0) return "0 B";
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    return window.DUtilsUtil.formatearTamano(bytes);
   }
 
   function formatearDuracion(segundos) {
-    if (!isFinite(segundos) || segundos <= 0) return "0:00";
-    var total = Math.round(segundos);
-    var mins = Math.floor(total / 60);
-    var segs = total % 60;
-    return mins + ":" + (segs < 10 ? "0" + segs : segs);
+    return window.DUtilsUtil.formatearDuracion(segundos);
   }
 
   function calcularTextoAhorro(pesoOrig, pesoFinal) {
@@ -361,38 +350,13 @@
     var audio = document.createElement("audio");
     audio.preload = "metadata";
     var terminado = false;
+    var decodificadoIniciado = false;
 
-    function finalizarConAudio() {
-      if (terminado) return;
-      if (isFinite(audio.duration) && audio.duration > 0) {
-        terminado = true;
-        item.duracion = audio.duration;
-        renderizarCola();
-      }
-    }
-
-    audio.addEventListener("loadedmetadata", finalizarConAudio);
-    audio.addEventListener("error", function () {
-      if (terminado) return;
-      // Si <audio> no lo previsualiza, intentamos decodificar metadatos con el conversor
+    function decodificarConWebAudio() {
+      if (decodificadoIniciado) return;
+      decodificadoIniciado = true;
       item.conversor.cargarAudio(item.fuente).then(function (info) {
         terminado = true;
-        item.duracion = info.duracion;
-        item.sampleRate = info.sampleRate;
-        item.canales = info.canales;
-        renderizarCola();
-      }).catch(function () {
-        terminado = true;
-        item.errorLectura = true;
-        renderizarCola();
-      });
-    });
-
-    audio.src = item.previewUrl;
-
-    // También leemos frecuencia y canales en segundo plano para archivos ligeros (< 35 MB)
-    if (item.pesoOriginal <= 35 * 1024 * 1024) {
-      item.conversor.cargarAudio(item.fuente).then(function (info) {
         item.duracion = info.duracion;
         item.sampleRate = info.sampleRate;
         item.canales = info.canales;
@@ -400,11 +364,33 @@
         renderizarCola();
       }).catch(function () {
         if (!item.duracion) {
+          terminado = true;
           item.errorLectura = true;
           renderizarCola();
         }
       });
     }
+
+    function finalizarConAudio() {
+      if (terminado) return;
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        terminado = true;
+        item.duracion = audio.duration;
+        renderizarCola();
+        // Para archivos ligeros (< 35 MB), completamos frecuencia y canales una sola vez
+        if (item.pesoOriginal <= 35 * 1024 * 1024) {
+          decodificarConWebAudio();
+        }
+      }
+    }
+
+    audio.addEventListener("loadedmetadata", finalizarConAudio);
+    audio.addEventListener("error", function () {
+      if (terminado) return;
+      decodificarConWebAudio();
+    });
+
+    audio.src = item.previewUrl;
   }
 
   function anadirArchivosACola(archivos) {
@@ -491,99 +477,12 @@
     }
   }
 
-  // ---------- ZIP mínimo sin dependencias externas (STORE, como pages/recortar) ----------
-
-  var TABLA_CRC = (function () {
-    var t = new Uint32Array(256);
-    for (var n = 0; n < 256; n++) {
-      var c = n;
-      for (var k = 0; k < 8; k++) {
-        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-      }
-      t[n] = c >>> 0;
-    }
-    return t;
-  })();
-
-  function crc32(bytes) {
-    var c = 0xffffffff;
-    for (var i = 0; i < bytes.length; i++) {
-      c = TABLA_CRC[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
-    }
-    return (c ^ 0xffffffff) >>> 0;
-  }
-
-  async function crearZip(archivos) {
-    var enc = new TextEncoder();
-    var partes = [];
-    var central = [];
-    var offset = 0;
-    var ahora = new Date();
-    var hora = (ahora.getHours() << 11) | (ahora.getMinutes() << 5) | (ahora.getSeconds() >> 1);
-    var fecha = ((ahora.getFullYear() - 1980) << 9) | ((ahora.getMonth() + 1) << 5) | ahora.getDate();
-
-    for (var i = 0; i < archivos.length; i++) {
-      var a = archivos[i];
-      var nombre = enc.encode(a.nombre);
-      var datos = new Uint8Array(await a.blob.arrayBuffer());
-      var crc = crc32(datos);
-
-      var lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true);
-      lh.setUint16(4, 20, true);
-      lh.setUint16(6, 0x0800, true);
-      lh.setUint16(8, 0, true);
-      lh.setUint16(10, hora, true);
-      lh.setUint16(12, fecha, true);
-      lh.setUint32(14, crc, true);
-      lh.setUint32(18, datos.length, true);
-      lh.setUint32(22, datos.length, true);
-      lh.setUint16(26, nombre.length, true);
-      lh.setUint16(28, 0, true);
-      partes.push(lh.buffer, nombre, datos);
-
-      var ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true);
-      ch.setUint16(4, 20, true);
-      ch.setUint16(6, 20, true);
-      ch.setUint16(8, 0x0800, true);
-      ch.setUint16(10, 0, true);
-      ch.setUint16(12, hora, true);
-      ch.setUint16(14, fecha, true);
-      ch.setUint32(16, crc, true);
-      ch.setUint32(20, datos.length, true);
-      ch.setUint32(24, datos.length, true);
-      ch.setUint16(28, nombre.length, true);
-      ch.setUint32(42, offset, true);
-      central.push(ch.buffer, nombre);
-
-      offset += 30 + nombre.length + datos.length;
-    }
-
-    var tamCentral = central.reduce(function (s, p) {
-      return s + (p.byteLength || p.length);
-    }, 0);
-    var fin = new DataView(new ArrayBuffer(22));
-    fin.setUint32(0, 0x06054b50, true);
-    fin.setUint16(8, archivos.length, true);
-    fin.setUint16(10, archivos.length, true);
-    fin.setUint32(12, tamCentral, true);
-    fin.setUint32(16, offset, true);
-
-    return new Blob(partes.concat(central, [fin.buffer]), { type: "application/zip" });
-  }
+  // ---------- Descarga ZIP unificada ----------
 
   async function descargarZip() {
     if (!estado.resultados.length) return;
-    var zip = await crearZip(estado.resultados);
-    var urlZip = URL.createObjectURL(zip);
-    var a = document.createElement("a");
-    a.href = urlZip;
-    a.download = "audios_mp3.zip";
-    a.click();
-    window.setTimeout(function () {
-      URL.revokeObjectURL(urlZip);
-    }, 10000);
+    var zip = await window.DUtilsZip.crearZip(estado.resultados);
+    window.DUtilsUtil.descargarBlob(zip, "audios_mp3.zip", 10000);
   }
 
   // ---------- Conversión por lotes y tarjetas de resultado ----------
@@ -772,9 +671,11 @@
     mostrarError("");
   }
 
+  var dropzoneInst = null;
+
   function inicializar() {
     if (window.DUtilsDropzone) {
-      window.DUtilsDropzone.crear({
+      dropzoneInst = window.DUtilsDropzone.crear({
         contenedor: "#drop-audio",
         id: "drop-audio",
         idInput: "input-audio-file",
@@ -838,6 +739,13 @@
     });
     $("btn-descargar-zip").addEventListener("click", descargarZip);
     $("btn-limpiar-todo").addEventListener("click", limpiarTodo);
+
+    window.addEventListener("beforeunload", function () {
+      limpiarTodo();
+      if (dropzoneInst && typeof dropzoneInst.destruir === "function") {
+        dropzoneInst.destruir();
+      }
+    });
   }
 
   if (document.readyState === "loading") {

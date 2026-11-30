@@ -162,6 +162,8 @@
   }
 
   function asegurarComponentesBase() {
+    inyectarScriptSiFalta(!!window.DUtilsUtil, "../componentes/nucleo/utilidades.js");
+
     inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/nucleo/iconos.js", function () {
       if (!esEmbebido) {
         actualizarBotonSonido();
@@ -393,7 +395,13 @@
   // ---------- 2b. PROXY DE RADIO Y RECEPTOR DE ESTADO (MODO EMBEBIDO) ----------
   var estadoRadioRemoto = {
     sonando: false,
-    volumen: 0.2
+    volumen: 0.2,
+    aleatorio: false,
+    repetir: false,
+    pista: null,
+    playlist: [],
+    playlists: [],
+    playlistActiva: null
   };
 
   if (esEmbebido && !window.DUtilsRadio) {
@@ -406,11 +414,24 @@
       alternar: function () { enviarAlPadre({ tipo: "radio", accion: "alternar" }); },
       siguiente: function () { enviarAlPadre({ tipo: "radio", accion: "siguiente" }); },
       anterior: function () { enviarAlPadre({ tipo: "radio", accion: "anterior" }); },
+      abrirCola: function () { enviarAlPadre({ tipo: "radio", accion: "abrirCola" }); },
+      cerrarCola: function () { enviarAlPadre({ tipo: "radio", accion: "cerrarCola" }); },
+      alternarCola: function () { enviarAlPadre({ tipo: "radio", accion: "alternarCola" }); },
+      alternarAleatorio: function () { enviarAlPadre({ tipo: "radio", accion: "alternarAleatorio" }); },
+      alternarRepetir: function () { enviarAlPadre({ tipo: "radio", accion: "alternarRepetir" }); },
+      seleccionarPlaylist: function (idOIndice, autoPlay) {
+        enviarAlPadre({ tipo: "radio", accion: "seleccionarPlaylist", idOIndice: idOIndice, autoPlay: !!autoPlay });
+        return true;
+      },
       fijarVolumen: function (valor) { enviarAlPadre({ tipo: "radio", accion: "fijarVolumen", valor: valor }); },
       obtenerVolumen: function () { return estadoRadioRemoto.volumen; },
       estaSonando: function () { return estadoRadioRemoto.sonando; },
-      pistaActual: function () { return null; },
-      playlist: function () { return []; },
+      estaAleatorio: function () { return estadoRadioRemoto.aleatorio; },
+      estaRepetir: function () { return estadoRadioRemoto.repetir; },
+      pistaActual: function () { return estadoRadioRemoto.pista; },
+      playlist: function () { return estadoRadioRemoto.playlist; },
+      playlists: function () { return estadoRadioRemoto.playlists; },
+      playlistActiva: function () { return estadoRadioRemoto.playlistActiva; },
       actualizarIconos: function () {}
     };
   }
@@ -440,6 +461,24 @@
     }
     if (typeof msg.radioVolumen === "number" && !isNaN(msg.radioVolumen)) {
       estadoRadioRemoto.volumen = Math.max(0, Math.min(1, msg.radioVolumen));
+    }
+    if (typeof msg.radioAleatorio === "boolean") {
+      estadoRadioRemoto.aleatorio = msg.radioAleatorio;
+    }
+    if (typeof msg.radioRepetir === "boolean") {
+      estadoRadioRemoto.repetir = msg.radioRepetir;
+    }
+    if (msg.radioPista !== undefined) {
+      estadoRadioRemoto.pista = msg.radioPista;
+    }
+    if (Array.isArray(msg.radioPlaylist)) {
+      estadoRadioRemoto.playlist = msg.radioPlaylist;
+    }
+    if (Array.isArray(msg.radioPlaylists)) {
+      estadoRadioRemoto.playlists = msg.radioPlaylists;
+    }
+    if (msg.radioPlaylistActiva !== undefined) {
+      estadoRadioRemoto.playlistActiva = msg.radioPlaylistActiva;
     }
   }
 

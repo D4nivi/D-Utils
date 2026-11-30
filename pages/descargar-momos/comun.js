@@ -62,30 +62,10 @@
      * @returns {Promise<boolean>}
      */
     copiarPortapapeles: function (texto) {
-      if (!texto) return Promise.resolve(false);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(texto).then(
-          function () { return true; },
-          function () { return false; }
-        );
+      if (window.DUtilsUtil && window.DUtilsUtil.copiarPortapapeles) {
+        return window.DUtilsUtil.copiarPortapapeles(texto);
       }
-      return new Promise(function (resolve) {
-        try {
-          var ta = document.createElement("textarea");
-          ta.value = texto;
-          ta.style.position = "fixed";
-          ta.style.left = "-9999px";
-          ta.style.top = "-9999px";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          var ok = document.execCommand("copy");
-          document.body.removeChild(ta);
-          resolve(ok);
-        } catch (e) {
-          resolve(false);
-        }
-      });
+      return Promise.resolve(false);
     },
 
     /**
@@ -93,14 +73,8 @@
      * @returns {Promise<string>}
      */
     pegarPortapapeles: function () {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        return navigator.clipboard.readText().then(
-          function (txt) { return txt ? txt.trim() : ""; },
-          function (err) {
-            console.warn("Permiso de lectura del portapapeles denegado o error:", err);
-            return "";
-          }
-        );
+      if (window.DUtilsUtil && window.DUtilsUtil.leerPortapapeles) {
+        return window.DUtilsUtil.leerPortapapeles();
       }
       return Promise.resolve("");
     },
@@ -127,16 +101,9 @@
           return res.blob();
         })
         .then(function (blob) {
-          var objUrl = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = objUrl;
-          a.download = nombre;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () {
-            URL.revokeObjectURL(objUrl);
-          }, 4000);
+          if (window.DUtilsUtil && window.DUtilsUtil.descargarBlob) {
+            window.DUtilsUtil.descargarBlob(blob, nombre, 4000);
+          }
           if (cbProgreso) cbProgreso("completado");
         })
         .catch(function (err) {
@@ -171,9 +138,7 @@
      */
     formatearDuracion: function (segs) {
       if (!segs || isNaN(segs)) return "";
-      var m = Math.floor(segs / 60);
-      var s = Math.floor(segs % 60);
-      return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+      return window.DUtilsUtil.formatearDuracion(segs, { textoVacio: "", rellenarMinutos: true, truncar: true });
     }
   };
 })();

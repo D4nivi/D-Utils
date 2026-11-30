@@ -209,27 +209,7 @@
           }
           frecuencias.set(termino, (frecuencias.get(termino) || 0) + 1);
         }
-
-        var ordenadas = Array.from(frecuencias.entries())
-          .sort(function (a, b) {
-            return b[1] - a[1] || a[0].localeCompare(b[0]);
-          })
-          .slice(0, 10);
-
-        var maxFrecU = ordenadas.length > 0 ? ordenadas[0][1] : 1;
-
-        palabrasClave = ordenadas.map(function (item) {
-          var t = item[0];
-          var frec = item[1];
-          var pct = ((frec / palabras) * 100).toFixed(1);
-          return {
-            termino: t,
-            frecuencia: frec,
-            porcentaje: pct + "%",
-            proporcionVisual: Math.max(12, Math.round((frec / maxFrecU) * 100))
-          };
-        });
-
+        palabrasClave = resumirFrecuencias(frecuencias, palabras);
       } else {
         // Bigramas respetando límites de cláusula / puntuación
         var clausulas = txt.split(/(?:[\.!\?…]+|[\r\n]+|[;:]+)/g);
@@ -247,36 +227,15 @@
               continue; // Excluye combinaciones con números puros
             }
 
-            if (filtrar) {
-              if (esStopword(p1) || esStopword(p2) || p1.length < 2 || p2.length < 2) {
-                continue;
-              }
+            if (filtrar && (esStopword(p1) || esStopword(p2) || p1.length < 2 || p2.length < 2)) {
+              continue;
             }
 
             var bigrama = p1 + " " + p2;
             frecuencias.set(bigrama, (frecuencias.get(bigrama) || 0) + 1);
           }
         }
-
-        var ordenadasB = Array.from(frecuencias.entries())
-          .sort(function (a, b) {
-            return b[1] - a[1] || a[0].localeCompare(b[0]);
-          })
-          .slice(0, 10);
-
-        var maxFrecB = ordenadasB.length > 0 ? ordenadasB[0][1] : 1;
-
-        palabrasClave = ordenadasB.map(function (item) {
-          var tB = item[0];
-          var frecB = item[1];
-          var pctB = ((frecB / baseTotalBigramas) * 100).toFixed(1);
-          return {
-            termino: tB,
-            frecuencia: frecB,
-            porcentaje: pctB + "%",
-            proporcionVisual: Math.max(12, Math.round((frecB / maxFrecB) * 100))
-          };
-        });
+        palabrasClave = resumirFrecuencias(frecuencias, baseTotalBigramas);
       }
     }
 
@@ -295,6 +254,28 @@
     };
   }
 
+  function resumirFrecuencias(frecuencias, denominador) {
+    var ordenadas = Array.from(frecuencias.entries())
+      .sort(function (a, b) {
+        return b[1] - a[1] || a[0].localeCompare(b[0]);
+      })
+      .slice(0, 10);
+
+    var maxFrec = ordenadas.length > 0 ? ordenadas[0][1] : 1;
+
+    return ordenadas.map(function (item) {
+      var termino = item[0];
+      var frec = item[1];
+      var pct = ((frec / denominador) * 100).toFixed(1);
+      return {
+        termino: termino,
+        frecuencia: frec,
+        porcentaje: pct + "%",
+        proporcionVisual: Math.max(12, Math.round((frec / maxFrec) * 100))
+      };
+    });
+  }
+
   // Exposición pública del módulo
   window.DUtilsContador = {
     analizar: analizar,
@@ -304,4 +285,139 @@
     STOPWORDS_ES: STOPWORDS_ES,
     STOPWORDS_EN: STOPWORDS_EN
   };
+
+  // ---------- Controlador de interfaz ----------
+
+  function iniciarInterfaz() {
+    var hostEditor = document.getElementById("editor-contador-host");
+    if (!hostEditor || !window.DUtilsBloqueTexto) return;
+
+    var elPalabras = document.getElementById("val-palabras");
+    var elResumenPaginas = document.getElementById("val-resumen-paginas");
+    var elCaracteres = document.getElementById("val-caracteres");
+    var elSinEspacios = document.getElementById("val-sin-espacios");
+    var elEspacios = document.getElementById("val-espacios");
+    var elOraciones = document.getElementById("val-oraciones");
+    var elLineas = document.getElementById("val-lineas");
+    var elLineasNoVacias = document.getElementById("val-lineas-no-vacias");
+    var elPaginas = document.getElementById("val-paginas");
+    var elTiempoLectura = document.getElementById("val-tiempo-lectura");
+    var elTiempoHabla = document.getElementById("val-tiempo-habla");
+    var listaClaves = document.getElementById("lista-claves");
+
+    var btnModoUnigrama = document.getElementById("btn-modo-unigrama");
+    var btnModoBigrama = document.getElementById("btn-modo-bigrama");
+    var checkStopwords = document.getElementById("check-stopwords");
+
+    var estadoUI = {
+      modoClaves: "unigrama",
+      filtrarStopwords: checkStopwords ? checkStopwords.checked : true
+    };
+
+    var bloqueEditor = window.DUtilsBloqueTexto.crear({
+      contenedor: hostEditor,
+      id: "editor-texto",
+      placeholder: "Escribe o pega tu texto aquí para comenzar el análisis métrico en tiempo real... (También puedes arrastrar archivos .txt o .md)",
+      acciones: ["pegar", "subir", "copiar", "borrar"],
+      autofocus: true,
+      onChange: function () {
+        procesarTexto();
+      }
+    });
+
+    function actualizarIconos() {
+      if (!window.DUtilsIconos) return;
+      var slots = document.querySelectorAll("[data-icono]");
+      for (var i = 0; i < slots.length; i++) {
+        var idIcono = slots[i].getAttribute("data-icono");
+        var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono) : (window.DUtilsIconos[idIcono] || "");
+        if (svg) slots[i].innerHTML = svg;
+      }
+    }
+
+    function renderizarClaves(claves, numPalabras) {
+      if (!listaClaves) return;
+      if (!claves || claves.length === 0) {
+        listaClaves.innerHTML = numPalabras === 0
+          ? '<div class="estado-vacio">Escribe o pega texto para ver la densidad léxica</div>'
+          : '<div class="estado-vacio">No se encontraron términos que coincidan con los filtros</div>';
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < claves.length; i++) {
+        var item = claves[i];
+        var terminoSeguro = window.DUtilsUtil
+          ? window.DUtilsUtil.escaparHtml(item.termino)
+          : String(item.termino).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        html +=
+          '<div class="fila-kw">' +
+            '<div class="fila-kw-barra" style="width: ' + item.proporcionVisual + '%;"></div>' +
+            '<span class="fila-kw-termino">' + terminoSeguro + '</span>' +
+            '<div class="fila-kw-metricas">' +
+              '<span class="kw-frecuencia">' + item.frecuencia + '×</span>' +
+              '<span class="kw-porcentaje">' + item.porcentaje + '</span>' +
+            '</div>' +
+          '</div>';
+      }
+      listaClaves.innerHTML = html;
+    }
+
+    function procesarTexto() {
+      var resultados = analizar(bloqueEditor.obtenerValor(), {
+        modoClaves: estadoUI.modoClaves,
+        filtrarStopwords: estadoUI.filtrarStopwords
+      });
+
+      elPalabras.textContent = resultados.palabras.toLocaleString("es-ES");
+      elResumenPaginas.textContent = resultados.paginas + " páginas estimadas (~275 palabras/pág.)";
+      elCaracteres.textContent = resultados.caracteres.toLocaleString("es-ES");
+      elSinEspacios.textContent = resultados.caracteresSinEspacios.toLocaleString("es-ES");
+      elEspacios.textContent = resultados.espacios.toLocaleString("es-ES");
+      elOraciones.textContent = resultados.oraciones.toLocaleString("es-ES");
+      elLineas.textContent = resultados.lineas.toLocaleString("es-ES");
+      elLineasNoVacias.textContent = resultados.lineasNoVacias.toLocaleString("es-ES");
+      elPaginas.textContent = resultados.paginas;
+      elTiempoLectura.textContent = resultados.tiempoLectura;
+      elTiempoHabla.textContent = resultados.tiempoHabla;
+
+      renderizarClaves(resultados.palabrasClave, resultados.palabras);
+    }
+
+    function fijarModoClaves(nuevoModo) {
+      if (estadoUI.modoClaves === nuevoModo) return;
+      estadoUI.modoClaves = nuevoModo;
+      var esUni = nuevoModo === "unigrama";
+      btnModoUnigrama.classList.toggle("activo", esUni);
+      btnModoUnigrama.setAttribute("aria-checked", esUni ? "true" : "false");
+      btnModoBigrama.classList.toggle("activo", !esUni);
+      btnModoBigrama.setAttribute("aria-checked", !esUni ? "true" : "false");
+      procesarTexto();
+    }
+
+    if (btnModoUnigrama) {
+      btnModoUnigrama.addEventListener("click", function () { fijarModoClaves("unigrama"); });
+    }
+    if (btnModoBigrama) {
+      btnModoBigrama.addEventListener("click", function () { fijarModoClaves("bigrama"); });
+    }
+    if (checkStopwords) {
+      checkStopwords.addEventListener("change", function () {
+        estadoUI.filtrarStopwords = checkStopwords.checked;
+        if (window.DUtilsUtil) window.DUtilsUtil.reproducirSonido("click");
+        procesarTexto();
+      });
+    }
+
+    actualizarIconos();
+    procesarTexto();
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", iniciarInterfaz);
+    } else {
+      iniciarInterfaz();
+    }
+  }
 })();

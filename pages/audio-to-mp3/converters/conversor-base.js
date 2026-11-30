@@ -15,13 +15,10 @@
   var OBJETIVO_PICO_NORM = 0.89125; // -1 dBFS para evitar saturación (clipping)
 
   /**
-   * Clase base abstracta para conversores de audio a MP3.
+   * Clase base para conversores de audio a MP3 (instanciar directamente para formatos nativos).
    * @param {Object} config
    */
   function ConversorBase(config) {
-    if (this.constructor === ConversorBase) {
-      throw new Error("ConversorBase es una clase abstracta y no debe instanciarse directamente.");
-    }
     config = config || {};
     this.id = config.id || "base";
     this.nombre = config.nombre || "Audio";
@@ -33,14 +30,7 @@
    * Comprueba si este conversor puede manejar el archivo o URL indicado.
    */
   ConversorBase.prototype.puedeManejar = function (nombreOUrl, mime) {
-    var m = (mime || "").toLowerCase();
-    if (m && this.mimes.some(function (x) { return m.indexOf(x) !== -1; })) {
-      return true;
-    }
-    var limpio = (nombreOUrl || "").split("?")[0].split("#")[0].toLowerCase();
-    return this.extensiones.some(function (ext) {
-      return limpio.slice(-ext.length) === ext;
-    });
+    return global.DUtilsConversor.puedeManejar(this, nombreOUrl, mime);
   };
 
   /**

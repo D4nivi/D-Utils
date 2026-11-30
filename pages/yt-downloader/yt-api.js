@@ -49,7 +49,7 @@
   function leerConfigServidor() {
     var defecto = { modo: "auto", url: "" };
     try {
-      var raw = localStorage.getItem(CLAVE_CONFIG_LS);
+      var raw = global.DUtilsUtil.leerLS(CLAVE_CONFIG_LS);
       if (!raw) return defecto;
       var parsed = JSON.parse(raw);
       var modosValidos = ["auto", "ytdlp", "cobalt", "piped", "invidious"];
@@ -68,9 +68,7 @@
       modo: (config && config.modo) || "auto",
       url: limpiarBaseUrl((config && config.url) || "")
     };
-    try {
-      localStorage.setItem(CLAVE_CONFIG_LS, JSON.stringify(limpio));
-    } catch (e) { /* almacenamiento deshabilitado */ }
+    global.DUtilsUtil.guardarLS(CLAVE_CONFIG_LS, JSON.stringify(limpio));
     // Al cambiar de servidor conviene limpiar la caché de streams previos
     cacheVideos = Object.create(null);
     return limpio;
@@ -814,8 +812,7 @@
       return { nuevos: nuevos, hayMas: playlist.hayMas };
     }
 
-    if (playlist.proveedor === "invidious") {
-      var pag = await obtenerPlaylistInvidious(playlist.instancia, playlist.id, playlist.siguientePagina);
+    function agregarPaginaPlaylist(pag) {
       var inicio = playlist.items.length + 1;
       pag.items.forEach(function (it, idx) { it.indice = inicio + idx; });
       playlist.items = playlist.items.concat(pag.items);
@@ -826,16 +823,12 @@
       return { nuevos: pag.items, hayMas: playlist.hayMas };
     }
 
+    if (playlist.proveedor === "invidious") {
+      return agregarPaginaPlaylist(await obtenerPlaylistInvidious(playlist.instancia, playlist.id, playlist.siguientePagina));
+    }
+
     if (playlist.proveedor === "ytdlp") {
-      var pagPropio = await obtenerPlaylistYtDlpPropio(playlist.instancia, playlist.id, playlist.siguientePagina);
-      var inicioP = playlist.items.length + 1;
-      pagPropio.items.forEach(function (it, idx) { it.indice = inicioP + idx; });
-      playlist.items = playlist.items.concat(pagPropio.items);
-      playlist.paginaActual = pagPropio.paginaActual;
-      playlist.siguientePagina = pagPropio.siguientePagina;
-      playlist.hayMas = pagPropio.hayMas;
-      playlist.totalEstimado = Math.max(playlist.totalEstimado, pagPropio.totalEstimado, playlist.items.length);
-      return { nuevos: pagPropio.items, hayMas: playlist.hayMas };
+      return agregarPaginaPlaylist(await obtenerPlaylistYtDlpPropio(playlist.instancia, playlist.id, playlist.siguientePagina));
     }
 
     playlist.hayMas = false;

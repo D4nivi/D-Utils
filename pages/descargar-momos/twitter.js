@@ -92,44 +92,30 @@
     },
 
     /**
-     * Procesa la respuesta de vxTwitter
+     * Construye la respuesta normalizada de Twitter/X para respuestas vxTwitter y FixTweet
      */
-    procesarDatosVx: function (data, tweetId, urlOriginal) {
-      var autor = {
-        nombre: data.user_name || "Usuario de X",
-        handle: data.user_screen_name ? "@" + data.user_screen_name : "@usuario",
-        avatar: data.user_profile_image_url || ""
-      };
-      var texto = data.text || "Momo de Twitter / X";
-      var mediosExt = Array.isArray(data.media_extended) ? data.media_extended : [];
-      var mediosUrls = Array.isArray(data.mediaURLs) ? data.mediaURLs : [];
-
-      var videos = mediosExt.filter(function (m) {
-        return m.type === "video" || m.type === "gif";
-      });
-
+    normalizarTweetAMedio: function (cfg) {
+      var tweetId = cfg.tweetId;
       var opciones = [];
       var caratula = "";
       var tipoPrincipal = "video";
 
-      if (videos.length > 0) {
-        var v = videos[0];
-        tipoPrincipal = v.type === "gif" ? "gif" : "video";
-        caratula = v.thumbnail_url || (v.size && v.size.thumbnail_url) || ("https://d.fxtwitter.com/i/status/" + tweetId + ".jpg");
+      if (cfg.videos && cfg.videos.length > 0) {
+        var v = cfg.videos[0];
+        tipoPrincipal = v.tipo === "gif" ? "gif" : "video";
+        caratula = v.caratula || ("https://d.fxtwitter.com/i/status/" + tweetId + ".jpg");
 
-        // 1. Video HD
         opciones.push({
           id: "video_hd",
           etiqueta: tipoPrincipal === "gif" ? "Descargar GIF (MP4)" : "Descargar Vídeo (HD MP4)",
           formato: "MP4",
-          resolucion: (v.size && v.size.width) ? (v.size.width + "x" + v.size.height) : "1080p / 720p HD",
+          resolucion: v.ancho ? (v.ancho + "x" + v.alto) : "1080p / 720p HD",
           url: v.url,
           nombreSugerido: "twitter_" + tweetId + (tipoPrincipal === "gif" ? "_gif.mp4" : "_hd.mp4"),
           esPrimario: true,
           icono: "descarga"
         });
 
-        // 2. Opción de audio
         if (tipoPrincipal !== "gif") {
           opciones.push({
             id: "audio_mp3",
@@ -143,7 +129,6 @@
           });
         }
 
-        // 3. Carátula
         opciones.push({
           id: "caratula_jpg",
           etiqueta: "Descargar Carátula (HD JPG)",
@@ -154,132 +139,114 @@
           esPrimario: false,
           icono: "imagen"
         });
-      } else {
-        // Fotos / Imágenes
-        var fotos = mediosExt.filter(function (m) { return m.type === "image"; });
-        if (fotos.length === 0 && mediosUrls.length > 0) {
-          mediosUrls.forEach(function (u) { fotos.push({ url: u }); });
-        }
-
+      } else if (cfg.photos && cfg.photos.length > 0) {
         tipoPrincipal = "imagen";
-        caratula = (fotos[0] && fotos[0].url) || "";
+        caratula = cfg.photos[0].url || "";
 
-        fotos.forEach(function (f, idx) {
+        cfg.photos.forEach(function (f, idx) {
           opciones.push({
             id: "foto_" + (idx + 1),
-            etiqueta: fotos.length > 1 ? ("Descargar Imagen #" + (idx + 1) + " (HD)") : "Descargar Imagen (HD JPG)",
+            etiqueta: cfg.photos.length > 1 ? ("Descargar Imagen #" + (idx + 1) + " (HD)") : "Descargar Imagen (HD JPG)",
             formato: "JPG",
-            resolucion: (f.size && f.size.width) ? (f.size.width + "x" + f.size.height) : "Alta Resolución",
+            resolucion: f.ancho ? (f.ancho + "x" + f.alto) : "Alta Resolución",
             url: f.url,
             nombreSugerido: "twitter_" + tweetId + "_img" + (idx + 1) + ".jpg",
             esPrimario: idx === 0,
             icono: "imagen"
           });
         });
+      } else if (cfg.permitirFallbackDirecto) {
+        return this.generarOpcionesDirectas(tweetId, cfg.urlOriginal);
       }
 
       return {
         red: "twitter",
         id: tweetId,
-        titulo: texto,
+        titulo: cfg.texto || "Momo de Twitter / X",
         tipo: tipoPrincipal,
-        autor: autor,
-        fecha: data.date || "Reciente",
+        autor: cfg.autor,
+        fecha: cfg.fecha || "Reciente",
         caratula: caratula,
         previewUrl: (opciones[0] && opciones[0].url) || "",
         opciones: opciones,
-        urlOriginal: urlOriginal
+        urlOriginal: cfg.urlOriginal
       };
+    },
+
+    /**
+     * Procesa la respuesta de vxTwitter
+     */
+    procesarDatosVx: function (data, tweetId, urlOriginal) {
+      var mediosExt = Array.isArray(data.media_extended) ? data.media_extended : [];
+      var mediosUrls = Array.isArray(data.mediaURLs) ? data.mediaURLs : [];
+
+      var videos = mediosExt
+        .filter(function (m) { return m.type === "video" || m.type === "gif"; })
+        .map(function (v) {
+          return {
+            url: v.url,
+            tipo: v.type,
+            ancho: v.size && v.size.width,
+            alto: v.size && v.size.height,
+            caratula: v.thumbnail_url || (v.size && v.size.thumbnail_url) || ""
+          };
+        });
+
+      var photos = mediosExt
+        .filter(function (m) { return m.type === "image"; })
+        .map(function (f) {
+          return {
+            url: f.url,
+            ancho: f.size && f.size.width,
+            alto: f.size && f.size.height
+          };
+        });
+
+      if (photos.length === 0 && mediosUrls.length > 0) {
+        photos = mediosUrls.map(function (u) { return { url: u }; });
+      }
+
+      return this.normalizarTweetAMedio({
+        tweetId: tweetId,
+        urlOriginal: urlOriginal,
+        autor: {
+          nombre: data.user_name || "Usuario de X",
+          handle: data.user_screen_name ? "@" + data.user_screen_name : "@usuario",
+          avatar: data.user_profile_image_url || ""
+        },
+        texto: data.text,
+        fecha: data.date,
+        videos: videos,
+        photos: photos,
+        permitirFallbackDirecto: false
+      });
     },
 
     /**
      * Procesa la respuesta de FixTweet
      */
     procesarDatosFx: function (tweet, tweetId, urlOriginal) {
-      var autor = {
-        nombre: (tweet.author && tweet.author.name) || "Usuario de X",
-        handle: (tweet.author && tweet.author.screen_name) ? "@" + tweet.author.screen_name : "@usuario",
-        avatar: (tweet.author && tweet.author.avatar_url) || ""
-      };
-      var texto = tweet.text || "Momo de Twitter / X";
-      var videos = (tweet.media && Array.isArray(tweet.media.videos)) ? tweet.media.videos : [];
-      var photos = (tweet.media && Array.isArray(tweet.media.photos)) ? tweet.media.photos : [];
+      var videosRaw = (tweet.media && Array.isArray(tweet.media.videos)) ? tweet.media.videos : [];
+      var photosRaw = (tweet.media && Array.isArray(tweet.media.photos)) ? tweet.media.photos : [];
 
-      var opciones = [];
-      var caratula = "";
-      var tipoPrincipal = "video";
-
-      if (videos.length > 0) {
-        var v = videos[0];
-        tipoPrincipal = v.type === "gif" ? "gif" : "video";
-        caratula = v.thumbnail_url || ("https://d.fxtwitter.com/i/status/" + tweetId + ".jpg");
-
-        opciones.push({
-          id: "video_hd",
-          etiqueta: tipoPrincipal === "gif" ? "Descargar GIF (MP4)" : "Descargar Vídeo (HD MP4)",
-          formato: "MP4",
-          resolucion: (v.width ? (v.width + "x" + v.height) : "HD 1080p"),
-          url: v.url,
-          nombreSugerido: "twitter_" + tweetId + (tipoPrincipal === "gif" ? "_gif.mp4" : "_hd.mp4"),
-          esPrimario: true,
-          icono: "descarga"
-        });
-
-        if (tipoPrincipal !== "gif") {
-          opciones.push({
-            id: "audio_mp3",
-            etiqueta: "Descargar Pista de Audio (MP3)",
-            formato: "MP3",
-            resolucion: "Audio Original",
-            url: v.url,
-            nombreSugerido: "twitter_" + tweetId + "_audio.mp3",
-            esPrimario: false,
-            icono: "musica"
-          });
-        }
-
-        opciones.push({
-          id: "caratula_jpg",
-          etiqueta: "Descargar Carátula (HD JPG)",
-          formato: "JPG",
-          resolucion: "Miniatura Original",
-          url: caratula,
-          nombreSugerido: "twitter_" + tweetId + "_caratula.jpg",
-          esPrimario: false,
-          icono: "imagen"
-        });
-      } else if (photos.length > 0) {
-        tipoPrincipal = "imagen";
-        caratula = photos[0].url;
-
-        photos.forEach(function (p, idx) {
-          opciones.push({
-            id: "foto_" + (idx + 1),
-            etiqueta: photos.length > 1 ? ("Descargar Imagen #" + (idx + 1)) : "Descargar Imagen (HD JPG)",
-            formato: "JPG",
-            resolucion: (p.width ? (p.width + "x" + p.height) : "Alta Resolución"),
-            url: p.url,
-            nombreSugerido: "twitter_" + tweetId + "_img" + (idx + 1) + ".jpg",
-            esPrimario: idx === 0,
-            icono: "imagen"
-          });
-        });
-      } else {
-        return this.generarOpcionesDirectas(tweetId, urlOriginal);
-      }
-
-      return {
-        red: "twitter",
-        id: tweetId,
-        titulo: texto,
-        tipo: tipoPrincipal,
-        autor: autor,
-        fecha: tweet.created_at || "Reciente",
-        caratula: caratula,
-        previewUrl: (opciones[0] && opciones[0].url) || "",
-        opciones: opciones,
-        urlOriginal: urlOriginal
-      };
+      return this.normalizarTweetAMedio({
+        tweetId: tweetId,
+        urlOriginal: urlOriginal,
+        autor: {
+          nombre: (tweet.author && tweet.author.name) || "Usuario de X",
+          handle: (tweet.author && tweet.author.screen_name) ? "@" + tweet.author.screen_name : "@usuario",
+          avatar: (tweet.author && tweet.author.avatar_url) || ""
+        },
+        texto: tweet.text,
+        fecha: tweet.created_at,
+        videos: videosRaw.map(function (v) {
+          return { url: v.url, tipo: v.type, ancho: v.width, alto: v.height, caratula: v.thumbnail_url || "" };
+        }),
+        photos: photosRaw.map(function (p) {
+          return { url: p.url, ancho: p.width, alto: p.height };
+        }),
+        permitirFallbackDirecto: true
+      });
     },
 
     /**

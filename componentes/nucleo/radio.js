@@ -98,6 +98,7 @@
   var radioVolumen = VOLUMEN_PREDETERMINADO;
   var radioVolumenPrevio = VOLUMEN_PREDETERMINADO;
   var modalAbierto = false;
+  var elementoFocoPrevio = null;
 
   // Ubicación del script actual para resolver rutas hacia assets/
   var baseScript = document.currentScript ? document.currentScript.src : location.href;
@@ -819,15 +820,25 @@
 
   function abrirCola() {
     asegurarModalCreado();
+    if (!modalAbierto) {
+      elementoFocoPrevio = document.activeElement || null;
+    }
     playlistVistaIdx = playlistActivaIdx;
     modalAbierto = true;
     actualizarTodaUI();
+    if (modalCerrarBtnEl && typeof modalCerrarBtnEl.focus === "function") {
+      modalCerrarBtnEl.focus();
+    }
   }
 
   function cerrarCola() {
     if (!modalAbierto) return;
     modalAbierto = false;
     actualizarTodaUI();
+    if (elementoFocoPrevio && document.contains(elementoFocoPrevio) && typeof elementoFocoPrevio.focus === "function") {
+      elementoFocoPrevio.focus();
+    }
+    elementoFocoPrevio = null;
   }
 
   function alternarCola() {

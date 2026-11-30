@@ -43,6 +43,7 @@
   };
 
   function leerLS(clave) {
+    if (window.DUtilsUtil && window.DUtilsUtil.leerLS) return window.DUtilsUtil.leerLS(clave);
     try { return localStorage.getItem(clave); } catch (e) { return null; }
   }
 
@@ -240,10 +241,22 @@
 
     var momentoBob = document.documentElement.getAttribute("data-bob-momento") || "dia";
     var sonidoActivo = !!(window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.activo === "function" && window.DUtils.audio.activo());
-    var radioSonando = !!(window.DUtilsRadio && typeof window.DUtilsRadio.estaSonando === "function" && window.DUtilsRadio.estaSonando());
-    var radioVolumen = (window.DUtilsRadio && typeof window.DUtilsRadio.obtenerVolumen === "function")
-      ? window.DUtilsRadio.obtenerVolumen()
+    var radio = window.DUtilsRadio;
+    var radioSonando = !!(radio && typeof radio.estaSonando === "function" && radio.estaSonando());
+    var radioVolumen = (radio && typeof radio.obtenerVolumen === "function")
+      ? radio.obtenerVolumen()
       : 0.2;
+    var radioAleatorio = !!(radio && typeof radio.estaAleatorio === "function" && radio.estaAleatorio());
+    var radioRepetir = !!(radio && typeof radio.estaRepetir === "function" && radio.estaRepetir());
+    var radioPista = (radio && typeof radio.pistaActual === "function") ? radio.pistaActual() : null;
+    var radioPlaylist = (radio && typeof radio.playlist === "function") ? radio.playlist() : [];
+    var radioPlaylists = (radio && typeof radio.playlists === "function")
+      ? radio.playlists().map(function (pl) {
+          return { id: pl.id, nombre: pl.nombre, subtitulo: pl.subtitulo };
+        })
+      : [];
+    var plActiva = (radio && typeof radio.playlistActiva === "function") ? radio.playlistActiva() : null;
+    var radioPlaylistActiva = plActiva ? { id: plActiva.id, nombre: plActiva.nombre, subtitulo: plActiva.subtitulo } : null;
 
     return {
       canal: CANAL_SPA,
@@ -252,7 +265,13 @@
       momentoBob: momentoBob,
       sonidoActivo: sonidoActivo,
       radioSonando: radioSonando,
-      radioVolumen: radioVolumen
+      radioVolumen: radioVolumen,
+      radioAleatorio: radioAleatorio,
+      radioRepetir: radioRepetir,
+      radioPista: radioPista,
+      radioPlaylist: radioPlaylist,
+      radioPlaylists: radioPlaylists,
+      radioPlaylistActiva: radioPlaylistActiva
     };
   }
 
@@ -347,10 +366,17 @@
         }
         return;
       }
-      if (
-        (accion === "reproducir" || accion === "pausar" || accion === "alternar" || accion === "siguiente" || accion === "anterior") &&
-        typeof window.DUtilsRadio[accion] === "function"
-      ) {
+      if (accion === "seleccionarPlaylist") {
+        if (typeof window.DUtilsRadio.seleccionarPlaylist === "function") {
+          window.DUtilsRadio.seleccionarPlaylist(msg.idOIndice, !!msg.autoPlay);
+        }
+        return;
+      }
+      var ACCIONES_RADIO_SIMPLE = [
+        "reproducir", "pausar", "alternar", "siguiente", "anterior",
+        "abrirCola", "cerrarCola", "alternarCola", "alternarAleatorio", "alternarRepetir"
+      ];
+      if (ACCIONES_RADIO_SIMPLE.indexOf(accion) !== -1 && typeof window.DUtilsRadio[accion] === "function") {
         window.DUtilsRadio[accion]();
       }
     }

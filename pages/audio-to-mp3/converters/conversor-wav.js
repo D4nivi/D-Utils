@@ -21,14 +21,7 @@
   ConversorWAV.prototype = Object.create(Base.prototype);
   ConversorWAV.prototype.constructor = ConversorWAV;
 
-  function leerFourCC(vista, offset) {
-    return String.fromCharCode(
-      vista.getUint8(offset),
-      vista.getUint8(offset + 1),
-      vista.getUint8(offset + 2),
-      vista.getUint8(offset + 3)
-    );
-  }
+  var leerFourCC = global.DUtilsConversor.leerFourCC;
 
   /**
    * Decodifica un archivo WAV PCM/IEEE-Float estándar mediante lectura RIFF directa.

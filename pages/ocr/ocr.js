@@ -35,12 +35,7 @@
    * Formatea el tamaño en bytes a KB o MB legibles.
    */
   function formatearTamano(bytes) {
-    if (!bytes || bytes === 0) return "0 B";
-    var k = 1024;
-    var dm = 1;
-    var sizes = ["B", "KB", "MB", "GB"];
-    var i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+    return window.DUtilsUtil.formatearTamano(bytes, { decimalesMB: 1 });
   }
 
   // Estado reactivo de la herramienta
@@ -319,7 +314,7 @@
     }
 
     // Inicialización del componente común Dropzone
-    window.DUtilsDropzone.crear({
+    var dropzoneInst = window.DUtilsDropzone.crear({
       contenedor: elDrop,
       id: "drop",
       idInput: "fichero",
@@ -610,6 +605,19 @@
     if (btnProcesar) {
       btnProcesar.addEventListener("click", procesarOCR);
     }
+
+    window.addEventListener("beforeunload", function () {
+      estado.cancelarSolicitado = true;
+      detenerTemporizador();
+      if (estado.workerActivo) {
+        try { estado.workerActivo.terminate(); } catch (e) {}
+        estado.workerActivo = null;
+      }
+      estado.imagenes = [];
+      if (dropzoneInst && typeof dropzoneInst.destruir === "function") {
+        dropzoneInst.destruir();
+      }
+    });
   }
 
   // Inicialización al cargar el DOM

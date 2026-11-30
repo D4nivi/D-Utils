@@ -12,9 +12,11 @@
   var raiz = document.documentElement;
 
   function leerLS(clave) {
+    if (window.DUtilsUtil && window.DUtilsUtil.leerLS) return window.DUtilsUtil.leerLS(clave);
     try { return localStorage.getItem(clave); } catch (e) { return null; }
   }
   function guardarLS(clave, valor) {
+    if (window.DUtilsUtil && window.DUtilsUtil.guardarLS) return window.DUtilsUtil.guardarLS(clave, valor);
     try { localStorage.setItem(clave, valor); } catch (e) {}
   }
 

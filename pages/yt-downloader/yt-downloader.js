@@ -320,20 +320,16 @@
         itemsLote.push(crearItemLoteDesdeVideo(infoVid, i + 1));
       } catch (errItem) {
         fallidos++;
-        itemsLote.push({
+        itemsLote.push(crearItemLote({
           indice: i + 1,
           id: enlace.videoId,
           titulo: "Vídeo no disponible (" + enlace.videoId + ")",
           canal: "YouTube",
           duracion: 0,
           miniatura: global.DUtilsYtUrls.miniaturaPorId(enlace.videoId, "mqdefault"),
-          seleccionado: false,
-          infoCompleta: null,
-          formatoCustom: null,
-          calidadCustom: null,
           estado: "error",
           estadoTexto: (errItem && errItem.message) ? errItem.message : "Error al analizar"
-        });
+        }));
       }
     }
 
@@ -361,21 +357,35 @@
     }
   }
 
-  function crearItemLoteDesdeVideo(info, indice) {
+  function crearItemLote(datos) {
     return {
+      indice: datos.indice,
+      id: datos.id,
+      titulo: datos.titulo,
+      canal: datos.canal,
+      duracion: datos.duracion || 0,
+      miniatura: datos.miniatura,
+      seleccionado: !!datos.seleccionado,
+      infoCompleta: datos.infoCompleta || null,
+      formatoCustom: null, // null = hereda global
+      calidadCustom: null, // null = hereda global
+      estado: datos.estado || "pendiente",
+      estadoTexto: datos.estadoTexto || ""
+    };
+  }
+
+  function crearItemLoteDesdeVideo(info, indice) {
+    return crearItemLote({
       indice: indice,
       id: info.id,
       titulo: info.titulo,
       canal: info.canal,
-      duracion: info.duracion || 0,
+      duracion: info.duracion,
       miniatura: info.miniatura,
       seleccionado: true,
       infoCompleta: info,
-      formatoCustom: null, // null = hereda global
-      calidadCustom: null, // null = hereda global
-      estado: "listo",
-      estadoTexto: ""
-    };
+      estado: "listo"
+    });
   }
 
   // ---------- Carga de Playlist (1 a la vez) ----------
@@ -432,20 +442,7 @@
       }
 
       var items = pl.items.map(function (it) {
-        return {
-          indice: it.indice,
-          id: it.id,
-          titulo: it.titulo,
-          canal: it.canal,
-          duracion: it.duracion || 0,
-          miniatura: it.miniatura,
-          seleccionado: false,
-          infoCompleta: null,
-          formatoCustom: null,
-          calidadCustom: null,
-          estado: "pendiente",
-          estadoTexto: ""
-        };
+        return crearItemLote(it);
       });
 
       inicializarVistaLote({
@@ -570,6 +567,17 @@
     }
   }
 
+  function entregarDescargaMedia(res, alDirecto, alBlob) {
+    if (res.fallbackDirecto && res.urlDirecta) {
+      global.DUtilsYtMedia.abrirDescargaDirecta(res.urlDirecta, res.nombre);
+      if (alDirecto) alDirecto(res);
+    } else if (res.blob) {
+      global.DUtilsYtMedia.descargarBlob(res.blob, res.nombre);
+      if (alBlob) alBlob(res);
+      reproducirSonido("accion");
+    }
+  }
+
   async function descargarVideoUnico() {
     if (!estado.videoUnico || estado.senalUnico) return;
     mostrarError("");
@@ -609,14 +617,11 @@
         }
       );
 
-      if (res.fallbackDirecto && res.urlDirecta) {
-        global.DUtilsYtMedia.abrirDescargaDirecta(res.urlDirecta, res.nombre);
-        notificar("Descarga abierta directamente desde el servidor de medios.", "info");
-      } else if (res.blob) {
-        global.DUtilsYtMedia.descargarBlob(res.blob, res.nombre);
-        notificar("Descarga completada: " + res.nombre, "ok");
-        reproducirSonido("accion");
-      }
+      entregarDescargaMedia(
+        res,
+        function () { notificar("Descarga abierta directamente desde el servidor de medios.", "info"); },
+        function (r) { notificar("Descarga completada: " + r.nombre, "ok"); }
+      );
     } catch (err) {
       if (err && err.esCancelacion) {
         notificar("Descarga cancelada.", "info");
@@ -1116,14 +1121,11 @@
         }
       );
 
-      if (res.fallbackDirecto && res.urlDirecta) {
-        global.DUtilsYtMedia.abrirDescargaDirecta(res.urlDirecta, res.nombre);
-        actualizarEstadoFilaDOM(item, "ok", "Descarga directa iniciada");
-      } else if (res.blob) {
-        global.DUtilsYtMedia.descargarBlob(res.blob, res.nombre);
-        actualizarEstadoFilaDOM(item, "ok", "Descargado (" + global.DUtilsYtMedia.formatearTamano(res.blob.size) + ")");
-        reproducirSonido("accion");
-      }
+      entregarDescargaMedia(
+        res,
+        function () { actualizarEstadoFilaDOM(item, "ok", "Descarga directa iniciada"); },
+        function (r) { actualizarEstadoFilaDOM(item, "ok", "Descargado (" + global.DUtilsYtMedia.formatearTamano(r.blob.size) + ")"); }
+      );
     } catch (err) {
       actualizarEstadoFilaDOM(item, "error", (err && err.message) ? err.message : "Error al descargar");
       notificar("No se pudo descargar «" + item.titulo + "».", "error");
@@ -1446,11 +1448,9 @@
 
     $("btn-unico-copiar").addEventListener("click", function () {
       if (!estado.videoUnico) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(estado.videoUnico.urlOriginal).then(function () {
-          notificar("Enlace original copiado al portapapeles.", "ok");
-        });
-      }
+      global.DUtilsUtil.copiarPortapapeles(estado.videoUnico.urlOriginal).then(function (ok) {
+        if (ok) notificar("Enlace original copiado al portapapeles.", "ok");
+      });
     });
 
     $("btn-unico-limpiar").addEventListener("click", limpiarTodo);

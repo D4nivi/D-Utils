@@ -20,28 +20,34 @@
   ConversorGenerico.prototype = Object.create(Base.prototype);
   ConversorGenerico.prototype.constructor = ConversorGenerico;
 
-  var listaConversores = [
-    new ns.ConversorWAV(),
-    new ns.ConversorOGG(),
-    new ns.ConversorFLAC(),
-    new ns.ConversorM4A(),
-    new ns.ConversorWebM(),
-    new ConversorGenerico()
-  ];
-
   ns.ConversorGenerico = ConversorGenerico;
 
-  ns.RegistroConversores = {
-    obtenerPara: function (nombreOUrl, mime) {
-      for (var i = 0; i < listaConversores.length; i++) {
-        if (listaConversores[i].puedeManejar(nombreOUrl, mime)) {
-          return listaConversores[i];
-        }
-      }
-      return listaConversores[listaConversores.length - 1];
+  ns.RegistroConversores = global.DUtilsConversor.crearRegistro([
+    new ns.ConversorWAV(),
+    {
+      id: "ogg",
+      nombre: "OGG",
+      extensiones: [".ogg", ".oga", ".opus"],
+      mimes: ["audio/ogg", "audio/opus", "application/ogg"]
     },
-    listar: function () {
-      return listaConversores.slice();
-    }
-  };
+    {
+      id: "flac",
+      nombre: "FLAC",
+      extensiones: [".flac"],
+      mimes: ["audio/flac", "audio/x-flac"]
+    },
+    {
+      id: "m4a",
+      nombre: "M4A / AAC",
+      extensiones: [".m4a", ".aac", ".mp4", ".m4b"],
+      mimes: ["audio/mp4", "audio/aac", "audio/x-m4a", "audio/m4a", "video/mp4"]
+    },
+    {
+      id: "webm",
+      nombre: "WebM",
+      extensiones: [".webm", ".weba"],
+      mimes: ["audio/webm", "video/webm"]
+    },
+    new ConversorGenerico()
+  ], Base);
 })(window);

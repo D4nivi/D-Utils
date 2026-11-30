@@ -9,13 +9,10 @@
   var ns = (global.DUtilsImageWebp = global.DUtilsImageWebp || {});
 
   /**
-   * Clase base abstracta para conversores de imagen a WebP.
+   * Clase base para conversores de imagen a WebP (instanciar directamente para formatos nativos).
    * @param {Object} config
    */
   function ConversorBase(config) {
-    if (this.constructor === ConversorBase) {
-      throw new Error("ConversorBase es una clase abstracta y no debe instanciarse directamente.");
-    }
     config = config || {};
     this.id = config.id || "base";
     this.nombre = config.nombre || "Imagen";
@@ -29,14 +26,7 @@
    * Comprueba si este conversor puede manejar el archivo o URL indicado.
    */
   ConversorBase.prototype.puedeManejar = function (nombreOUrl, mime) {
-    var m = (mime || "").toLowerCase();
-    if (m && this.mimes.some(function (x) { return m.indexOf(x) !== -1; })) {
-      return true;
-    }
-    var limpio = (nombreOUrl || "").split("?")[0].split("#")[0].toLowerCase();
-    return this.extensiones.some(function (ext) {
-      return limpio.slice(-ext.length) === ext;
-    });
+    return global.DUtilsConversor.puedeManejar(this, nombreOUrl, mime);
   };
 
   /**
@@ -159,56 +149,12 @@
       " (formato dañado, no soportado o bloqueado por CORS).";
   };
 
-  function crearLienzo(w, h) {
-    var canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    return canvas;
-  }
-
   /**
    * Reducción progresiva en mitades sucesivas para evitar aliasing cuando
    * la imagen de salida es mucho menor que la original.
    */
   function dibujarEscalado(recurso, origW, origH, destW, destH, fondoColor) {
-    var fuenteActual = recurso;
-    var wActual = origW;
-    var hActual = origH;
-
-    if (wActual / 2 > destW && hActual / 2 > destH) {
-      var paso = crearLienzo(Math.max(1, Math.floor(wActual / 2)), Math.max(1, Math.floor(hActual / 2)));
-      var pctx = paso.getContext("2d");
-      pctx.imageSmoothingEnabled = true;
-      pctx.imageSmoothingQuality = "high";
-      pctx.drawImage(fuenteActual, 0, 0, paso.width, paso.height);
-      fuenteActual = paso;
-      wActual = paso.width;
-      hActual = paso.height;
-
-      while (wActual / 2 > destW && hActual / 2 > destH) {
-        var nw = Math.max(1, Math.floor(wActual / 2));
-        var nh = Math.max(1, Math.floor(hActual / 2));
-        var siguiente = crearLienzo(nw, nh);
-        var sctx = siguiente.getContext("2d");
-        sctx.imageSmoothingEnabled = true;
-        sctx.imageSmoothingQuality = "high";
-        sctx.drawImage(fuenteActual, 0, 0, nw, nh);
-        fuenteActual = siguiente;
-        wActual = nw;
-        hActual = nh;
-      }
-    }
-
-    var finalCanvas = crearLienzo(destW, destH);
-    var ctx = finalCanvas.getContext("2d");
-    if (fondoColor) {
-      ctx.fillStyle = fondoColor;
-      ctx.fillRect(0, 0, destW, destH);
-    }
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(fuenteActual, 0, 0, destW, destH);
-    return finalCanvas;
+    return global.DUtilsConversor.escalarProgresivo(recurso, origW, origH, destW, destH, fondoColor);
   }
 
   function canvasAWebpBlob(canvas, calidad) {

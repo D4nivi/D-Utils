@@ -9,13 +9,10 @@
   var ns = (global.DUtilsVideoGif = global.DUtilsVideoGif || {});
 
   /**
-   * Clase base abstracta para conversores de vídeo a GIF.
+   * Clase base para conversores de vídeo a GIF (instanciar directamente para formatos nativos).
    * @param {Object} config
    */
   function ConversorBase(config) {
-    if (this.constructor === ConversorBase) {
-      throw new Error("ConversorBase es una clase abstracta y no debe instanciarse directamente.");
-    }
     config = config || {};
     this.id = config.id || "base";
     this.nombre = config.nombre || "Vídeo";
@@ -28,14 +25,7 @@
    * Comprueba si este conversor puede manejar el archivo o URL indicado.
    */
   ConversorBase.prototype.puedeManejar = function (nombreOUrl, mime) {
-    var m = (mime || "").toLowerCase();
-    if (m && this.mimes.some(function (x) { return m.indexOf(x) !== -1; })) {
-      return true;
-    }
-    var limpio = (nombreOUrl || "").split("?")[0].split("#")[0].toLowerCase();
-    return this.extensiones.some(function (ext) {
-      return limpio.slice(-ext.length) === ext;
-    });
+    return global.DUtilsConversor.puedeManejar(this, nombreOUrl, mime);
   };
 
   /**

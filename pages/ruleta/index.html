@@ -19,7 +19,7 @@
 
   <header class="ruleta-header">
     <div class="meta-header">
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="meta-header-badges">
         <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
       </div>
     </div>
@@ -33,7 +33,7 @@
   <!-- Grid de dos paneles: Ruleta (Izq) y Configuración (Der) -->
   <div class="ruleta-grid">
     <!-- Panel Izquierdo: Ruleta y Botón Let it ride -->
-    <section class="ruleta-panel-ruleta" aria-label="Visualizador de la ruleta">
+    <section class="ruleta-panel-ruleta card-accent-top" aria-label="Visualizador de la ruleta">
       <div class="ruleta-canvas-box">
         <div id="marcador-top" class="ruleta-marcador-top" data-icono="marcadorRuleta" aria-hidden="true"></div>
         <canvas id="canvas-ruleta" class="ruleta-canvas" width="440" height="440" aria-label="Ruleta de opciones"></canvas>
@@ -48,13 +48,13 @@
     </section>
 
     <!-- Panel Derecho: Configuración de Datos y Probabilidades -->
-    <section class="ruleta-panel-datos" aria-label="Panel de configuración de opciones">
+    <section class="ruleta-panel-datos card-accent-top" aria-label="Panel de configuración de opciones">
       <!-- Selector de Modo (Slider) -->
-      <div class="slider-modo-container" role="tablist" aria-label="Selección de modo de ruleta">
-        <button type="button" id="btn-modo-normal" class="btn-tab-modo activo" role="tab" aria-selected="true">
+      <div class="selector-segmentado" role="tablist" aria-label="Selección de modo de ruleta">
+        <button type="button" id="btn-modo-normal" class="btn-segmento activo" role="tab" aria-selected="true">
           Modo normal
         </button>
-        <button type="button" id="btn-modo-avanzado" class="btn-tab-modo" role="tab" aria-selected="false">
+        <button type="button" id="btn-modo-avanzado" class="btn-segmento" role="tab" aria-selected="false">
           Modo avanzado
         </button>
       </div>
@@ -110,8 +110,8 @@
   </div>
 
   <!-- Popup Modal de Resultado Ganador -->
-  <div id="modal-ganador" class="ruleta-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="ruleta-modal-card">
+  <div id="modal-ganador" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
       <button type="button" id="btn-modal-cerrar" class="btn-cerrar-modal" title="Cerrar ventana" aria-label="Cerrar">
         <span class="btn-icono" data-icono="cerrar"></span>
       </button>

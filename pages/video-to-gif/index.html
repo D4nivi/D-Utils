@@ -8,6 +8,7 @@
   <title>Conversor de Vídeo a GIF · D-Utils</title>
   <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
   <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/herramientas/css/conversor.css?v=3.0">
   <link rel="stylesheet" href="video-to-gif.css">
   <script src="../../assets/base.js?v=3.0"></script>
   <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
@@ -29,7 +30,7 @@
     <nav><a href="../../index.html">← Volver al inicio</a></nav>
 
     <div class="meta-header">
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="meta-header-badges">
         <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
       </div>
     </div>
@@ -79,7 +80,7 @@
             <span id="badge-formato" class="hud-badge hud-badge-tag">MP4</span>
             <span id="info-origen" class="meta-code">0 × 0 px · 0.0 s</span>
           </div>
-          <div class="video-marco">
+          <div class="video-marco patron-ajedrez">
             <video id="video-preview" controls muted playsinline crossorigin="anonymous"></video>
           </div>
           <div class="video-acciones-tiempo">
@@ -193,7 +194,7 @@
         </div>
       </div>
 
-      <div class="resultado-visor-ajedrez">
+      <div class="resultado-visor-ajedrez patron-ajedrez">
         <img id="img-resultado-gif" alt="Vista previa del GIF convertido">
       </div>
 

@@ -30,8 +30,7 @@
 }
 
 /* Campo de texto de búsqueda unificado */
-#buscador,
-#buscador-simbolos {
+.search-input {
   width: 100%;
   padding: 13px 80px 13px 46px;
   background: transparent;
@@ -42,21 +41,16 @@
   outline: none;
 }
 
-#buscador::placeholder,
-#buscador-simbolos::placeholder {
+.search-input::placeholder {
   color: var(--muted);
   opacity: 0.85;
 }
 
 /* Ocultar botones nativos en WebKit/Blink */
-#buscador::-webkit-search-decoration,
-#buscador::-webkit-search-cancel-button,
-#buscador::-webkit-search-results-button,
-#buscador::-webkit-search-results-decoration,
-#buscador-simbolos::-webkit-search-decoration,
-#buscador-simbolos::-webkit-search-cancel-button,
-#buscador-simbolos::-webkit-search-results-button,
-#buscador-simbolos::-webkit-search-results-decoration {
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-results-button,
+.search-input::-webkit-search-results-decoration {
   -webkit-appearance: none;
   appearance: none;
   display: none;
@@ -105,8 +99,7 @@
 }
 
 /* Grupo de filtros */
-.filter-group,
-.filtros-categorias {
+.filter-group {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -151,7 +144,7 @@
 }
 
 /* Barra de estado o telemetría de resultados */
-.simbolos-status-bar {
+.search-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -163,6 +156,6 @@
   color: var(--muted);
 }
 
-.simbolos-status-bar strong {
+.search-status-bar strong {
   color: var(--accent);
 }

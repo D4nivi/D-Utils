@@ -27,28 +27,30 @@ main {
   color: var(--fg);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radio-borde);
 }
 
-details {
+main details {
   margin: 8px 0 20px;
 }
 
-summary {
+main summary {
   cursor: pointer;
   color: var(--accent);
 }
 
-textarea {
+main textarea {
   width: 100%;
   min-height: 90px;
   margin-top: 8px;
   padding: 8px;
-  font: 13px/1.4 ui-monospace, Menlo, monospace;
+  font-family: var(--fuente-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--fg);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radio-card);
 }
 
 .bar {
@@ -73,7 +75,7 @@ textarea {
 .item {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radio-card);
   padding: 10px;
   font-size: .8125rem;
 }
@@ -84,7 +86,7 @@ textarea {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border-radius: 6px;
+  border-radius: var(--radio-borde);
   overflow: hidden;
   margin-bottom: 8px;
   border: 1px solid var(--line);

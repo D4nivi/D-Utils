@@ -21,7 +21,7 @@
 
     <header class="simbolos-header">
       <div class="meta-header">
-        <div class="meta-header-left">
+        <div class="meta-header-badges">
           <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
         </div>
 
@@ -38,10 +38,10 @@
     </header>
 
     <!-- Consola de búsqueda y filtros -->
-    <section class="simbolos-controles" aria-label="Búsqueda y filtros de símbolos">
+    <section class="simbolos-controles card-accent-top" aria-label="Búsqueda y filtros de símbolos">
       <div class="search-wrapper">
         <span id="simbolos-search-icon" aria-hidden="true"></span>
-        <input id="buscador-simbolos" type="search" placeholder="Buscar por símbolo, nombre, categoría, código Alt o Unicode…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolos">
+        <input id="buscador-simbolos" class="search-input" type="search" placeholder="Buscar por símbolo, nombre, categoría, código Alt o Unicode…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolos">
         <button type="button" id="btn-limpiar-busqueda" class="btn-limpiar-busqueda" title="Borrar búsqueda" aria-label="Borrar búsqueda" hidden>×</button>
         <div class="search-kbd" title="Atajo de teclado">
           <kbd>/</kbd>
@@ -50,11 +50,11 @@
 
       <!-- Filtros por categoría (Chips) -->
       <div class="filtros-categorias-wrap" role="toolbar" aria-label="Filtros de categoría">
-        <div id="filtros-categorias" class="filtros-categorias"></div>
+        <div id="filtros-categorias" class="filter-group"></div>
       </div>
 
       <!-- Estado de visualización -->
-      <div class="simbolos-status-bar">
+      <div class="search-status-bar">
         <span>Mostrando <strong id="contador-visibles">0</strong> símbolos</span>
         <span><strong id="contador-categorias">0</strong> categorías activas</span>
       </div>

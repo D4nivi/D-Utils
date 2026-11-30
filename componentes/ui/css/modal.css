@@ -3,8 +3,7 @@
    Estilos compartidos para overlays y tarjetas modales
    ========================================================= */
 
-.modal-overlay,
-.ruleta-modal-overlay {
+.modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(5, 11, 20, 0.78);
@@ -21,14 +20,12 @@
   box-sizing: border-box;
 }
 
-.modal-overlay.abierto,
-.ruleta-modal-overlay.abierto {
+.modal-overlay.abierto {
   opacity: 1;
   pointer-events: auto;
 }
 
-.modal-card,
-.ruleta-modal-card {
+.modal-card {
   width: 100%;
   max-width: 480px;
   background: var(--card-bg);
@@ -43,13 +40,11 @@
   overflow: hidden;
 }
 
-.modal-overlay.abierto .modal-card,
-.ruleta-modal-overlay.abierto .ruleta-modal-card {
+.modal-overlay.abierto .modal-card {
   transform: scale(1) translateY(0);
 }
 
-.modal-card::before,
-.ruleta-modal-card::before {
+.modal-card::before {
   content: "";
   position: absolute;
   top: 0;

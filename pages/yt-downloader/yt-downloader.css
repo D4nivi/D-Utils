@@ -4,17 +4,6 @@
    Usa exclusivamente variables CSS de temas.css / base.css
    ========================================================= */
 
-.oculto {
-  display: none !important;
-}
-
-.yt-meta-badges {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .aviso-tactico.aviso-warn.yt-aviso-estado {
   background: linear-gradient(var(--hud-warn-bg), var(--hud-warn-bg)), var(--card);
   border: var(--card-border-width, 2px) solid var(--hud-warn-border);
@@ -351,12 +340,8 @@
   border-radius: 50%;
   border: 3px solid var(--line);
   border-top-color: var(--accent);
-  animation: yt-girar 0.85s linear infinite;
+  animation: dutils-girar 0.85s linear infinite;
   flex-shrink: 0;
-}
-
-@keyframes yt-girar {
-  to { transform: rotate(360deg); }
 }
 
 .yt-carga-textos {
@@ -706,7 +691,7 @@
   position: relative;
   width: 128px;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radio-borde, 16px);
+  border-radius: var(--radio-card, 18px);
   overflow: hidden;
   border: 1.5px solid var(--card-border);
   background: var(--bg);
@@ -781,28 +766,6 @@
 .yt-select-fmt-mini {
   padding: 6px 8px;
   font-size: 0.76rem;
-}
-
-/* ---------- Toast flotante ---------- */
-.dutils-toast-container {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.dutils-toast-container .hud-toast {
-  pointer-events: auto;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.dutils-toast-container .hud-toast.toast-salida {
-  opacity: 0;
-  transform: translateY(8px);
 }
 
 /* ---------- Responsive ---------- */

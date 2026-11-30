@@ -23,7 +23,7 @@
 
   <header class="comparador-header">
     <div class="meta-header">
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div class="meta-header-badges">
         <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
       </div>
     </div>
@@ -78,7 +78,7 @@
     </section>
 
     <!-- Banner de textos idénticos (solo cuando son iguales y no vacíos) -->
-    <div id="banner-identicos" class="banner-identicos" role="status" aria-live="polite">
+    <div id="banner-identicos" class="aviso-tactico aviso-ok oculto" role="status" aria-live="polite">
       <span class="btn-icono" data-icono="checkCirculo"></span>
       <span>Los textos son idénticos.</span>
     </div>
@@ -137,34 +137,34 @@
           <h2 style="font-size: 1.1rem; margin-bottom: 12px; font-family: var(--fuente-mono);">
             Resumen de diferencias detectadas
           </h2>
-          <div class="kpi-row-diff" role="region" aria-live="polite">
-            <div class="kpi-card-diff mod">
-              <span class="kpi-etiqueta-diff">Líneas modificadas</span>
-              <span id="kpi-lineas-mod" class="kpi-valor-diff">0</span>
+          <div class="grid-metricas" role="region" aria-live="polite">
+            <div class="metrica-tile card-accent-top mod">
+              <span class="metrica-nombre">Líneas modificadas</span>
+              <span id="kpi-lineas-mod" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff del">
-              <span class="kpi-etiqueta-diff">Líneas eliminadas</span>
-              <span id="kpi-lineas-del" class="kpi-valor-diff">0</span>
+            <div class="metrica-tile card-accent-top del">
+              <span class="metrica-nombre">Líneas eliminadas</span>
+              <span id="kpi-lineas-del" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff ins">
-              <span class="kpi-etiqueta-diff">Líneas añadidas</span>
-              <span id="kpi-lineas-ins" class="kpi-valor-diff">0</span>
+            <div class="metrica-tile card-accent-top ins">
+              <span class="metrica-nombre">Líneas añadidas</span>
+              <span id="kpi-lineas-ins" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff del">
-              <span class="kpi-etiqueta-diff">Chars. eliminados</span>
-              <span id="kpi-chars-del" class="kpi-valor-diff">0</span>
+            <div class="metrica-tile card-accent-top del">
+              <span class="metrica-nombre">Chars. eliminados</span>
+              <span id="kpi-chars-del" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff ins">
-              <span class="kpi-etiqueta-diff">Chars. añadidos</span>
-              <span id="kpi-chars-ins" class="kpi-valor-diff">0</span>
+            <div class="metrica-tile card-accent-top ins">
+              <span class="metrica-nombre">Chars. añadidos</span>
+              <span id="kpi-chars-ins" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff mod">
-              <span class="kpi-etiqueta-diff">Chars. modificados</span>
-              <span id="kpi-chars-mod" class="kpi-valor-diff">0</span>
+            <div class="metrica-tile card-accent-top mod">
+              <span class="metrica-nombre">Chars. modificados</span>
+              <span id="kpi-chars-mod" class="metrica-valor">0</span>
             </div>
-            <div class="kpi-card-diff similitud">
-              <span class="kpi-etiqueta-diff">Similitud global</span>
-              <span id="kpi-similitud" class="kpi-valor-diff">100%</span>
+            <div class="metrica-tile card-accent-top similitud">
+              <span class="metrica-nombre">Similitud global</span>
+              <span id="kpi-similitud" class="metrica-valor">100%</span>
             </div>
           </div>
         </div>

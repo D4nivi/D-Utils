@@ -14,13 +14,6 @@
   margin-bottom: 24px;
 }
 
-.meta-header-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 /* Botón Símbolos LaTeX */
 .btn-latex {
   text-decoration: none;
@@ -138,7 +131,7 @@
   background: var(--card);
   color: var(--fg);
   border: var(--card-border-width, 1px) solid var(--line);
-  border-radius: var(--radio-card, 10px);
+  border-radius: var(--radio-borde);
   backdrop-filter: blur(8px);
   transition: transform .12s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease, color .15s ease;
   user-select: none;
@@ -165,10 +158,10 @@
 
 /* Estado copiado */
 .sym-btn.copiado {
-  background: var(--accent) !important;
-  color: var(--on-accent, #050b14) !important;
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 18px var(--accent-glow) !important;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--accent-glow);
   transform: scale(1.08);
   z-index: 20;
 }

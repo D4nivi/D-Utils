@@ -159,30 +159,9 @@
      * @param {"ok"|"warn"|"error"|"info"} [tipo] - Nivel de la alerta
      */
     notificar: function (mensaje, tipo) {
-      var tipoFinal = tipo || "info";
-      var idContenedor = "dutils-toast-container";
-      var contenedor = document.getElementById(idContenedor);
-      if (!contenedor) {
-        contenedor = document.createElement("div");
-        contenedor.id = idContenedor;
-        contenedor.className = "dutils-toast-container";
-        document.body.appendChild(contenedor);
+      if (window.DUtilsToast && window.DUtilsToast.mostrar) {
+        window.DUtilsToast.mostrar(mensaje, tipo, 3200);
       }
-
-      var toast = document.createElement("div");
-      toast.className = "hud-toast toast-" + tipoFinal;
-      toast.setAttribute("role", "alert");
-      toast.textContent = mensaje;
-
-      contenedor.appendChild(toast);
-
-      // Desvanecer y retirar tras 3.2 segundos
-      setTimeout(function () {
-        toast.classList.add("toast-salida");
-        setTimeout(function () {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 300);
-      }, 3200);
     },
 
     /**

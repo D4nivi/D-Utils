@@ -233,7 +233,7 @@
       li.className = "cola-item";
 
       var thumb = document.createElement("div");
-      thumb.className = "cola-thumb";
+      thumb.className = "cola-thumb patron-ajedrez";
       var img = document.createElement("img");
       img.alt = "";
       img.src = item.previewUrl;
@@ -507,7 +507,7 @@
     }
 
     var thumb = document.createElement("div");
-    thumb.className = "resultado-thumb";
+    thumb.className = "resultado-thumb patron-ajedrez";
     var img = document.createElement("img");
     img.src = res.url;
     img.alt = "Vista previa de " + res.nombre;

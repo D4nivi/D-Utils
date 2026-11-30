@@ -1,7 +1,46 @@
 /* =========================================================
    D-Utils · Comparador de Textos · Estilos de la Herramienta
-   Diseño táctico adaptativo con variables CSS globales
+   Usa variables CSS globales de temas.css / base.css
    ========================================================= */
+
+:root {
+  --diff-del: #c62828;
+  --diff-del-bg: rgba(198, 40, 40, 0.12);
+  --diff-del-gutter: rgba(198, 40, 40, 0.2);
+  --diff-del-char: rgba(198, 40, 40, 0.28);
+  --diff-mod-del: #bf360c;
+  --diff-mod-del-bg: rgba(191, 54, 12, 0.09);
+  --diff-mod-del-gutter: rgba(191, 54, 12, 0.16);
+  --diff-mod-del-char: rgba(191, 54, 12, 0.24);
+  --diff-ins: #1b7a3d;
+  --diff-ins-bg: rgba(27, 122, 61, 0.12);
+  --diff-ins-gutter: rgba(27, 122, 61, 0.2);
+  --diff-ins-char: rgba(27, 122, 61, 0.26);
+  --diff-mod-ins: #146c32;
+  --diff-mod-ins-bg: rgba(20, 108, 50, 0.09);
+  --diff-mod-ins-gutter: rgba(20, 108, 50, 0.16);
+  --diff-mod-ins-char: rgba(20, 108, 50, 0.24);
+  --diff-surface-sutil: rgba(var(--accent-rgb), 0.07);
+}
+
+:root[data-bob-momento="noche"] {
+  --diff-del: #ff4766;
+  --diff-del-bg: rgba(255, 60, 90, 0.12);
+  --diff-del-gutter: rgba(255, 60, 90, 0.22);
+  --diff-del-char: rgba(255, 60, 90, 0.35);
+  --diff-mod-del: #ff6464;
+  --diff-mod-del-bg: rgba(255, 100, 100, 0.08);
+  --diff-mod-del-gutter: rgba(255, 100, 100, 0.16);
+  --diff-mod-del-char: rgba(255, 80, 120, 0.28);
+  --diff-ins: #1ed760;
+  --diff-ins-bg: rgba(30, 215, 96, 0.12);
+  --diff-ins-gutter: rgba(30, 215, 96, 0.22);
+  --diff-ins-char: rgba(30, 215, 96, 0.35);
+  --diff-mod-ins: #20e065;
+  --diff-mod-ins-bg: rgba(30, 215, 96, 0.08);
+  --diff-mod-ins-gutter: rgba(30, 215, 96, 0.16);
+  --diff-mod-ins-char: rgba(30, 225, 110, 0.28);
+}
 
 /* Contenedor principal de la herramienta */
 .comparador-main {
@@ -24,10 +63,10 @@
   gap: 14px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: var(--radio-card);
   padding: 12px 18px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-card);
 }
 
 .grupo-checkboxes {
@@ -82,11 +121,7 @@
   border: 2px solid var(--line);
   border-top-color: var(--accent);
   border-radius: 50%;
-  animation: girar-spinner 0.6s linear infinite;
-}
-
-@keyframes girar-spinner {
-  to { transform: rotate(360deg); }
+  animation: dutils-girar 0.6s linear infinite;
 }
 
 /* Grid de paneles: Fila Superior (Entradas) y Fila Inferior (Resultados) */
@@ -109,9 +144,9 @@
   flex-direction: column;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: var(--radio-card);
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--sombra-card);
 }
 
 .panel-resultado-header {
@@ -119,7 +154,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--diff-surface-sutil);
   border-bottom: 1px solid var(--card-border);
   font-family: var(--fuente-mono);
   font-size: 0.8rem;
@@ -171,7 +206,7 @@
   width: 54px;
   min-width: 54px;
   padding: 0 8px 0 4px;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--diff-surface-sutil);
   color: var(--muted);
   user-select: none;
   font-size: 0.75rem;
@@ -199,11 +234,11 @@
 
 /* 2. Línea eliminada (panel izquierdo) */
 .diff-line-del {
-  background: rgba(255, 60, 90, 0.12);
+  background: var(--diff-del-bg);
 }
 .diff-line-del .diff-gutter {
-  background: rgba(255, 60, 90, 0.22);
-  color: #ff4766;
+  background: var(--diff-del-gutter);
+  color: var(--diff-del);
 }
 .diff-line-del .diff-content {
   color: var(--fg);
@@ -211,11 +246,11 @@
 
 /* 3. Línea añadida (panel derecho) */
 .diff-line-ins {
-  background: rgba(30, 215, 96, 0.12);
+  background: var(--diff-ins-bg);
 }
 .diff-line-ins .diff-gutter {
-  background: rgba(30, 215, 96, 0.22);
-  color: #1ed760;
+  background: var(--diff-ins-gutter);
+  color: var(--diff-ins);
 }
 .diff-line-ins .diff-content {
   color: var(--fg);
@@ -223,27 +258,27 @@
 
 /* 4. Línea modificada (fondo tenue en ambos lados) */
 .diff-line-mod-izq {
-  background: rgba(255, 100, 100, 0.08);
+  background: var(--diff-mod-del-bg);
 }
 .diff-line-mod-izq .diff-gutter {
-  background: rgba(255, 100, 100, 0.16);
-  color: #ff6464;
+  background: var(--diff-mod-del-gutter);
+  color: var(--diff-mod-del);
 }
 
 .diff-line-mod-der {
-  background: rgba(30, 215, 96, 0.08);
+  background: var(--diff-mod-ins-bg);
 }
 .diff-line-mod-der .diff-gutter {
-  background: rgba(30, 215, 96, 0.16);
-  color: #20e065;
+  background: var(--diff-mod-ins-gutter);
+  color: var(--diff-mod-ins);
 }
 
 /* 5. Línea padding (hueco vacío para alinear líneas) */
 .diff-line-pad {
-  background: rgba(128, 128, 128, 0.04);
+  background: rgba(var(--accent-rgb), 0.03);
 }
 .diff-line-pad .diff-gutter {
-  background: rgba(128, 128, 128, 0.06);
+  background: rgba(var(--accent-rgb), 0.06);
   color: transparent;
 }
 .diff-line-pad .diff-content {
@@ -253,31 +288,31 @@
 /* Marcas de caracteres en Nivel 2 */
 /* Eliminado puro (rojo + subrayado) */
 .diff-char-del {
-  background: rgba(255, 60, 90, 0.35);
+  background: var(--diff-del-char);
   text-decoration: underline;
-  text-decoration-color: #ff3c5a;
+  text-decoration-color: var(--diff-del);
   border-radius: 2px;
 }
 
 /* Añadido puro (verde + subrayado) */
 .diff-char-ins {
-  background: rgba(30, 215, 96, 0.35);
+  background: var(--diff-ins-char);
   text-decoration: underline;
-  text-decoration-color: #1ed760;
+  text-decoration-color: var(--diff-ins);
   border-radius: 2px;
 }
 
-/* Modificado izquierda (tono rojo más suave + subrayado ondulado o discontinuo) */
+/* Modificado izquierda (tono rojo más suave + subrayado discontinuo) */
 .diff-char-mod-del {
-  background: rgba(255, 80, 120, 0.28);
-  text-decoration: underline dashed #ff4766 2px;
+  background: var(--diff-mod-del-char);
+  text-decoration: underline dashed var(--diff-mod-del) 2px;
   border-radius: 2px;
 }
 
-/* Modificado derecha (tono verde más suave + subrayado ondulado o discontinuo) */
+/* Modificado derecha (tono verde más suave + subrayado discontinuo) */
 .diff-char-mod-ins {
-  background: rgba(30, 225, 110, 0.28);
-  text-decoration: underline dashed #1ed760 2px;
+  background: var(--diff-mod-ins-char);
+  text-decoration: underline dashed var(--diff-mod-ins) 2px;
   border-radius: 2px;
 }
 
@@ -293,8 +328,8 @@
   font-size: 0.68rem;
   padding: 1px 4px;
   border-radius: 4px;
-  background: rgba(255, 180, 0, 0.2);
-  color: #ffb400;
+  background: var(--hud-warn-bg);
+  color: var(--accent-warn);
   margin-left: 6px;
   vertical-align: middle;
 }
@@ -309,7 +344,7 @@
   padding: 12px 18px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: var(--radio-card);
   margin-bottom: 28px;
 }
 
@@ -330,20 +365,20 @@
 }
 
 .muestra-del {
-  background: rgba(255, 60, 90, 0.4);
-  border-color: #ff3c5a;
+  background: var(--diff-del-char);
+  border-color: var(--diff-del);
 }
 .muestra-ins {
-  background: rgba(30, 215, 96, 0.4);
-  border-color: #1ed760;
+  background: var(--diff-ins-char);
+  border-color: var(--diff-ins);
 }
 .muestra-mod-del {
-  background: rgba(255, 80, 120, 0.28);
-  border-bottom: 2px dashed #ff4766;
+  background: var(--diff-mod-del-char);
+  border-bottom: 2px dashed var(--diff-mod-del);
 }
 .muestra-mod-ins {
-  background: rgba(30, 225, 110, 0.28);
-  border-bottom: 2px dashed #1ed760;
+  background: var(--diff-mod-ins-char);
+  border-bottom: 2px dashed var(--diff-mod-ins);
 }
 
 /* Bloque de Estadísticas */
@@ -354,23 +389,27 @@
   margin-bottom: 40px;
 }
 
-.kpi-card-diff.del::before { background: #ff3c5a; }
-.kpi-card-diff.ins::before { background: #1ed760; }
-.kpi-card-diff.mod::before { background: #ffb400; }
-.kpi-card-diff.similitud::before { background: var(--accent); }
+#banner-identicos {
+  justify-content: center;
+}
+
+.metrica-tile.del::before { background: var(--diff-del); }
+.metrica-tile.ins::before { background: var(--diff-ins); }
+.metrica-tile.mod::before { background: var(--accent-warn); }
+.metrica-tile.similitud::before { background: var(--accent); }
 
 /* Tabla comparativa de composición */
 .tabla-composicion-wrapper {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: var(--radio-card);
   overflow: hidden;
 }
 
 .tabla-composicion-header {
   padding: 14px 18px;
   border-bottom: 1px solid var(--card-border);
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--diff-surface-sutil);
 }
 
 .tabla-composicion-header h3 {
@@ -400,7 +439,7 @@
 }
 
 .tabla-composicion th {
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--diff-surface-sutil);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -413,7 +452,7 @@
 }
 
 .tabla-composicion tbody tr:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--diff-surface-sutil);
 }
 
 .col-num {
@@ -422,12 +461,12 @@
 }
 
 .delta-positivo {
-  color: #1ed760;
+  color: var(--diff-ins);
   font-weight: 700;
 }
 
 .delta-negativo {
-  color: #ff3c5a;
+  color: var(--diff-del);
   font-weight: 700;
 }
 

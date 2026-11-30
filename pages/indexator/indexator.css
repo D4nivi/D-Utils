@@ -21,9 +21,9 @@ main {
   gap: 16px;
   flex-wrap: wrap;
   padding: 14px 16px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: var(--radio-borde, 8px);
+  border-radius: var(--radio-card);
 }
 
 .preset-selector-grupo {
@@ -69,13 +69,6 @@ main {
 .input-numero:focus {
   border-color: var(--accent);
   box-shadow: 0 0 8px var(--accent-glow);
-}
-
-/* Aviso de delimitador '---' */
-.aviso-icono {
-  color: var(--accent-warn);
-  font-size: 1.1rem;
-  flex-shrink: 0;
 }
 
 /* =========================================================

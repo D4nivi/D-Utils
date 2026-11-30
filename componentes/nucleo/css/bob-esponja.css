@@ -91,17 +91,12 @@ body::before {
 }
 
 /* ---------- Contenedores, tarjetas y estética dibujada ---------- */
-.hero,
 .panel-controles,
 .search-wrapper,
-.categoria-seccion,
-.simbolos-controles,
 .editor-contenedor,
 .dutils-dropzone,
 .modal-card,
-.ruleta-modal-card,
 .metrica-tile,
-.kpi-card-diff,
 #vacio,
 .estado-vacio {
   border-width: var(--card-border-width, 2.5px);
@@ -110,12 +105,7 @@ body::before {
   box-shadow: var(--sombra-card);
 }
 
-.hero::after,
-.card-accent-top::before,
-.panel-hero::before,
-.ruleta-panel-datos::before,
-.ruleta-panel-ruleta::before,
-.simbolos-controles::before {
+.card-accent-top::before {
   height: 5px;
   background: repeating-linear-gradient(
     90deg,
@@ -293,7 +283,7 @@ button.sec:hover:not(:disabled),
 /* 2. Botones Primarios -> Estampado de Piña (orden posterior para ganar a .btn-tactico) */
 .btn-tactico-primario,
 .btn-tactico.btn-primario,
-:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic)) {
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic)) {
   background: var(--bob-patron-pina);
   color: #1f1204;
   border: 2.5px solid var(--bob-tinta);
@@ -306,7 +296,7 @@ button.sec:hover:not(:disabled),
 
 .btn-tactico-primario:hover:not(:disabled),
 .btn-tactico.btn-primario:hover:not(:disabled),
-:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled)) {
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled)) {
   background: var(--bob-patron-esponja);
   color: #1f1204;
   border-color: var(--bob-tinta);
@@ -328,7 +318,6 @@ button.sec:hover:not(:disabled),
 .btn-funcion.activo,
 .btn-opcion.activo,
 .btn-segmento.activo,
-.btn-tab-modo.activo,
 .sound-btn.active {
   background: var(--bob-patron-cielo);
   color: #0b2239;
@@ -340,13 +329,11 @@ button.sec:hover:not(:disabled),
 :root[data-bob-momento="noche"] .btn-funcion.activo,
 :root[data-bob-momento="noche"] .btn-opcion.activo,
 :root[data-bob-momento="noche"] .btn-segmento.activo,
-:root[data-bob-momento="noche"] .btn-tab-modo.activo,
 :root[data-bob-momento="noche"] .sound-btn.active {
   color: #fff7d6;
 }
 
-.selector-segmentado,
-.slider-modo-container {
+.selector-segmentado {
   background: var(--card);
   border: 2px solid var(--bob-tinta);
   box-shadow: 2px 3px 0 var(--bob-tinta);

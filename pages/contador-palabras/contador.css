@@ -4,8 +4,6 @@
 
 main {
   max-width: 1540px;
-  margin: 0 auto;
-  padding: 10px 28px 64px;
 }
 
 /* Grid principal de dos columnas */
@@ -108,7 +106,6 @@ main {
 }
 
 .grid-metricas {
-  display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
@@ -135,9 +132,9 @@ main {
 }
 
 .tiempo-tile {
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radio-card);
   padding: 14px;
   display: flex;
   gap: 12px;
@@ -212,9 +209,9 @@ main {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radio-borde);
   font-size: 0.85rem;
   overflow: hidden;
   gap: 12px;

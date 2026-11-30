@@ -44,26 +44,9 @@
   }
 
   function notificar(mensaje, tipo) {
-    var tipoFinal = tipo || "info";
-    var idCont = "dutils-toast-container";
-    var cont = $(idCont);
-    if (!cont) {
-      cont = document.createElement("div");
-      cont.id = idCont;
-      cont.className = "dutils-toast-container";
-      document.body.appendChild(cont);
+    if (global.DUtilsToast && global.DUtilsToast.mostrar) {
+      global.DUtilsToast.mostrar(mensaje, tipo, 3400);
     }
-    var toast = document.createElement("div");
-    toast.className = "hud-toast toast-" + tipoFinal;
-    toast.setAttribute("role", "alert");
-    toast.textContent = mensaje;
-    cont.appendChild(toast);
-    setTimeout(function () {
-      toast.classList.add("toast-salida");
-      setTimeout(function () {
-        if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 280);
-    }, 3400);
   }
 
   function mostrarError(msg) {

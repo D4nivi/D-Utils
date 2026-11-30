@@ -3,17 +3,6 @@
    Reutiliza primitivas de tactico-ui.css y variables de temas.css
    ========================================================= */
 
-.oculto {
-  display: none !important;
-}
-
-.rv-meta-badges {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .rv-panel-carga {
   margin-bottom: 18px;
 }
@@ -22,35 +11,11 @@
 #aviso-error,
 #aviso-info {
   margin-bottom: 18px;
-  background: var(--card);
-  color: var(--fg);
-  border-width: var(--card-border-width, 2.5px);
-  border-style: solid;
-  border-radius: var(--radio-card, 18px);
-  box-shadow: var(--sombra-card);
-  font-weight: 600;
-}
-
-#aviso-error {
-  border-color: var(--error);
-}
-
-#aviso-error .aviso-icono {
-  color: var(--error);
-  font-size: 1.1rem;
-  flex-shrink: 0;
 }
 
 #aviso-info,
 #aviso-protocolo {
   border-color: var(--accent-warn);
-}
-
-#aviso-info .aviso-icono,
-#aviso-protocolo .aviso-icono {
-  color: var(--accent-warn);
-  font-size: 1.1rem;
-  flex-shrink: 0;
 }
 
 #panel-editor,
@@ -64,12 +29,6 @@
   grid-template-columns: minmax(300px, 1.2fr) minmax(290px, 0.95fr);
   gap: 22px;
   align-items: start;
-}
-
-@media (max-width: 900px) {
-  .rv-editor-layout {
-    grid-template-columns: 1fr;
-  }
 }
 
 .rv-col-preview,
@@ -109,12 +68,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-@media (max-width: 600px) {
-  .rv-video-marco {
-    height: 250px;
-  }
 }
 
 .rv-video-marco video {
@@ -473,12 +426,6 @@
   align-items: center;
 }
 
-@media (max-width: 440px) {
-  .rv-ms-inputs {
-    grid-template-columns: 1fr;
-  }
-}
-
 .rv-input-tiempo,
 .rv-input-seg {
   width: 100%;
@@ -529,35 +476,11 @@
   gap: 5px;
 }
 
-@media (max-width: 480px) {
-  .rv-ms-pasos {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.btn-tactico-sm {
-  padding: 6px 12px;
-  font-size: 0.78rem;
-}
-
-.btn-tactico-xs {
-  padding: 5px 6px;
-  font-size: 0.72rem;
-  font-family: var(--fuente-mono);
-  white-space: nowrap;
-}
-
 /* ---------- Controles de giro ---------- */
 .rv-giro-botones {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-}
-
-@media (max-width: 460px) {
-  .rv-giro-botones {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* ---------- Selector de formato y MP3 ---------- */
@@ -709,4 +632,31 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 12px;
+}
+
+/* ---------- Responsive consolidado ---------- */
+@media (max-width: 900px) {
+  .rv-editor-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .rv-video-marco {
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rv-ms-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .rv-ms-pasos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .rv-giro-botones {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

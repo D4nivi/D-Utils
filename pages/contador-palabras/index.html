@@ -18,7 +18,7 @@
   <nav><a href="../../index.html">← Volver al inicio</a></nav>
 
   <div class="meta-header">
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div class="meta-header-badges">
       <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
     </div>
   </div>
@@ -72,7 +72,7 @@
     <!-- Columna Derecha: Panel de métricas organizado y alineado horizontalmente -->
     <div class="col-metricas">
       <!-- 1. KPI Hero Principal: Palabras -->
-      <div class="panel-card panel-hero">
+      <div class="panel-card panel-hero card-accent-top">
         <div class="hero-header">
           <span class="hero-etiqueta">Palabras</span>
         </div>
@@ -157,7 +157,7 @@
         </div>
 
         <div class="lista-claves" id="lista-claves" role="region" aria-live="polite">
-          <div class="vacio-box">Escribe o pega texto para ver la densidad léxica</div>
+          <div class="estado-vacio">Escribe o pega texto para ver la densidad léxica</div>
         </div>
       </div>
     </div>
@@ -244,9 +244,9 @@
   function renderizarClaves(claves, numPalabras) {
     if (!claves || claves.length === 0) {
       if (numPalabras === 0) {
-        listaClaves.innerHTML = '<div class="vacio-box">Escribe o pega texto para ver la densidad léxica</div>';
+        listaClaves.innerHTML = '<div class="estado-vacio">Escribe o pega texto para ver la densidad léxica</div>';
       } else {
-        listaClaves.innerHTML = '<div class="vacio-box">No se encontraron términos que coincidan con los filtros</div>';
+        listaClaves.innerHTML = '<div class="estado-vacio">No se encontraron términos que coincidan con los filtros</div>';
       }
       return;
     }

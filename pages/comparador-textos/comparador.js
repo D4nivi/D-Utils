@@ -239,7 +239,7 @@
 
     // 1. Banner de idénticos: solo visible si los textos son iguales y no vacíos
     if (bannerIdenticosEl) {
-      bannerIdenticosEl.classList.toggle("visible", sonIguales);
+      bannerIdenticosEl.classList.toggle("oculto", !sonIguales);
     }
 
     // 2. Control de visibilidad de todo el bloque inferior (paneles diff, leyenda y resumen)

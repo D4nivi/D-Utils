@@ -372,22 +372,13 @@
   line-height: 1.4;
 }
 
-/* ---------- Borde Neón Superior Decorativo ---------- */
-.card-accent-top,
-.panel-hero,
-.ruleta-panel-datos,
-.ruleta-panel-ruleta,
-.simbolos-controles,
-.kpi-card-diff {
+/* ---------- Borde Superior Decorativo ---------- */
+.card-accent-top {
   position: relative;
   overflow: hidden;
 }
 
-.card-accent-top::before,
-.panel-hero::before,
-.ruleta-panel-datos::before,
-.ruleta-panel-ruleta::before,
-.simbolos-controles::before {
+.card-accent-top::before {
   content: "";
   position: absolute;
   top: 0;
@@ -398,8 +389,7 @@
 }
 
 /* ---------- Conmutador / Selector Segmentado de Modos ---------- */
-.selector-segmentado,
-.slider-modo-container {
+.selector-segmentado {
   display: inline-flex;
   align-items: center;
   background: rgba(0, 0, 0, 0.2);
@@ -410,8 +400,7 @@
   user-select: none;
 }
 
-.btn-segmento,
-.btn-tab-modo {
+.btn-segmento {
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -430,23 +419,18 @@
   transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
 
-.btn-segmento:hover:not(.activo),
-.btn-tab-modo:hover:not(.activo) {
+.btn-segmento:hover:not(.activo) {
   color: var(--fg);
 }
 
-.btn-segmento.activo,
-.btn-tab-modo.activo {
+.btn-segmento.activo {
   background: var(--accent);
   color: var(--on-accent, #050b14);
   box-shadow: 0 0 10px var(--accent-glow);
 }
 
 /* ---------- Avisos y Banners Tácticos ---------- */
-.aviso-tactico,
-.aviso-protocolo,
-.aviso-separador,
-.banner-identicos {
+.aviso-tactico {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -459,16 +443,13 @@
   box-sizing: border-box;
 }
 
-.aviso-tactico.aviso-warn,
-.aviso-protocolo,
-.aviso-separador {
+.aviso-tactico.aviso-warn {
   background: rgba(255, 184, 0, 0.1);
   border: 1px solid var(--accent-warn);
   color: var(--fg);
 }
 
-.aviso-tactico.aviso-warn strong,
-.aviso-protocolo strong {
+.aviso-tactico.aviso-warn strong {
   color: var(--accent-warn);
 }
 
@@ -495,6 +476,13 @@
   color: var(--accent-sec);
 }
 
+.aviso-tactico.aviso-ok {
+  background: var(--hud-ok-bg);
+  border: 1px solid var(--hud-ok-border);
+  color: var(--accent-ok);
+  font-weight: 700;
+}
+
 .aviso-icono {
   color: var(--accent-warn);
   flex-shrink: 0;
@@ -517,31 +505,18 @@
   to { transform: rotate(360deg); }
 }
 
-.banner-identicos {
-  background: rgba(30, 215, 96, 0.12);
-  border: 1px solid rgba(30, 215, 96, 0.4);
-  color: #1ed760;
-  font-weight: 700;
-  justify-content: center;
-}
-
-.aviso-tactico.oculto,
-.aviso-protocolo.oculto,
-.aviso-separador.oculto,
-.banner-identicos:not(.visible) {
+.aviso-tactico.oculto {
   display: none !important;
 }
 
 /* ---------- Módulos y Tiles de Métricas / KPI ---------- */
-.grid-metricas,
-.kpi-row-diff {
+.grid-metricas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
 }
 
-.metrica-tile,
-.kpi-card-diff {
+.metrica-tile {
   background: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -557,8 +532,7 @@
   background: rgba(var(--accent-rgb), 0.03);
 }
 
-.metrica-nombre,
-.kpi-etiqueta-diff {
+.metrica-nombre {
   font-size: 0.8rem;
   color: var(--muted);
   font-weight: 500;
@@ -566,8 +540,7 @@
   letter-spacing: 0.02em;
 }
 
-.metrica-valor,
-.kpi-valor-diff {
+.metrica-valor {
   font-family: var(--fuente-mono);
   font-size: 1.5rem;
   font-weight: 800;
@@ -577,8 +550,7 @@
 }
 
 /* ---------- Estados Vacíos (Empty States) ---------- */
-.estado-vacio,
-.vacio-box {
+.estado-vacio {
   display: flex;
   flex-direction: column;
   align-items: center;

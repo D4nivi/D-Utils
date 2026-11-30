@@ -255,7 +255,7 @@
       d.querySelector(".n").textContent = cfg.titulo;
       d.querySelector(".m").textContent = cfg.error;
     } else {
-      d.innerHTML = '<div class="th"><img alt=""></div><div class="n"></div><div class="m"></div><a download>Descargar</a>';
+      d.innerHTML = '<div class="th patron-ajedrez"><img alt=""></div><div class="n"></div><div class="m"></div><a download>Descargar</a>';
       d.querySelector("img").src = cfg.url;
       d.querySelector(".n").textContent = cfg.nombre;
       d.querySelector(".m").textContent = cfg.w + "×" + cfg.h + " · " + window.DUtilsUtil.formatearTamano(cfg.bytes, { decimalesMB: 1 });

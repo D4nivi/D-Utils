@@ -216,3 +216,13 @@ main {
 .ocr-salida-host {
   margin-top: 24px;
 }
+
+.ocr-margen-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocr-input-margen {
+  max-width: 110px;
+}

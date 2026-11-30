@@ -85,7 +85,7 @@
     </div>
 
     <!-- CONTENEDOR DE RESULTADOS Y RESUMEN (oculto si están vacíos o si son idénticos) -->
-    <div id="seccion-resultados-diff" style="display: none;">
+    <div id="seccion-resultados-diff" class="oculto">
       <!-- FILA 2 (RESULTADO): Dos paneles de solo lectura con scroll sincronizado -->
       <section class="grid-paneles-comparador" aria-label="Paneles de resultados con diferencias">
         <!-- Resultado Izquierdo: Original con marcas rojas (Eliminado / Modificado) -->
@@ -135,7 +135,7 @@
       <section class="seccion-estadisticas" aria-label="Estadísticas de diferencias y composición">
         <!-- Resumen de diferencias -->
         <div>
-          <h2 style="font-size: 1.1rem; margin-bottom: 12px; font-family: var(--fuente-mono);">
+          <h2 class="titulo-resumen-diff">
             Resumen de diferencias detectadas
           </h2>
           <div class="grid-metricas" role="region" aria-live="polite">
@@ -177,7 +177,7 @@
             <p>Calculado sobre el texto original sin alterar, desglosado mediante propiedades y categorías Unicode
               oficiales.</p>
           </div>
-          <div style="overflow-x: auto;">
+          <div class="tabla-composicion-scroll">
             <table class="tabla-composicion" aria-label="Tabla de composición métrica de ambos textos">
               <thead>
                 <tr>

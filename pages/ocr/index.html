@@ -40,13 +40,13 @@
   <div id="drop"></div>
 
   <!-- Cola de imágenes seleccionadas -->
-  <div id="cola-imagenes" style="display: none;">
+  <div id="cola-imagenes" class="oculto">
     <div class="ocr-cola-cabecera">
       <div class="ocr-cola-titulo">
-        <span class="hud-badge hud-badge-mini">COLA</span>
+        <span class="hud-badge hud-badge-tag">COLA</span>
         <span id="contador-cola">0 imágenes</span>
       </div>
-      <button type="button" id="btn-limpiar-cola" class="btn btn-peligro" style="padding: 6px 14px; font-size: 0.775rem;">Limpiar cola</button>
+      <button type="button" id="btn-limpiar-cola" class="btn btn-sm btn-peligro">Limpiar cola</button>
     </div>
     <div id="galeria-imagenes" class="ocr-galeria"></div>
   </div>
@@ -130,8 +130,8 @@
           <span class="opcion-nombre">MARGEN PERIMETRAL BLANCO</span>
           <span class="meta-code">PX</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <input type="number" id="input-margen" class="select-ui" min="0" max="100" value="20" style="max-width: 110px;">
+        <div class="ocr-margen-control">
+          <input type="number" id="input-margen" class="select-ui ocr-input-margen" min="0" max="100" value="20">
           <span class="opcion-desc">Evita errores de detección cuando el texto toca los bordes exteriores.</span>
         </div>
       </div>
@@ -140,7 +140,7 @@
     <!-- 4. Pie del panel con botón de procesar abajo a la derecha -->
     <div class="panel-controles-pie">
       <div class="panel-acciones-derecha">
-        <button type="button" id="btn-cancelar" class="btn btn-peligro" style="display: none;">
+        <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
           <span>Cancelar</span>
         </button>
         <button type="button" id="btn-procesar" class="btn btn-primario" disabled>

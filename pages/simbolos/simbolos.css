@@ -249,8 +249,3 @@
     /* en móviles se usa el toast inferior */
   }
 }
-
-/* ---------- Estado Vacío de Búsqueda ---------- */
-#estado-vacio .btn {
-  margin-top: 18px;
-}

@@ -280,16 +280,16 @@
 
     if (nuevoModo === "avanzado") {
       sincronizarModoNormalAAvanzado();
-      els.wrapModoNormal.style.display = "none";
-      els.wrapModoAvanzado.style.display = "flex";
+      els.wrapModoNormal.classList.add("oculto");
+      els.wrapModoAvanzado.classList.remove("oculto");
       els.btnModoNormal.classList.remove("activo");
       els.btnModoNormal.setAttribute("aria-selected", "false");
       els.btnModoAvanzado.classList.add("activo");
       els.btnModoAvanzado.setAttribute("aria-selected", "true");
     } else {
       sincronizarModoAvanzadoANormal();
-      els.wrapModoAvanzado.style.display = "none";
-      els.wrapModoNormal.style.display = "flex";
+      els.wrapModoAvanzado.classList.add("oculto");
+      els.wrapModoNormal.classList.remove("oculto");
       els.btnModoAvanzado.classList.remove("activo");
       els.btnModoAvanzado.setAttribute("aria-selected", "false");
       els.btnModoNormal.classList.add("activo");

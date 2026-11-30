@@ -208,20 +208,25 @@
 
     var lineasIndice = ["# Índice de contenidos"];
     var lineasSalida = [];
+    var dentroBloqueCodigo = false;
 
     for (var idx = 0; idx < lineasCrudas.length; idx++) {
       var linea = lineasCrudas[idx];
-      if (linea.startsWith("##")) {
+
+      var cantComillasInv = (linea.match(/`/g) || []).length;
+      if (linea.startsWith("```") && cantComillasInv % 2 !== 0) {
+        dentroBloqueCodigo = !dentroBloqueCodigo;
+      }
+
+      if (linea.startsWith("##") && !dentroBloqueCodigo) {
         var coincAlmohadillas = linea.match(/^#+/);
         var nivel = coincAlmohadillas ? coincAlmohadillas[0].length : 0;
         var profundidad = nivel - 2;
 
         var tituloCrudo = linea.length > nivel + 1 ? linea.slice(nivel + 1) : "";
         var titulo = tituloCrudo.replace(/\s+$/, "");
-        var tituloFormateado = titulo.replace(/ /g, "%20");
 
-        var tabs = "\t".repeat(Math.max(0, profundidad));
-        lineasIndice.push(tabs + "- [" + titulo + "](#" + tituloFormateado + ")");
+        lineasIndice.push(construirEnlaceIndice(profundidad, titulo, [], false));
       }
       lineasSalida.push(linea);
     }

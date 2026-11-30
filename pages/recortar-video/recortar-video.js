@@ -1013,10 +1013,6 @@
   }
 
   function inicializar() {
-    if (window.DUtilsFooter && typeof window.DUtilsFooter.montar === "function") {
-      window.DUtilsFooter.montar("#footer-host");
-    }
-
     if (window.location && window.location.protocol === "file:") {
       var avisoProto = $("aviso-protocolo");
       if (avisoProto) avisoProto.classList.remove("oculto");

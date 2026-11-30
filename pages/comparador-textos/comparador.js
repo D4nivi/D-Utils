@@ -241,7 +241,7 @@
 
     // 2. Control de visibilidad de todo el bloque inferior (paneles diff, leyenda y resumen)
     if (seccionResultadosDiffEl) {
-      seccionResultadosDiffEl.style.display = hayDiferencias ? "block" : "none";
+      seccionResultadosDiffEl.classList.toggle("oculto", !hayDiferencias);
     }
 
     if (!hayDiferencias) {

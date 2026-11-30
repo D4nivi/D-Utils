@@ -274,13 +274,13 @@
     if (imgCaratula) {
       if (datos.caratula) {
         imgCaratula.src = datos.caratula;
-        imgCaratula.style.display = "block";
+        imgCaratula.classList.remove("oculto");
         imgCaratula.onerror = function () {
-          imgCaratula.style.display = "none";
+          imgCaratula.classList.add("oculto");
         };
       } else {
-        imgCaratula.src = "";
-        imgCaratula.style.display = "none";
+        imgCaratula.removeAttribute("src");
+        imgCaratula.classList.add("oculto");
       }
     }
 

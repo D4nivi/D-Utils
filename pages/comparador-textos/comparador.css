@@ -471,3 +471,13 @@
 .delta-cero {
   color: var(--muted);
 }
+
+.titulo-resumen-diff {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  font-family: var(--fuente-mono);
+}
+
+.tabla-composicion-scroll {
+  overflow-x: auto;
+}

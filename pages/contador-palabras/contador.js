@@ -196,47 +196,16 @@
     var palabrasClave = [];
 
     if (palabras > 0) {
-      var frecuencias = new Map();
-
-      if (modoClaves === "unigrama") {
-        for (var i = 0; i < tokens.length; i++) {
-          var termino = tokens[i].toLowerCase();
-          if (!/[\p{L}]/u.test(termino)) {
-            continue; // Ignora tokens exclusivamente numéricos como palabras clave
-          }
-          if (filtrar && (esStopword(termino) || termino.length < 2)) {
-            continue;
-          }
-          frecuencias.set(termino, (frecuencias.get(termino) || 0) + 1);
-        }
-        palabrasClave = resumirFrecuencias(frecuencias, palabras);
-      } else {
-        // Bigramas respetando límites de cláusula / puntuación
-        var clausulas = txt.split(/(?:[\.!\?…]+|[\r\n]+|[;:]+)/g);
-        var baseTotalBigramas = Math.max(1, palabras - 1);
-
-        for (var c = 0; c < clausulas.length; c++) {
-          var tokensClausula = clausulas[c].match(regexPalabras);
-          if (!tokensClausula || tokensClausula.length < 2) continue;
-
-          for (var j = 0; j < tokensClausula.length - 1; j++) {
-            var p1 = tokensClausula[j].toLowerCase();
-            var p2 = tokensClausula[j + 1].toLowerCase();
-
-            if (!/[\p{L}]/u.test(p1) || !/[\p{L}]/u.test(p2)) {
-              continue; // Excluye combinaciones con números puros
-            }
-
-            if (filtrar && (esStopword(p1) || esStopword(p2) || p1.length < 2 || p2.length < 2)) {
-              continue;
-            }
-
-            var bigrama = p1 + " " + p2;
-            frecuencias.set(bigrama, (frecuencias.get(bigrama) || 0) + 1);
-          }
-        }
-        palabrasClave = resumirFrecuencias(frecuencias, baseTotalBigramas);
-      }
+      var esUnigrama = modoClaves === "unigrama";
+      var tamanoNgrama = esUnigrama ? 1 : 2;
+      var gruposTokens = esUnigrama
+        ? [tokens]
+        : txt.split(/(?:[\.!\?…]+|[\r\n]+|[;:]+)/g).map(function (c) {
+          return c.match(regexPalabras) || [];
+        });
+      var denominador = esUnigrama ? palabras : Math.max(1, palabras - 1);
+      var frecuencias = contarNgramas(gruposTokens, tamanoNgrama, filtrar);
+      palabrasClave = resumirFrecuencias(frecuencias, denominador);
     }
 
     return {
@@ -252,6 +221,40 @@
       tiempoHabla: tiempoHabla,
       palabrasClave: palabrasClave
     };
+  }
+
+  function contarNgramas(gruposTokens, tamano, filtrar) {
+    var frecuencias = new Map();
+
+    for (var g = 0; g < gruposTokens.length; g++) {
+      var grupo = gruposTokens[g];
+      if (!grupo || grupo.length < tamano) continue;
+
+      for (var i = 0; i <= grupo.length - tamano; i++) {
+        var partes = [];
+        var valido = true;
+
+        for (var k = 0; k < tamano; k++) {
+          var token = grupo[i + k].toLowerCase();
+          if (!/[\p{L}]/u.test(token)) {
+            valido = false; // Ignora tokens exclusivamente numéricos
+            break;
+          }
+          if (filtrar && (esStopword(token) || token.length < 2)) {
+            valido = false;
+            break;
+          }
+          partes.push(token);
+        }
+
+        if (valido) {
+          var ngrama = partes.join(" ");
+          frecuencias.set(ngrama, (frecuencias.get(ngrama) || 0) + 1);
+        }
+      }
+    }
+
+    return frecuencias;
   }
 
   function resumirFrecuencias(frecuencias, denominador) {

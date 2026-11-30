@@ -114,3 +114,7 @@ main textarea {
 .item.err .m {
   color: var(--error);
 }
+
+.urls-acciones {
+  margin-top: 8px;
+}

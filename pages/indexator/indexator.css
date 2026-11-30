@@ -140,3 +140,8 @@ main {
   font-size: 0.8rem;
   color: var(--accent-ok);
 }
+
+.variable-control .select-ui {
+  width: 100%;
+  min-width: auto;
+}

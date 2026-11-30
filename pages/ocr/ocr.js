@@ -178,12 +178,12 @@
      */
     function actualizarGaleria() {
       if (estado.imagenes.length === 0) {
-        if (elCola) elCola.style.display = "none";
+        if (elCola) elCola.classList.add("oculto");
         if (btnProcesar) btnProcesar.disabled = true;
         return;
       }
 
-      if (elCola) elCola.style.display = "block";
+      if (elCola) elCola.classList.remove("oculto");
       if (elContadorCola) {
         var n = estado.imagenes.length;
         elContadorCola.textContent = n + (n === 1 ? " imagen en cola" : " imágenes en cola");
@@ -465,7 +465,7 @@
       estado.procesando = false;
       if (elProgresoPanel) elProgresoPanel.classList.add("oculto");
       if (btnProcesar) btnProcesar.disabled = false;
-      if (btnCancelar) btnCancelar.style.display = "none";
+      if (btnCancelar) btnCancelar.classList.add("oculto");
       if (bloqueSalida) {
         bloqueSalida.mostrarToast("Proceso cancelado", false);
       }
@@ -491,7 +491,7 @@
       estado.procesando = true;
       estado.cancelarSolicitado = false;
       if (btnProcesar) btnProcesar.disabled = true;
-      if (btnCancelar) btnCancelar.style.display = "inline-flex";
+      if (btnCancelar) btnCancelar.classList.remove("oculto");
       if (elProgresoPanel) elProgresoPanel.classList.remove("oculto");
 
       iniciarTemporizador();
@@ -593,7 +593,7 @@
         detenerTemporizador();
         estado.procesando = false;
         if (btnProcesar) btnProcesar.disabled = false;
-        if (btnCancelar) btnCancelar.style.display = "none";
+        if (btnCancelar) btnCancelar.classList.add("oculto");
         setTimeout(function () {
           if (!estado.procesando && elProgresoPanel) {
             elProgresoPanel.classList.add("oculto");

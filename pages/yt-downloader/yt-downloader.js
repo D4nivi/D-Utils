@@ -1303,26 +1303,11 @@
     mostrarError("");
   }
 
-  async function leerPortapapeles() {
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      try {
-        return (await navigator.clipboard.readText() || "").trim();
-      } catch (e) {
-        return "";
-      }
-    }
-    return "";
-  }
-
   // ---------- Inicialización de eventos ----------
 
   function inicializar() {
     inicializarIconos();
     inicializarConfigServidor();
-
-    if (global.DUtilsFooter && global.DUtilsFooter.montar) {
-      global.DUtilsFooter.montar("#footer-host");
-    }
 
     // Tabs de modo Vídeos / Playlist
     var tabsModo = document.querySelectorAll("#selector-modo .btn-segmento");
@@ -1334,7 +1319,7 @@
 
     // Modo Vídeos
     $("btn-pegar-videos").addEventListener("click", async function () {
-      var txt = await leerPortapapeles();
+      var txt = await global.DUtilsUtil.leerPortapapeles();
       if (!txt) {
         notificar("No se pudo leer el portapapeles. Pega con Ctrl+V.", "warn");
         $("input-urls-videos").focus();
@@ -1377,7 +1362,7 @@
     });
 
     $("btn-pegar-playlist").addEventListener("click", async function () {
-      var txt = await leerPortapapeles();
+      var txt = await global.DUtilsUtil.leerPortapapeles();
       if (!txt) {
         notificar("No se pudo leer el portapapeles. Pega con Ctrl+V.", "warn");
         $("input-url-playlist").focus();

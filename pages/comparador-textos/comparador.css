@@ -115,13 +115,11 @@
   display: inline-flex;
 }
 
-.spinner-tactico {
+.indicador-calculando .spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: dutils-girar 0.6s linear infinite;
+  border-width: 2px;
+  animation-duration: 0.6s;
 }
 
 /* Grid de paneles: Fila Superior (Entradas) y Fila Inferior (Resultados) */

@@ -190,7 +190,7 @@
   color: var(--accent);
 }
 
-.campo-tactico {
+.campo-control {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -198,7 +198,7 @@
   color: var(--muted);
 }
 
-.campo-tactico input[type="number"] {
+.campo-control input[type="number"] {
   width: 100%;
   padding: 8px 10px;
   background: var(--bg);
@@ -209,13 +209,13 @@
   font-size: 0.86rem;
 }
 
-.campo-tactico input[type="number"]:focus {
+.campo-control input[type="number"]:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
-.campo-tactico .select-tactico {
+.campo-control .select-ui {
   width: 100%;
   border-radius: var(--radio-borde, 16px);
 }
@@ -368,7 +368,7 @@
   line-height: 1.4;
 }
 
-.resultado-card .btn-tactico {
+.resultado-card .btn {
   width: 100%;
   text-decoration: none;
   margin-top: auto;

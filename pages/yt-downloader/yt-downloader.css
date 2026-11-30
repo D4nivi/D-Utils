@@ -4,7 +4,7 @@
    Usa exclusivamente variables CSS de temas.css / base.css
    ========================================================= */
 
-.aviso-tactico.aviso-warn.yt-aviso-estado {
+.aviso.aviso-warn.yt-aviso-estado {
   background: linear-gradient(var(--hud-warn-bg), var(--hud-warn-bg)), var(--card);
   border: var(--card-border-width, 2px) solid var(--hud-warn-border);
   box-shadow: var(--sombra-card);
@@ -12,7 +12,7 @@
   font-family: var(--fuente-legible);
 }
 
-.aviso-tactico.aviso-warn.yt-aviso-estado strong {
+.aviso.aviso-warn.yt-aviso-estado strong {
   color: var(--fg);
 }
 

@@ -14,7 +14,7 @@
     "auto", 1, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 99
   ];
 
-  // Paleta de colores vivos y contrastados estilo arcade / táctico
+  // Paleta de colores vivos y contrastados estilo arcade
   var PALETA_COLORES = [
     "#00f0ff", // Cian eléctrico
     "#ff2a85", // Neón magenta

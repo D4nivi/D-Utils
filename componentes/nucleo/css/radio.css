@@ -1,5 +1,5 @@
 /* =========================================================
-   D-Utils · Radio Táctica Integrada (Cyberpunk HUD)
+   D-Utils · Radio Integrada (HUD)
    Acompaña a componentes/nucleo/radio.js
    ========================================================= */
 
@@ -132,7 +132,7 @@
   max-width: 95px;
 }
 
-/* Botonera de control táctico */
+/* Botonera de control de radio */
 .radio-actions {
   display: inline-flex;
   align-items: center;
@@ -244,7 +244,7 @@
   pointer-events: none;
 }
 
-/* Slider cyberpunk */
+/* Control deslizante de volumen */
 .radio-slider {
   -webkit-appearance: none;
   appearance: none;

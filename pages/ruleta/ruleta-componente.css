@@ -43,7 +43,7 @@
   filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
 }
 
-/* Marcador Táctico Superior (Puntero fijo que apunta abajo hacia la rueda) */
+/* Marcador Superior (Puntero fijo que apunta abajo hacia la rueda) */
 .ruleta-marcador-top {
   position: absolute;
   top: -8px;

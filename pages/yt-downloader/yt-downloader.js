@@ -176,7 +176,7 @@
 
       var btnQuitar = document.createElement("button");
       btnQuitar.type = "button";
-      btnQuitar.className = "btn-tactico yt-chip-quitar";
+      btnQuitar.className = "btn yt-chip-quitar";
       btnQuitar.title = "Quitar vídeo de la cola";
       btnQuitar.setAttribute("aria-label", "Quitar " + item.videoId);
       btnQuitar.innerHTML = obtenerIcono("cerrar") || "✕";
@@ -742,7 +742,7 @@
       (function (desde, hasta) {
         var chip = document.createElement("button");
         chip.type = "button";
-        chip.className = "btn-tactico yt-chip-rango";
+        chip.className = "btn yt-chip-rango";
         if (estado.rangoDesde === desde && estado.rangoHasta === hasta) {
           chip.classList.add("activo");
         }
@@ -975,7 +975,7 @@
     colCtrl.className = "yt-fila-controles";
 
     var selFmt = document.createElement("select");
-    selFmt.className = "select-tactico yt-select-fmt-mini";
+    selFmt.className = "select-ui yt-select-fmt-mini";
     selFmt.setAttribute("aria-label", "Formato para " + item.titulo);
     [
       { v: "", t: "Global (" + estado.formatoLote.toUpperCase() + ")" },
@@ -990,7 +990,7 @@
     });
 
     var selCal = document.createElement("select");
-    selCal.className = "select-tactico yt-select-mini";
+    selCal.className = "select-ui yt-select-mini";
     selCal.setAttribute("aria-label", "Calidad para " + item.titulo);
 
     function poblarSelectCalidadFila() {
@@ -1059,7 +1059,7 @@
 
     var btnUno = document.createElement("button");
     btnUno.type = "button";
-    btnUno.className = "btn-tactico btn-tactico-sm";
+    btnUno.className = "btn btn-sm";
     btnUno.title = "Descargar solo este vídeo";
     btnUno.innerHTML = '<span class="btn-icono">' + obtenerIcono("descarga") + '</span><span>Descargar</span>';
     btnUno.addEventListener("click", function () {

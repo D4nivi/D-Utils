@@ -35,7 +35,7 @@
       servidor.</p>
 
     <!-- Banner informativo si se abre desde file:// -->
-    <div id="aviso-protocolo" class="aviso-tactico aviso-warn oculto" role="note">
+    <div id="aviso-protocolo" class="aviso aviso-warn oculto" role="note">
       <span class="aviso-icono" aria-hidden="true">⚠</span>
       <div>
         <strong>Aviso de seguridad del navegador:</strong> Estás abriendo esta página desde <code>file://</code>.
@@ -51,13 +51,13 @@
     </section>
 
     <!-- Aviso de error -->
-    <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+    <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
       <span class="aviso-icono" aria-hidden="true">⚠</span>
       <span id="aviso-error-texto"></span>
     </div>
 
     <!-- Aviso preventivo (tamaño grande, móvil, sin preview nativo) -->
-    <div id="aviso-info" class="aviso-tactico aviso-warn oculto" role="status">
+    <div id="aviso-info" class="aviso aviso-warn oculto" role="status">
       <span class="aviso-icono" aria-hidden="true">ℹ</span>
       <span id="aviso-info-texto"></span>
     </div>
@@ -72,7 +72,7 @@
               <span id="badge-archivo" class="hud-badge hud-badge-tag">VIDEO</span>
               <span id="info-origen" class="meta-code">0 × 0 px · 00:00.000 · 0 MB</span>
             </div>
-            <button type="button" id="btn-cambiar-video" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-cambiar-video" class="btn btn-sm">
               Cambiar vídeo
             </button>
           </div>
@@ -90,15 +90,15 @@
           <!-- Barra de reproducción sincronizada -->
           <div class="rv-transporte">
             <div class="rv-transporte-izq">
-              <button type="button" id="btn-ir-inicio-tramo" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+              <button type="button" id="btn-ir-inicio-tramo" class="btn btn-sm rv-btn-icono-solo"
                 title="Ir al inicio del tramo" aria-label="Ir al inicio del tramo">
                 <span class="btn-icono" id="ico-ir-inicio"></span>
               </button>
-              <button type="button" id="btn-play-pause" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+              <button type="button" id="btn-play-pause" class="btn btn-sm rv-btn-icono-solo"
                 title="Reproducir o pausar (Espacio)" aria-label="Reproducir">
                 <span class="btn-icono" id="ico-play-pause"></span>
               </button>
-              <button type="button" id="btn-ir-fin-tramo" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+              <button type="button" id="btn-ir-fin-tramo" class="btn btn-sm rv-btn-icono-solo"
                 title="Ir al final del tramo" aria-label="Ir al final del tramo">
                 <span class="btn-icono" id="ico-ir-fin"></span>
               </button>
@@ -116,7 +116,7 @@
                 <span class="btn-icono" id="ico-bucle"></span>
                 <span>Solo tramo</span>
               </label>
-              <button type="button" id="btn-silenciar" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+              <button type="button" id="btn-silenciar" class="btn btn-sm rv-btn-icono-solo"
                 title="Silenciar o activar sonido" aria-label="Silenciar o activar sonido">
                 <span class="btn-icono" id="ico-volumen"></span>
               </button>
@@ -152,17 +152,17 @@
             </div>
 
             <div class="rv-acciones-tramo">
-              <button type="button" id="btn-marcar-inicio" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-marcar-inicio" class="btn btn-sm"
                 title="Fijar el inicio del tramo en la posición actual (tecla I)">
                 <span class="btn-icono" id="ico-marcar-inicio"></span>
                 <span>Fijar inicio aquí</span>
               </button>
-              <button type="button" id="btn-marcar-fin" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-marcar-fin" class="btn btn-sm"
                 title="Fijar el fin del tramo en la posición actual (tecla O)">
                 <span class="btn-icono" id="ico-marcar-fin"></span>
                 <span>Fijar fin aquí</span>
               </button>
-              <button type="button" id="btn-reset-tramo" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-reset-tramo" class="btn btn-sm"
                 title="Restablecer al vídeo completo">
                 <span class="btn-icono" id="ico-reset-tramo"></span>
                 <span>Todo el vídeo</span>
@@ -194,7 +194,7 @@
                 <div class="rv-ms-bloque">
                   <div class="rv-ms-cabecera">
                     <label for="input-inicio-texto">Inicio exacto</label>
-                    <button type="button" id="btn-ver-inicio" class="btn-tactico btn-tactico-xs"
+                    <button type="button" id="btn-ver-inicio" class="btn btn-xs"
                       title="Posicionar el vídeo en el inicio exacto">Ir al fotograma</button>
                   </div>
                   <div class="rv-ms-inputs">
@@ -207,12 +207,12 @@
                     </label>
                   </div>
                   <div class="rv-ms-pasos" data-objetivo="inicio" aria-label="Ajuste fino del inicio en milisegundos">
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-100">-100 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-10">-10 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-1">-1 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="1">+1 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="10">+10 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="100">+100 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-100">-100 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-10">-10 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-1">-1 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="1">+1 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="10">+10 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="100">+100 ms</button>
                   </div>
                 </div>
 
@@ -220,7 +220,7 @@
                 <div class="rv-ms-bloque">
                   <div class="rv-ms-cabecera">
                     <label for="input-fin-texto">Fin exacto</label>
-                    <button type="button" id="btn-ver-fin" class="btn-tactico btn-tactico-xs"
+                    <button type="button" id="btn-ver-fin" class="btn btn-xs"
                       title="Posicionar el vídeo en el fin exacto">Ir al fotograma</button>
                   </div>
                   <div class="rv-ms-inputs">
@@ -233,12 +233,12 @@
                     </label>
                   </div>
                   <div class="rv-ms-pasos" data-objetivo="fin" aria-label="Ajuste fino del fin en milisegundos">
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-100">-100 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-10">-10 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-1">-1 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="1">+1 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="10">+10 ms</button>
-                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="100">+100 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-100">-100 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-10">-10 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="-1">-1 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="1">+1 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="10">+10 ms</button>
+                    <button type="button" class="btn btn-xs" data-delta-ms="100">+100 ms</button>
                   </div>
                 </div>
               </div>
@@ -253,22 +253,22 @@
             </div>
 
             <div class="rv-giro-botones">
-              <button type="button" id="btn-girar-izq" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-girar-izq" class="btn btn-sm"
                 title="Girar 90° en sentido antihorario">
                 <span class="btn-icono" id="ico-rotar-izq"></span>
                 <span>-90° izq.</span>
               </button>
-              <button type="button" id="btn-girar-der" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-girar-der" class="btn btn-sm"
                 title="Girar 90° en sentido horario">
                 <span class="btn-icono" id="ico-rotar-der"></span>
                 <span>+90° der.</span>
               </button>
-              <button type="button" id="btn-girar-180" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-girar-180" class="btn btn-sm"
                 title="Girar 180°">
                 <span class="btn-icono" id="ico-rotar-180"></span>
                 <span>180°</span>
               </button>
-              <button type="button" id="btn-girar-reset" class="btn-tactico btn-tactico-sm"
+              <button type="button" id="btn-girar-reset" class="btn btn-sm"
                 title="Restablecer orientación original">
                 <span>0°</span>
               </button>
@@ -306,7 +306,7 @@
             <div id="caja-opciones-mp3" class="rv-opciones-mp3 oculto">
               <label class="rv-campo-inline" for="select-bitrate-mp3">
                 <span>Calidad MP3 (bitrate)</span>
-                <select id="select-bitrate-mp3" class="select-tactico">
+                <select id="select-bitrate-mp3" class="select-ui">
                   <option value="128">128 kbps (Ligero)</option>
                   <option value="192" selected>192 kbps (Recomendado)</option>
                   <option value="256">256 kbps (Alta)</option>
@@ -317,11 +317,11 @@
 
             <!-- Acciones de exportación -->
             <div class="rv-acciones-exportar">
-              <button type="button" id="btn-exportar" class="btn-tactico btn-tactico-primario rv-btn-exportar">
+              <button type="button" id="btn-exportar" class="btn btn-primario rv-btn-exportar">
                 <span class="btn-icono" id="ico-exportar"></span>
                 <span id="txt-btn-exportar">Exportar MP4</span>
               </button>
-              <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+              <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
                 Cancelar
               </button>
             </div>
@@ -367,12 +367,12 @@
       <p id="res-nota-compat" class="rv-pista oculto"></p>
 
       <div class="rv-resultado-acciones">
-        <a id="btn-descargar-resultado" class="btn-tactico btn-tactico-primario" download="video_recortado.mp4"
+        <a id="btn-descargar-resultado" class="btn btn-primario" download="video_recortado.mp4"
           href="#">
           <span class="btn-icono" id="ico-descargar-resultado"></span>
           <span id="txt-descargar-resultado">Descargar MP4</span>
         </a>
-        <button type="button" id="btn-nuevo-video" class="btn-tactico">
+        <button type="button" id="btn-nuevo-video" class="btn">
           Editar otro vídeo
         </button>
       </div>

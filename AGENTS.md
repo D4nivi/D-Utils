@@ -16,9 +16,8 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
 - `assets/css/` contiene las hojas de estilo de cimientos y variables globales:
   - `base.css`: reset de estilos, fuentes `@font-face`, etiquetas HTML base, maquetación estructural y orquestador de submódulos mediante `@import`. Carga Rubik y `Spongeboy Me Bob` (`spongeboy-me-bob.ttf`) vía `url("../fonts/...")`. Excluye `U+0049` (`I` mayúscula) en `Spongeboy Me Bob` mediante `unicode-range` para que `I` use `Rubik` sin punto superior.
   - `temas.css`: variables CSS globales del tema único **Bob Esponja** en variantes Día (`:root`, 7:00–18:59) y Noche (`:root[data-bob-momento="noche"]`, 19:00–6:59).
-  - `tactico-ui.css`: primitivas y controles UI comunes (botones, badges, interruptores, selects, paneles de control).
+  - `ui.css`: primitivas y controles UI comunes (botones, badges, interruptores, selects, paneles de control).
   - `portada.css`: cabecera compacta, escenario a altura de pantalla sin scroll vertical en escritorio, constelación de 6 burbujas en arco con onda sinusoidal, vista de detalle al hover, explosión al clic, transición en oleada al cambiar de vista y adorno interactivo.
-  - `animaciones.css`: transiciones y animaciones de interfaz.
 - `assets/img/` contiene las imágenes globales compartidas en todo el sitio (`conch-street-day.webp`, `conch-street-night.webp`, `burbujas.gif`) y la subcarpeta `assets/img/previews-burbujas/` con las miniaturas de cada utilidad identificadas por su nombre (`<id>.jpg` o `<id>.png`).
 - `assets/audio/` contiene las playlists de radio bajo `assets/audio/musica/` (`canciones-castellano/`, `musica-ambiental/`, `bikini-horrors/freakyMenu.mp3`) y la subcarpeta `assets/audio/burbujas/` con los efectos globales de las burbujas (`burbujas-1..7.mp3`, `pop-burbuja.mp3`, `burbujas-transicion.mp3`).
 - `assets/personajes/<personaje>/` aloja los recursos específicos de cada personaje de la portada (por ejemplo `bob-esponja` y `patricio`):
@@ -28,6 +27,7 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
   NO añadas componentes completos aquí; extrae los componentes compartidos a `componentes/<categoria>/` y los específicos de herramientas a `pages/<carpeta>/`.
 - `componentes/` aloja módulos JavaScript reutilizables organizados por categoría, cada uno con su propia subcarpeta `css/`:
   - `nucleo/` (`nucleo/css/`): infraestructura transversal del sitio:
+    - `utilidades.js`: funciones compartidas (`DUtilsUtil`: almacenamiento local, formatos, portapapeles, descargas Blob, escape HTML y audio).
     - `css/bob-esponja.css`: piel visual completa (fondos de Conch Street en `assets/img/`, botones estampados de piña/arena/cielo/esponja y tipografía).
     - `temas.js`: conmutador `Auto / Día / Noche` de Conch Street (`window.DUtilsTemas`).
     - `iconos.js`: diccionario de iconos SVG de UI e imágenes estáticas de previsualización (`window.DUtilsIconos`). Todos los SVGs pertenecen a este archivo; nunca insertes SVGs directamente en otros scripts.
@@ -42,9 +42,10 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
     - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro, estado vacío, paginación en vistas de 6 burbujas e interacciones de la constelación.
   - `ui/` (`ui/css/`): controles e interfaz reutilizables en herramientas:
     - `css/modal.css`: ventanas modales y popups (`.modal-overlay`, `.modal-card`).
+    - `toast.js` / `css/toast.css`: notificaciones flotantes comunes (`window.DUtilsToast`).
     - `dropzone.js` / `css/dropzone.css`: panel común de arrastre y subida de archivos parametrizable (`window.DUtilsDropzone`).
     - `bloque-texto.js` / `css/bloque-texto.css`: editor y visor de texto reutilizable con barra de acciones (`window.DUtilsBloqueTexto`).
-  - `herramientas/` (`herramientas/css/`): utilidades y hojas compartidas entre familias de herramientas.
+  - `herramientas/` (`herramientas/css/`): utilidades y hojas compartidas entre familias de herramientas (`zip.js`, `conversor-registro.js`, `css/conversor.css`).
 - Cada herramienta es una unidad autocontenida en `pages/<carpeta>/`:
   - Vista principal: `pages/<carpeta>/index.html`. Carga `../../assets/css/base.css` y `../../assets/base.js`.
   - Estilos específicos de la herramienta: se extraen en `pages/<carpeta>/<herramienta>.css` (ej. `pages/contador-palabras/contador.css`) en lugar de incrustar bloques `<style>` en `index.html`.
@@ -60,22 +61,22 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
   - **Dónde buscar antes de escribir CSS (para evitar duplicación)**:
     1. `assets/css/base.css` (orquestador `@import`): reset, fuentes `@font-face`, layout estructural de `main`, `nav a`, títulos y estilos HTML base.
     2. `assets/css/temas.css`: variables del tema único Bob Esponja (`--bg`, `--fg`, `--accent`, etc.) en Día y Noche.
-    3. `assets/css/tactico-ui.css`: primitivas y controles HUD comunes: botones (`.btn-tactico`, `.btn-tactico-primario`), badges (`.hud-badge`, `.pulse-dot`), selects (`.select-tactico`), interruptores (`.switch-contenedor`), paneles (`.panel-controles`, `.variable-card`), conmutadores segmentados (`.selector-segmentado`, `.btn-segmento`), métricas (`.kpi-tile`), banners de aviso (`.aviso-tactico`), estados vacíos (`.estado-vacio`), toasts (`.hud-toast`) y borde superior decorativo (`.card-accent-top::before`).
+    3. `assets/css/ui.css`: primitivas y controles comunes: botones (`.btn`, `.btn-primario`, `.btn-peligro`), badges (`.hud-badge`, `.pulse-dot`), selects (`.select-ui`), interruptores (`.switch-contenedor`), paneles (`.panel-controles`, `.variable-card`), conmutadores segmentados (`.selector-segmentado`, `.btn-segmento`), métricas (`.metrica-tile`), banners de aviso (`.aviso`), estados vacíos (`.estado-vacio`), toasts (`.hud-toast`) y borde superior decorativo (`.card-accent-top::before`).
     4. `componentes/<categoria>/css/` (`nucleo/css/`, `portada/css/`, `ui/css/`, `herramientas/css/`): estilos modulares compartidos.
   - **Ubicación de hojas de estilo**:
     - Estilos de componentes compartidos: van OBLIGATORIAMENTE en `componentes/<categoria>/css/<nombre>.css`, nunca mezclados con los `.js` ni acumulados en `base.css`.
     - Estilos de herramientas individuales: van en `pages/<herramienta>/<herramienta>.css`. NUNCA usar etiquetas `<style>` incrustadas en `index.html`.
-  - **Prohibición de re-declaración**: Antes de crear un botón, buscador, diálogo modal, conmutador de pestañas o tarjeta KPI, reutilizar las clases de `tactico-ui.css` o `componentes/<categoria>/css/`. No sobreescribir `.btn-tactico`, `.search-wrapper`, `nav a` ni duplicar gradientes `::before`.
+  - **Prohibición de re-declaración**: Antes de crear un botón, buscador, diálogo modal, conmutador de pestañas o tarjeta KPI, reutilizar las clases de `ui.css` o `componentes/<categoria>/css/`. No sobreescribir `.btn`, `.search-wrapper`, `nav a` ni duplicar gradientes `::before`.
   - **Botones decorativos o transparentes**: `base.css` y `bob-esponja.css` aplican estilo piña y halo `--accent-glow` a `:where(button)` genéricos; cualquier botón decorativo (como `.escenario-adorno`) debe excluirse en la regla `:not(...)` de `bob-esponja.css` y anular `border`, `background` y `box-shadow` en `:hover`.
   - **Orquestación en `base.css`**: Los nuevos submódulos CSS comunes que apliquen a toda la aplicación deben registrarse mediante `@import` en `assets/css/base.css`.
   - **Radios de borde (`--radio-borde` vs `--radio-card`)**: `--radio-borde` (`16px`) está pensado para botones, chips y controles pequeños; usa siempre `--radio-card` (`18px`) para cajas, paneles, visores o contenedores rectangulares.
 - Las herramientas terminadas siempre llevan la etiqueta **"Disponible"** (nunca "Lista").
-- Sin CDNs, peticiones externas ni librerías de terceros: las fuentes se alojan localmente y todo el procesamiento ocurre en el cliente. `recortar` implementa su propio generador de ZIP, no lo sustituyas por JSZip.
+- Sin CDNs, peticiones externas ni librerías de terceros: las fuentes se alojan localmente y todo el procesamiento ocurre en el cliente. El empaquetado ZIP se implementa de forma nativa en `componentes/herramientas/zip.js` (`DUtilsZip`), no lo sustituyas por JSZip.
 - **Modularidad de componentes**: Los nuevos componentes NO deben implementarse íntegramente dentro de `assets/base.js`. `base.js` solo gestiona los enlaces base compartidos, slots, ciclo Día/Noche y atajos globales. Extrae los componentes reutilizables a `componentes/<categoria>/` (ej. `componentes/ui/<nombre>.js`), mientras que la lógica y estilos dedicados a una sola herramienta deben residir en su carpeta correspondiente (ej. `pages/<herramienta>/<herramienta>.js` y `pages/<herramienta>/<herramienta>.css`). En caso de duda, consulta al usuario antes de proceder.
 - **Centralización de iconos**: TODOS los iconos y SVGs deben registrarse en `componentes/nucleo/iconos.js` bajo `window.DUtilsIconos`. Nunca insertes SVGs en línea en `base.js` ni en otros componentes. En caso de duda, consulta al usuario antes de proceder.
 - Para añadir una herramienta: crea `pages/<nombre>/index.html`, añade su imagen de previsualización en `assets/img/previews-burbujas/` registrada en `componentes/nucleo/iconos.js` e incorpora una entrada en `DUtilsCatalogo` dentro de `componentes/portada/catalogo.js` (con título, descripción, categoría, estado, etiquetas y palabras clave de búsqueda `keywords`).
 - **Tipografía de Símbolos**: En `pages/simbolos/`, `.sym-btn` y `.hud-toast .toast-char` usan `--fuente-legible` (`Rubik`) en lugar de `Spongeboy Me Bob` para garantizar el renderizado de todos los glifos Unicode.
-- En `pages/recortar/index.html`, las imágenes se reducen (~1 MP, lado máximo 1200 px) **antes** de aplicar el margen, de modo que `margen` representa exactamente píxeles finales. Las constantes se ubican al inicio del script. El script de Python mencionado en comentarios no forma parte de este repositorio.
+- En `pages/recortar/recortar.js`, las imágenes se reducen (~1 MP, lado máximo 1200 px) **antes** de aplicar el margen, de modo que `margen` representa exactamente píxeles finales. Las constantes se ubican al inicio del módulo. El script de Python mencionado en comentarios no forma parte de este repositorio.
 
 ## Hoja de ruta activa
 

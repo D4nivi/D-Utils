@@ -53,11 +53,11 @@
     <div class="fila-presets">
       <div class="preset-selector-grupo">
         <label for="select-preset" class="preset-etiqueta">Presets habituales:</label>
-        <select id="select-preset" class="select-tactico" aria-label="Seleccionar preset de configuración">
+        <select id="select-preset" class="select-ui" aria-label="Seleccionar preset de configuración">
           <!-- Opciones pobladas dinámicamente desde PREAJUSTES_DEFECTO en indexator.js -->
         </select>
       </div>
-      <button type="button" id="btn-reset-vars" class="btn-tactico" title="Restablecer todas las variables a sus valores por defecto">
+      <button type="button" id="btn-reset-vars" class="btn" title="Restablecer todas las variables a sus valores por defecto">
         <span class="btn-icono" data-icono="reiniciar"></span>
         <span>Restablecer predeterminados</span>
       </button>
@@ -110,7 +110,7 @@
             <span class="meta-code">0 | 2..6</span>
           </div>
           <div class="variable-control">
-            <select id="select-ignore-headers" class="select-tactico" style="width: 100%; min-width: auto;" aria-label="Encabezados a ignorar en el índice">
+            <select id="select-ignore-headers" class="select-ui" style="width: 100%; min-width: auto;" aria-label="Encabezados a ignorar en el índice">
               <option value="0">0 · Incluir todos los encabezados</option>
               <option value="2">2 · Omitir todo el índice (h2+)</option>
               <option value="3">3 · Omitir h3, h4, h5, h6</option>
@@ -129,7 +129,7 @@
             <span class="meta-code">0 | 2..6</span>
           </div>
           <div class="variable-control">
-            <select id="select-no-index-headers" class="select-tactico" style="width: 100%; min-width: auto;" aria-label="Encabezados a no indexar en el texto">
+            <select id="select-no-index-headers" class="select-ui" style="width: 100%; min-width: auto;" aria-label="Encabezados a no indexar en el texto">
               <option value="0">0 · Numerar todos los encabezados</option>
               <option value="2">2 · No numerar ningún encabezado</option>
               <option value="3">3 · No numerar desde h3 en adelante</option>
@@ -145,7 +145,7 @@
   </section>
 
   <!-- Banner de aviso condicional sobre el marcador '---' -->
-  <div id="aviso-separador" class="aviso-tactico aviso-warn oculto" role="alert">
+  <div id="aviso-separador" class="aviso aviso-warn oculto" role="alert">
     <span class="aviso-icono">⚠</span>
     <span>
       <strong>Convención importante:</strong> No se detectó ninguna línea con <code>---</code> en tu nota de entrada.

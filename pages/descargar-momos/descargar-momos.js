@@ -109,7 +109,7 @@
   }
 
   /**
-   * Muestra un mensaje de error táctico
+   * Muestra un mensaje de error
    */
   function mostrarError(mensaje) {
     var aviso = document.getElementById("aviso-error");
@@ -121,7 +121,7 @@
   }
 
   /**
-   * Oculta el mensaje de error táctico
+   * Oculta el mensaje de error
    */
   function ocultarError() {
     var aviso = document.getElementById("aviso-error");

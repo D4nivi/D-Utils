@@ -259,7 +259,7 @@
 
       var btnQuitar = document.createElement("button");
       btnQuitar.type = "button";
-      btnQuitar.className = "btn-tactico cola-quitar";
+      btnQuitar.className = "btn cola-quitar";
       btnQuitar.textContent = "Quitar";
       btnQuitar.setAttribute("aria-label", "Quitar " + item.nombreCompleto + " de la cola");
       btnQuitar.addEventListener("click", function () {
@@ -437,7 +437,7 @@
     meta.appendChild(badgeAhorro);
 
     var enlace = document.createElement("a");
-    enlace.className = "btn-tactico btn-tactico-sm";
+    enlace.className = "btn btn-sm";
     enlace.href = res.url;
     enlace.download = res.nombre;
     enlace.textContent = "Descargar .webp";

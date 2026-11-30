@@ -59,7 +59,7 @@
           aria-label="URLs de imágenes remotas"
         ></textarea>
         <div class="url-remota-acciones">
-          <button type="button" id="btn-cargar-urls" class="btn-tactico">Añadir URLs a la cola</button>
+          <button type="button" id="btn-cargar-urls" class="btn">Añadir URLs a la cola</button>
         </div>
       </div>
       <p class="nota-cors">Solo funciona si el servidor remoto permite CORS. Si el navegador la bloquea, descarga la imagen y arrástrala arriba.</p>
@@ -67,7 +67,7 @@
   </section>
 
   <!-- Aviso de error -->
-  <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+  <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
     <span class="aviso-icono">⚠</span>
     <span id="aviso-error-texto"></span>
   </div>
@@ -83,10 +83,10 @@
             <span id="info-lote-origen" class="meta-code">0 KB en total</span>
           </div>
           <div class="cola-acciones-sup">
-            <button type="button" id="btn-anadir-mas" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-anadir-mas" class="btn btn-sm">
               + Añadir más
             </button>
-            <button type="button" id="btn-vaciar-cola" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-vaciar-cola" class="btn btn-sm">
               Vaciar cola
             </button>
           </div>
@@ -105,7 +105,7 @@
             <button type="button" class="btn-segmento" data-modo-calidad="maxima" role="radio" aria-checked="false">Máxima (100%)</button>
           </div>
 
-          <div id="caja-calidad-slider" class="campo-tactico">
+          <div id="caja-calidad-slider" class="campo-control">
             <span>Calidad (1 – 100)</span>
             <div class="calidad-combo">
               <input type="range" id="rango-calidad" min="1" max="100" value="85" aria-label="Calidad WebP">
@@ -123,7 +123,7 @@
             <button type="button" class="btn-segmento" data-modo-dim="alto" role="radio" aria-checked="false">Por alto</button>
           </div>
           <div id="caja-valor-dim" class="fila-dim oculto">
-            <label class="campo-tactico">
+            <label class="campo-control">
               <span id="label-valor-dim">Ancho máximo (px)</span>
               <input type="number" id="input-valor-dim" min="16" step="1" value="1280">
             </label>
@@ -147,10 +147,10 @@
         </div>
 
         <div class="acciones-conversion">
-          <button type="button" id="btn-convertir" class="btn-tactico btn-tactico-primario">
+          <button type="button" id="btn-convertir" class="btn btn-primario">
             Convertir a WebP
           </button>
-          <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+          <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
             Cancelar
           </button>
         </div>
@@ -180,10 +180,10 @@
     </div>
 
     <div class="resultado-acciones resultado-acciones-top">
-      <button type="button" id="btn-descargar-zip" class="btn-tactico btn-tactico-primario" disabled>
+      <button type="button" id="btn-descargar-zip" class="btn btn-primario" disabled>
         Descargar todo (ZIP)
       </button>
-      <button type="button" id="btn-limpiar-todo" class="btn-tactico">
+      <button type="button" id="btn-limpiar-todo" class="btn">
         Limpiar / Nuevo lote
       </button>
     </div>

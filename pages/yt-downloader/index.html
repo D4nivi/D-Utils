@@ -36,7 +36,7 @@
     <p class="sub">Descarga vídeos y playlists de YouTube en MP3 y MP4. Adjunta varios enlaces de vídeo a la vez o carga
       una playlist con selector de rango y empaquetado ZIP directo en tu navegador.</p>
 
-    <div class="aviso-tactico aviso-warn yt-aviso-estado" role="note">
+    <div class="aviso aviso-warn yt-aviso-estado" role="note">
       <span class="aviso-icono" aria-hidden="true">⚠</span>
       <div>
         <strong>Aviso: esta herramienta puede no funcionar actualmente.</strong>
@@ -73,15 +73,15 @@
           </div>
 
           <div class="yt-acciones-input">
-            <button type="button" id="btn-pegar-videos" class="btn-tactico" title="Pegar enlaces del portapapeles">
+            <button type="button" id="btn-pegar-videos" class="btn" title="Pegar enlaces del portapapeles">
               <span class="btn-icono" id="ico-pegar-videos"></span>
               <span>Pegar</span>
             </button>
-            <button type="button" id="btn-anadir-cola" class="btn-tactico" title="Añadir enlaces a la cola">
+            <button type="button" id="btn-anadir-cola" class="btn" title="Añadir enlaces a la cola">
               <span class="btn-icono" id="ico-anadir-cola"></span>
               <span>Añadir</span>
             </button>
-            <button type="button" id="btn-analizar-videos" class="btn-tactico btn-tactico-primario yt-btn-principal">
+            <button type="button" id="btn-analizar-videos" class="btn btn-primario yt-btn-principal">
               <span class="btn-icono" id="ico-analizar-videos"></span>
               <span id="txt-btn-analizar-videos">Analizar</span>
             </button>
@@ -92,7 +92,7 @@
         <div id="caja-cola-enlaces" class="yt-cola-enlaces oculto" aria-live="polite">
           <div class="yt-cola-enlaces-head">
             <span id="contador-cola-enlaces" class="hud-badge hud-badge-tag">0 enlaces adjuntados</span>
-            <button type="button" id="btn-vaciar-cola-enlaces" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-vaciar-cola-enlaces" class="btn btn-sm">
               <span class="btn-icono" id="ico-vaciar-cola"></span>
               <span>Vaciar lista</span>
             </button>
@@ -114,11 +114,11 @@
           </div>
 
           <div class="yt-acciones-input">
-            <button type="button" id="btn-pegar-playlist" class="btn-tactico" title="Pegar enlace del portapapeles">
+            <button type="button" id="btn-pegar-playlist" class="btn" title="Pegar enlace del portapapeles">
               <span class="btn-icono" id="ico-pegar-playlist"></span>
               <span>Pegar</span>
             </button>
-            <button type="button" id="btn-cargar-playlist" class="btn-tactico btn-tactico-primario yt-btn-principal">
+            <button type="button" id="btn-cargar-playlist" class="btn btn-primario yt-btn-principal">
               <span class="btn-icono" id="ico-cargar-playlist"></span>
               <span id="txt-btn-cargar-playlist">Cargar playlist</span>
             </button>
@@ -141,7 +141,7 @@
           <div class="yt-servidor-controles">
             <label class="yt-campo-col">
               <span>Protocolo</span>
-              <select id="select-modo-servidor" class="select-tactico">
+              <select id="select-modo-servidor" class="select-ui">
                 <option value="auto">Automático (instancias públicas)</option>
                 <option value="ytdlp">API yt-dlp propia</option>
                 <option value="cobalt">Instancia Cobalt propia</option>
@@ -156,9 +156,9 @@
                 spellcheck="false" />
             </label>
             <div class="yt-servidor-btns">
-              <button type="button" id="btn-probar-servidor" class="btn-tactico btn-tactico-sm">Probar</button>
+              <button type="button" id="btn-probar-servidor" class="btn btn-sm">Probar</button>
               <button type="button" id="btn-guardar-servidor"
-                class="btn-tactico btn-tactico-sm btn-tactico-primario">Guardar</button>
+                class="btn btn-sm btn-primario">Guardar</button>
             </div>
           </div>
           <div id="estado-servidor-msg" class="yt-nota-suave oculto" aria-live="polite"></div>
@@ -175,7 +175,7 @@
       </div>
 
       <!-- Aviso de error / advertencia -->
-      <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+      <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
         <span class="aviso-icono">⚠</span>
         <span id="aviso-error-texto"></span>
       </div>
@@ -192,11 +192,11 @@
             <span id="unico-badge-proveedor" class="hud-badge hud-badge-tag">YOUTUBE</span>
           </div>
           <div class="yt-unica-acciones-top">
-            <button type="button" id="btn-unico-copiar" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-unico-copiar" class="btn btn-sm">
               <span class="btn-icono" id="ico-unico-copiar"></span>
               <span>Copiar enlace</span>
             </button>
-            <button type="button" id="btn-unico-limpiar" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-unico-limpiar" class="btn btn-sm">
               <span class="btn-icono" id="ico-unico-limpiar"></span>
               <span>Nueva descarga</span>
             </button>
@@ -235,7 +235,7 @@
             <!-- Selector de calidad de salida -->
             <div class="yt-grupo-salida">
               <label class="yt-etiqueta-control" for="unico-select-calidad">CALIDAD DISPONIBLE:</label>
-              <select id="unico-select-calidad" class="select-tactico yt-select-ancho"></select>
+              <select id="unico-select-calidad" class="select-ui yt-select-ancho"></select>
               <p id="unico-nota-calidad" class="yt-nota-suave oculto"></p>
             </div>
 
@@ -251,11 +251,11 @@
             </div>
 
             <div class="yt-unica-acciones-descarga">
-              <button type="button" id="btn-unico-descargar" class="btn-tactico btn-tactico-primario yt-btn-principal">
+              <button type="button" id="btn-unico-descargar" class="btn btn-primario yt-btn-principal">
                 <span class="btn-icono" id="ico-unico-descargar"></span>
                 <span id="txt-btn-unico-descargar">Descargar archivo</span>
               </button>
-              <button type="button" id="btn-unico-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+              <button type="button" id="btn-unico-cancelar" class="btn btn-peligro oculto">
                 Cancelar
               </button>
             </div>
@@ -281,7 +281,7 @@
             <p id="lote-subtitulo" class="yt-canal-video"></p>
           </div>
           <div class="yt-lote-acciones-top">
-            <button type="button" id="btn-lote-limpiar" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-lote-limpiar" class="btn btn-sm">
               <span class="btn-icono" id="ico-lote-limpiar"></span>
               <span>Limpiar todo</span>
             </button>
@@ -310,15 +310,15 @@
             <div class="yt-config-item yt-config-calidad">
               <label class="yt-etiqueta-control" for="lote-select-calidad">CALIDAD GLOBAL (POR DEFECTO
                 ORIGINAL):</label>
-              <select id="lote-select-calidad" class="select-tactico"></select>
+              <select id="lote-select-calidad" class="select-ui"></select>
             </div>
 
             <div class="yt-config-item yt-config-zip">
-              <button type="button" id="btn-descargar-zip" class="btn-tactico btn-tactico-primario yt-btn-principal">
+              <button type="button" id="btn-descargar-zip" class="btn btn-primario yt-btn-principal">
                 <span class="btn-icono" id="ico-lote-zip"></span>
                 <span id="txt-btn-zip">Descargar ZIP</span>
               </button>
-              <button type="button" id="btn-cancelar-zip" class="btn-tactico btn-tactico-peligro oculto">
+              <button type="button" id="btn-cancelar-zip" class="btn btn-peligro oculto">
                 Cancelar
               </button>
             </div>
@@ -336,17 +336,17 @@
                 <span>Hasta #</span>
                 <input type="number" id="input-rango-hasta" min="1" value="25" class="yt-input-num" />
               </label>
-              <button type="button" id="btn-aplicar-rango" class="btn-tactico btn-tactico-sm">Aplicar rango</button>
+              <button type="button" id="btn-aplicar-rango" class="btn btn-sm">Aplicar rango</button>
               <button type="button" id="btn-deseleccionar-todo"
-                class="btn-tactico btn-tactico-sm">Deseleccionar</button>
-              <button type="button" id="btn-cargar-mas" class="btn-tactico btn-tactico-sm oculto">Cargar más
+                class="btn btn-sm">Deseleccionar</button>
+              <button type="button" id="btn-cargar-mas" class="btn btn-sm oculto">Cargar más
                 vídeos</button>
             </div>
             <div id="chips-rangos-rapidos" class="yt-chips-rangos" aria-label="Tramos rápidos de selección"></div>
           </div>
 
           <!-- Aviso informativo / peso estimado -->
-          <div id="aviso-lote-info" class="aviso-tactico aviso-info oculto" aria-live="polite">
+          <div id="aviso-lote-info" class="aviso aviso-info oculto" aria-live="polite">
             <span class="aviso-icono">ℹ</span>
             <span id="aviso-lote-info-texto"></span>
           </div>

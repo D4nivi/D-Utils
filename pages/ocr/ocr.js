@@ -8,7 +8,7 @@
   "use strict";
 
   /**
-   * Helper para reproducir efectos de sonido tácticos si la radio/audio está disponible.
+   * Helper para reproducir efectos de sonido si el audio está disponible.
    */
   function reproducirSonido(tipo) {
     if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio[tipo] === "function") {
@@ -164,7 +164,7 @@
       });
     }
 
-    // Inyectar iconos en botones tácticos
+    // Inyectar iconos en botones
     var elementosIcono = document.querySelectorAll(".btn-icono[data-icono]");
     elementosIcono.forEach(function (el) {
       var idIcono = el.getAttribute("data-icono");

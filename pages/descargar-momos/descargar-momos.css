@@ -56,8 +56,8 @@
   display: block;
 }
 
-/* ---------- Barra de Descarga Táctica ---------- */
-.barra-descarga-tactica {
+/* ---------- Barra de Descarga ---------- */
+.barra-descarga {
   display: flex;
   align-items: stretch;
   gap: 10px;
@@ -66,7 +66,7 @@
 }
 
 /* Contenedor del Input */
-.input-contenedor-tactico {
+.input-url-contenedor {
   flex: 1 1 340px;
   position: relative;
   display: flex;
@@ -78,7 +78,7 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.input-contenedor-tactico:focus-within {
+.input-url-contenedor:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 12px var(--accent-glow);
 }
@@ -209,8 +209,8 @@
   height: 100%;
 }
 
-/* ---------- Indicador de Escaneo Táctico ---------- */
-.estado-carga-tactica {
+/* ---------- Indicador de Escaneo ---------- */
+.estado-carga {
   display: flex;
   align-items: center;
   gap: 16px;

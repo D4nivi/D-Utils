@@ -1,5 +1,5 @@
 /* =========================================================
-   D-Utils · Componentes y Controles Tácticos Compartidos
+   D-Utils · Componentes y Controles Compartidos
    Sistema de diseño base: botones, badges, selectores y paneles
    ========================================================= */
 
@@ -7,7 +7,7 @@
   display: none !important;
 }
 
-/* ---------- Badges y Chips Tácticos HUD ---------- */
+/* ---------- Badges y Chips de Estado ---------- */
 .hud-badge {
   display: inline-flex;
   align-items: center;
@@ -98,8 +98,8 @@
   letter-spacing: 0.05em;
 }
 
-/* ---------- Botones tácticos (HUD / Pill) ---------- */
-.btn-tactico {
+/* ---------- Botones compartidos ---------- */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -118,50 +118,47 @@
   user-select: none;
 }
 
-.btn-tactico:hover:not(:disabled) {
+.btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 10px var(--accent-glow);
   transform: translateY(-1px);
 }
 
-.btn-tactico:active:not(:disabled) {
+.btn:active:not(:disabled) {
   transform: translateY(0);
 }
 
-.btn-tactico:disabled {
+.btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
 }
 
-.btn-tactico.btn-primario,
-.btn-tactico-primario {
+.btn-primario {
   background: rgba(var(--accent-rgb), 0.16);
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 14px var(--accent-glow);
 }
 
-.btn-tactico.btn-primario:hover:not(:disabled),
-.btn-tactico-primario:hover:not(:disabled) {
+.btn-primario:hover:not(:disabled) {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.btn-tactico-peligro:hover:not(:disabled),
-.btn-tactico.btn-peligro:hover:not(:disabled) {
+.btn-peligro:hover:not(:disabled) {
   border-color: var(--error);
   color: var(--error);
   box-shadow: 0 0 10px rgba(255, 51, 102, 0.3);
 }
 
-.btn-tactico-sm {
+.btn-sm {
   padding: 5px 12px;
   font-size: 0.78rem;
 }
 
-.btn-tactico-xs {
+.btn-xs {
   padding: 4px 8px;
   font-size: 0.72rem;
   font-family: var(--fuente-mono);
@@ -182,8 +179,8 @@
   height: 15px;
 }
 
-/* ---------- Desplegable táctico ---------- */
-.select-tactico {
+/* ---------- Desplegable de interfaz ---------- */
+.select-ui {
   padding: 8px 14px;
   background: var(--card-bg);
   border: 1px solid var(--line);
@@ -197,17 +194,17 @@
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.select-tactico:focus {
+.select-ui:focus {
   border-color: var(--accent);
   box-shadow: 0 0 10px var(--accent-glow);
 }
 
-.select-tactico option {
+.select-ui option {
   background: var(--card);
   color: var(--fg);
 }
 
-/* ---------- Switch toggle accesible táctico ---------- */
+/* ---------- Switch toggle accesible ---------- */
 .switch-contenedor {
   display: inline-flex;
   align-items: center;
@@ -263,7 +260,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Panel de configuración y controles tácticos ---------- */
+/* ---------- Panel de configuración y controles ---------- */
 .panel-controles {
   background: var(--card-bg);
   border: var(--card-border-width, 1px) solid var(--card-border);
@@ -429,8 +426,8 @@
   box-shadow: 0 0 10px var(--accent-glow);
 }
 
-/* ---------- Avisos y Banners Tácticos ---------- */
-.aviso-tactico {
+/* ---------- Avisos y Banners ---------- */
+.aviso {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -443,17 +440,17 @@
   box-sizing: border-box;
 }
 
-.aviso-tactico.aviso-warn {
+.aviso.aviso-warn {
   background: rgba(255, 184, 0, 0.1);
   border: 1px solid var(--accent-warn);
   color: var(--fg);
 }
 
-.aviso-tactico.aviso-warn strong {
+.aviso.aviso-warn strong {
   color: var(--accent-warn);
 }
 
-.aviso-tactico.aviso-error {
+.aviso.aviso-error {
   background: var(--card);
   border: var(--card-border-width, 2px) solid var(--error);
   box-shadow: var(--sombra-card);
@@ -461,22 +458,22 @@
   font-weight: 600;
 }
 
-.aviso-tactico.aviso-error .aviso-icono {
+.aviso.aviso-error .aviso-icono {
   color: var(--error);
 }
 
-.aviso-tactico.aviso-info {
+.aviso.aviso-info {
   background: var(--card);
   border: var(--card-border-width, 2px) solid var(--accent-sec);
   box-shadow: var(--sombra-card);
   color: var(--fg);
 }
 
-.aviso-tactico.aviso-info .aviso-icono {
+.aviso.aviso-info .aviso-icono {
   color: var(--accent-sec);
 }
 
-.aviso-tactico.aviso-ok {
+.aviso.aviso-ok {
   background: var(--hud-ok-bg);
   border: 1px solid var(--hud-ok-border);
   color: var(--accent-ok);
@@ -505,7 +502,7 @@
   to { transform: rotate(360deg); }
 }
 
-.aviso-tactico.oculto {
+.aviso.oculto {
   display: none !important;
 }
 
@@ -581,7 +578,7 @@
   color: var(--fg);
 }
 
-.estado-vacio .btn-tactico,
+.estado-vacio .btn,
 .estado-vacio button {
   margin-top: 18px;
 }

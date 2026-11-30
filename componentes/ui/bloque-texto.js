@@ -12,7 +12,7 @@
   "use strict";
 
   /**
-   * Helper para reproducir efectos de sonido tácticos si la radio/audio está disponible.
+   * Helper para reproducir efectos de sonido si el audio está disponible.
    */
   function reproducirSonido(tipo) {
     if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio[tipo] === "function") {
@@ -100,7 +100,7 @@
     if (acciones.indexOf("pegar") !== -1 && !soloLectura) {
       btnPegar = document.createElement("button");
       btnPegar.type = "button";
-      btnPegar.className = "btn-tactico";
+      btnPegar.className = "btn";
       btnPegar.title = "Pegar texto desde el portapapeles";
       btnPegar.innerHTML =
         '<span class="btn-icono" data-icono="pegar">' + obtenerIconoSVG("pegar") + '</span>' +
@@ -112,7 +112,7 @@
     var inputArchivo = null;
     if (acciones.indexOf("subir") !== -1 && !soloLectura) {
       var labelSubir = document.createElement("label");
-      labelSubir.className = "btn-tactico";
+      labelSubir.className = "btn";
       labelSubir.title = "Cargar archivo de texto (.txt o .md)";
       labelSubir.innerHTML =
         '<span class="btn-icono" data-icono="subir">' + obtenerIconoSVG("subir") + '</span>' +
@@ -132,7 +132,7 @@
     if (acciones.indexOf("copiar") !== -1) {
       btnCopiar = document.createElement("button");
       btnCopiar.type = "button";
-      btnCopiar.className = "btn-tactico";
+      btnCopiar.className = "btn";
       btnCopiar.title = "Copiar texto al portapapeles";
       btnCopiar.innerHTML =
         '<span class="btn-icono" data-icono="copiar">' + obtenerIconoSVG("copiar") + '</span>' +
@@ -146,7 +146,7 @@
     if (acciones.indexOf("borrar") !== -1 && !soloLectura) {
       btnBorrar = document.createElement("button");
       btnBorrar.type = "button";
-      btnBorrar.className = "btn-tactico btn-tactico-peligro";
+      btnBorrar.className = "btn btn-peligro";
       btnBorrar.title = "Borrar todo el texto";
       btnBorrar.innerHTML =
         '<span class="btn-icono" data-icono="borrar">' + obtenerIconoSVG("borrar") + '</span>' +

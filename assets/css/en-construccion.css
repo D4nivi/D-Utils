@@ -53,8 +53,8 @@
   align-items: center;
 }
 
-.dev-acciones a.btn-tactico,
-.dev-acciones a.btn-tactico:hover {
+.dev-acciones a.btn,
+.dev-acciones a.btn:hover {
   text-decoration: none;
 }
 

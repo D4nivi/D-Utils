@@ -255,7 +255,7 @@ pre {
 
 /* ---------- Botones estampados Bob Esponja ---------- */
 /* 1. Botones Secundarios y Chips -> Estampado de Arena */
-.btn-tactico,
+.btn,
 button.sec,
 .btn-funcion,
 .btn-opcion,
@@ -269,7 +269,7 @@ button.sec,
   font-weight: 700;
 }
 
-.btn-tactico:hover:not(:disabled),
+.btn:hover:not(:disabled),
 button.sec:hover:not(:disabled),
 .btn-funcion:hover,
 .btn-opcion:hover,
@@ -280,10 +280,9 @@ button.sec:hover:not(:disabled),
   transform: translate(-1px, -2px);
 }
 
-/* 2. Botones Primarios -> Estampado de Piña (orden posterior para ganar a .btn-tactico) */
-.btn-tactico-primario,
-.btn-tactico.btn-primario,
-:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic)) {
+/* 2. Botones Primarios -> Estampado de Piña (orden posterior para ganar a .btn) */
+.btn-primario,
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic)) {
   background: var(--bob-patron-pina);
   color: #1f1204;
   border: 2.5px solid var(--bob-tinta);
@@ -294,9 +293,8 @@ button.sec:hover:not(:disabled),
   text-shadow: 0 1px 0 rgba(255, 245, 200, 0.55);
 }
 
-.btn-tactico-primario:hover:not(:disabled),
-.btn-tactico.btn-primario:hover:not(:disabled),
-:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled)) {
+.btn-primario:hover:not(:disabled),
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled)) {
   background: var(--bob-patron-esponja);
   color: #1f1204;
   border-color: var(--bob-tinta);
@@ -305,9 +303,7 @@ button.sec:hover:not(:disabled),
 }
 
 /* 3. Botones de Peligro */
-.btn-tactico.btn-tactico-peligro:hover:not(:disabled),
-.btn-tactico.btn-peligro:hover:not(:disabled),
-.btn-tactico-peligro:hover:not(:disabled) {
+.btn-peligro:hover:not(:disabled) {
   border-color: var(--error);
   color: var(--error);
   box-shadow: 4px 5px 0 var(--error);
@@ -339,7 +335,7 @@ button.sec:hover:not(:disabled),
   box-shadow: 2px 3px 0 var(--bob-tinta);
 }
 
-.select-tactico {
+.select-ui {
   background: var(--bob-patron-arena);
   border: 2px solid var(--bob-tinta);
   box-shadow: 2px 3px 0 var(--bob-tinta);

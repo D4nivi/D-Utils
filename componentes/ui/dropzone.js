@@ -5,7 +5,7 @@
    - Accesible vía teclado (Enter / Espacio)
    - Parametrizable: formatos aceptados (accept), múltiple/único,
      textos principales, pista/formatos, icono SVG, pegado (Ctrl+V)
-   - Compatible con Web Audio API de D-Utils para FX tácticos
+   - Compatible con Web Audio API de D-Utils para efectos sonoros
    ========================================================= */
 (function () {
   "use strict";

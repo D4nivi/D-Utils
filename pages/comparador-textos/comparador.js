@@ -44,7 +44,7 @@
   var sincronizandoScroll = false;
 
   /**
-   * Helper para reproducir sonidos tácticos si están disponibles.
+   * Helper para reproducir efectos de sonido si están disponibles.
    */
   function reproducirSonido(tipo) {
     if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio[tipo] === "function") {

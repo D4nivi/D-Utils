@@ -58,7 +58,7 @@
         <div class="url-remota-fila">
           <input type="url" id="input-url-video" placeholder="https://ejemplo.com/video.mp4" autocomplete="off"
             spellcheck="false" aria-label="URL del vídeo remoto">
-          <button type="button" id="btn-cargar-url" class="btn-tactico">Cargar URL</button>
+          <button type="button" id="btn-cargar-url" class="btn">Cargar URL</button>
         </div>
         <p class="nota-cors">Solo funciona si el servidor remoto permite CORS. Si el navegador lo bloquea, descarga el
           vídeo y arrástralo arriba.</p>
@@ -66,7 +66,7 @@
     </section>
 
     <!-- Aviso de error -->
-    <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+    <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
       <span class="aviso-icono">⚠</span>
       <span id="aviso-error-texto"></span>
     </div>
@@ -84,15 +84,15 @@
             <video id="video-preview" controls muted playsinline crossorigin="anonymous"></video>
           </div>
           <div class="video-acciones-tiempo">
-            <button type="button" id="btn-marcar-inicio" class="btn-tactico btn-tactico-sm"
+            <button type="button" id="btn-marcar-inicio" class="btn btn-sm"
               title="Usar la posición actual del vídeo como inicio">
               Fijar inicio aquí
             </button>
-            <button type="button" id="btn-marcar-fin" class="btn-tactico btn-tactico-sm"
+            <button type="button" id="btn-marcar-fin" class="btn btn-sm"
               title="Usar la posición actual del vídeo como fin">
               Fijar fin aquí
             </button>
-            <button type="button" id="btn-cambiar-video" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-cambiar-video" class="btn btn-sm">
               Cambiar vídeo
             </button>
           </div>
@@ -103,11 +103,11 @@
           <div class="grupo-control">
             <div class="grupo-titulo">1. Recorte de tiempo (segundos)</div>
             <div class="fila-dos">
-              <label class="campo-tactico">
+              <label class="campo-control">
                 <span>Inicio (s)</span>
                 <input type="number" id="input-inicio" min="0" step="0.1" placeholder="0.0">
               </label>
-              <label class="campo-tactico">
+              <label class="campo-control">
                 <span>Fin (s)</span>
                 <input type="number" id="input-fin" min="0.1" step="0.1" placeholder="5.0">
               </label>
@@ -127,7 +127,7 @@
                 alto</button>
             </div>
             <div id="caja-valor-dim" class="fila-dim oculto">
-              <label class="campo-tactico">
+              <label class="campo-control">
                 <span id="label-valor-dim">Ancho máximo (px)</span>
                 <input type="number" id="input-valor-dim" min="16" step="1" value="480">
               </label>
@@ -138,14 +138,14 @@
           <div class="grupo-control">
             <div class="grupo-titulo">3. Velocidad y repeticiones</div>
             <div class="fila-dos">
-              <div class="campo-tactico">
+              <div class="campo-control">
                 <span>FPS (1 – 25)</span>
                 <div class="fps-combo">
                   <input type="range" id="rango-fps" min="1" max="25" value="10" aria-label="Fotogramas por segundo">
                   <input type="number" id="input-fps" min="1" max="25" value="10" aria-label="Valor numérico de FPS">
                 </div>
               </div>
-              <label class="campo-tactico">
+              <label class="campo-control">
                 <span>Repeticiones (0 = infinito)</span>
                 <input type="number" id="input-repeticiones" min="0" max="9999" step="1" value="0">
               </label>
@@ -162,10 +162,10 @@
           </div>
 
           <div class="acciones-conversion">
-            <button type="button" id="btn-convertir" class="btn-tactico btn-tactico-primario">
+            <button type="button" id="btn-convertir" class="btn btn-primario">
               Convertir a GIF
             </button>
-            <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+            <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
               Cancelar
             </button>
           </div>
@@ -199,10 +199,10 @@
       </div>
 
       <div class="resultado-acciones">
-        <a id="btn-descargar-gif" class="btn-tactico btn-tactico-primario" download="animacion.gif" href="#">
+        <a id="btn-descargar-gif" class="btn btn-primario" download="animacion.gif" href="#">
           Descargar GIF
         </a>
-        <button type="button" id="btn-limpiar-todo" class="btn-tactico">
+        <button type="button" id="btn-limpiar-todo" class="btn">
           Limpiar / Nuevo vídeo
         </button>
       </div>

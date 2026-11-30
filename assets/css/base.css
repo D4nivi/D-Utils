@@ -1,11 +1,11 @@
 /* =========================================================
-   D-Utils · Estilos comunes y estética táctica (Cyberpunk / HUD)
+   D-Utils · Estilos comunes e interfaz compartida
    Orquestador base de estilos globales y submódulos
    ========================================================= */
 
 /* ---------- Submódulos de Tema y Componentes Compartidos ---------- */
 @import "./temas.css?v=3.0";
-@import "./tactico-ui.css?v=3.0";
+@import "./ui.css?v=3.0";
 @import "../../componentes/nucleo/css/topbar.css?v=3.0";
 @import "../../componentes/nucleo/css/radio.css?v=3.0";
 @import "../../componentes/nucleo/css/footer.css?v=3.0";
@@ -64,7 +64,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---------- Fondo Dinámico Táctico (Canvas) ---------- */
+/* ---------- Fondo Dinámico (Canvas) ---------- */
 #dutils-fondo-canvas {
   position: fixed;
   top: 0;
@@ -88,7 +88,7 @@ main {
   padding: 8px 32px 72px;
 }
 
-/* Navegación táctica de retorno en páginas de herramientas */
+/* Navegación de retorno en páginas de herramientas */
 nav {
   margin-bottom: 24px;
 }

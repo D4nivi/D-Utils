@@ -32,7 +32,7 @@
   <p class="sub">Reconocimiento óptico de caracteres en cliente mediante Tesseract WebAssembly. Extrae texto de imágenes, documentos y capturas de forma 100% privada sin subir archivos a ningún servidor.</p>
 
   <!-- Banner informativo de protocolo file:// -->
-  <div id="aviso-protocolo" class="aviso-tactico aviso-warn oculto">
+  <div id="aviso-protocolo" class="aviso aviso-warn oculto">
     <div><strong>Aviso de seguridad del navegador:</strong> Estás abriendo la herramienta desde <code>file://</code>. Por seguridad interna, los navegadores impiden que los Web Workers carguen WebAssembly y ficheros locales directamente. Para ejecutar el OCR, abre esta página a través de un servidor web local (por ejemplo con <code>npx serve</code>, la extensión Live Server de VS Code o <code>python -m http.server</code>) o directamente en GitHub Pages.</div>
   </div>
 
@@ -46,7 +46,7 @@
         <span class="hud-badge hud-badge-mini">COLA</span>
         <span id="contador-cola">0 imágenes</span>
       </div>
-      <button type="button" id="btn-limpiar-cola" class="btn-tactico btn-peligro" style="padding: 6px 14px; font-size: 0.775rem;">Limpiar cola</button>
+      <button type="button" id="btn-limpiar-cola" class="btn btn-peligro" style="padding: 6px 14px; font-size: 0.775rem;">Limpiar cola</button>
     </div>
     <div id="galeria-imagenes" class="ocr-galeria"></div>
   </div>
@@ -89,7 +89,7 @@
         <div class="opcion-cabecera">
           <span class="opcion-nombre">MODO DE SEGMENTACIÓN (PSM)</span>
         </div>
-        <select id="select-psm" class="select-tactico" aria-label="Modo de segmentación de página">
+        <select id="select-psm" class="select-ui" aria-label="Modo de segmentación de página">
           <option value="6" selected>PSM 6 · Bloque uniforme de texto (Recomendado)</option>
           <option value="3">PSM 3 · Detección automática (Párrafos y columnas)</option>
           <option value="7">PSM 7 · Una sola línea de texto</option>
@@ -131,7 +131,7 @@
           <span class="meta-code">PX</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-          <input type="number" id="input-margen" class="select-tactico" min="0" max="100" value="20" style="max-width: 110px;">
+          <input type="number" id="input-margen" class="select-ui" min="0" max="100" value="20" style="max-width: 110px;">
           <span class="opcion-desc">Evita errores de detección cuando el texto toca los bordes exteriores.</span>
         </div>
       </div>
@@ -140,10 +140,10 @@
     <!-- 4. Pie del panel con botón de procesar abajo a la derecha -->
     <div class="panel-controles-pie">
       <div class="panel-acciones-derecha">
-        <button type="button" id="btn-cancelar" class="btn-tactico btn-peligro" style="display: none;">
+        <button type="button" id="btn-cancelar" class="btn btn-peligro" style="display: none;">
           <span>Cancelar</span>
         </button>
-        <button type="button" id="btn-procesar" class="btn-tactico btn-primario" disabled>
+        <button type="button" id="btn-procesar" class="btn btn-primario" disabled>
           <span class="btn-icono" data-icono="escanear"></span>
           <span>Procesar texto (OCR)</span>
         </button>

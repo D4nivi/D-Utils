@@ -121,7 +121,7 @@
     },
 
     /**
-     * Muestra una notificación flotante HUD táctica (toast)
+     * Muestra una notificación flotante (toast)
      * @param {string} mensaje - Texto a mostrar
      * @param {"ok"|"warn"|"error"|"info"} [tipo] - Nivel de la alerta
      */

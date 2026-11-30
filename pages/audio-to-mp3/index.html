@@ -60,7 +60,7 @@
           aria-label="URLs de audios remotos"
         ></textarea>
         <div class="url-remota-acciones">
-          <button type="button" id="btn-cargar-urls" class="btn-tactico">Añadir URLs a la cola</button>
+          <button type="button" id="btn-cargar-urls" class="btn">Añadir URLs a la cola</button>
         </div>
       </div>
       <p class="nota-cors">Solo funciona si el servidor remoto permite CORS. Si el navegador la bloquea, descarga el audio y arrástralo arriba.</p>
@@ -68,7 +68,7 @@
   </section>
 
   <!-- Aviso de error -->
-  <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+  <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
     <span class="aviso-icono">⚠</span>
     <span id="aviso-error-texto"></span>
   </div>
@@ -84,10 +84,10 @@
             <span id="info-lote-origen" class="meta-code">0 KB en total</span>
           </div>
           <div class="cola-acciones-sup">
-            <button type="button" id="btn-anadir-mas" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-anadir-mas" class="btn btn-sm">
               + Añadir más
             </button>
-            <button type="button" id="btn-vaciar-cola" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-vaciar-cola" class="btn btn-sm">
               Vaciar cola
             </button>
           </div>
@@ -108,9 +108,9 @@
             <button type="button" class="btn-segmento" data-preset-bitrate="manual" role="radio" aria-checked="false">Otro</button>
           </div>
 
-          <div id="caja-bitrate-manual" class="campo-tactico oculto">
+          <div id="caja-bitrate-manual" class="campo-control oculto">
             <label for="select-bitrate">Bitrate personalizado</label>
-            <select id="select-bitrate" class="select-tactico" aria-label="Seleccionar bitrate MP3">
+            <select id="select-bitrate" class="select-ui" aria-label="Seleccionar bitrate MP3">
               <option value="64">64 kbps (Voz / muy ligero)</option>
               <option value="80">80 kbps</option>
               <option value="96">96 kbps (Ligero)</option>
@@ -134,9 +134,9 @@
             <button type="button" class="btn-segmento" data-modo-canales="mono" role="radio" aria-checked="false">Mono (1 ch)</button>
           </div>
 
-          <div class="campo-tactico">
+          <div class="campo-control">
             <label for="select-frecuencia">Frecuencia de muestreo</label>
-            <select id="select-frecuencia" class="select-tactico" aria-label="Frecuencia de muestreo">
+            <select id="select-frecuencia" class="select-ui" aria-label="Frecuencia de muestreo">
               <option value="original" selected>Original compatible (recomendado)</option>
               <option value="44100">44100 Hz (Estándar CD / MP3)</option>
               <option value="48000">48000 Hz (Vídeo / estudio)</option>
@@ -157,10 +157,10 @@
         </div>
 
         <div class="acciones-conversion">
-          <button type="button" id="btn-convertir" class="btn-tactico btn-tactico-primario">
+          <button type="button" id="btn-convertir" class="btn btn-primario">
             Convertir a MP3
           </button>
-          <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+          <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
             Cancelar
           </button>
         </div>
@@ -190,10 +190,10 @@
     </div>
 
     <div class="resultado-acciones resultado-acciones-top">
-      <button type="button" id="btn-descargar-zip" class="btn-tactico btn-tactico-primario" disabled>
+      <button type="button" id="btn-descargar-zip" class="btn btn-primario" disabled>
         Descargar todo (ZIP)
       </button>
-      <button type="button" id="btn-limpiar-todo" class="btn-tactico">
+      <button type="button" id="btn-limpiar-todo" class="btn">
         Limpiar / Nuevo lote
       </button>
     </div>

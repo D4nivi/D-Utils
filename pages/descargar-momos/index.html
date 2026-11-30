@@ -54,8 +54,8 @@
     </div>
 
     <!-- Barra de entrada con pegar y botón de descarga sólido -->
-    <div class="barra-descarga-tactica">
-      <div class="input-contenedor-tactico">
+    <div class="barra-descarga">
+      <div class="input-url-contenedor">
         <span class="input-icono-red" id="input-icono-activo" aria-hidden="true"></span>
         <input
           type="url"
@@ -79,7 +79,7 @@
       <button
         type="button"
         id="btn-pegar"
-        class="btn-tactico btn-pegar-portapapeles"
+        class="btn btn-pegar-portapapeles"
         title="Pegar enlace del portapapeles"
       >
         <span class="btn-icono" id="ico-btn-pegar"></span>
@@ -90,7 +90,7 @@
       <button
         type="button"
         id="btn-descargar"
-        class="btn-tactico btn-descargar-solido"
+        class="btn btn-descargar-solido"
         title="Extraer y descargar medio"
       >
         <span class="btn-icono" id="ico-btn-descargar"></span>
@@ -98,8 +98,8 @@
       </button>
     </div>
 
-    <!-- Indicador de estado de carga / escaneo táctico -->
-    <div id="estado-carga" class="estado-carga-tactica oculto" aria-live="polite">
+    <!-- Indicador de estado de carga / escaneo -->
+    <div id="estado-carga" class="estado-carga oculto" aria-live="polite">
       <div class="radar-spinner"></div>
       <div class="carga-texto-wrapper">
         <span class="carga-titulo">ESCANEANDO MULTIMEDIA...</span>
@@ -107,8 +107,8 @@
       </div>
     </div>
 
-    <!-- Mensaje de aviso táctico para errores o advertencias -->
-    <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+    <!-- Mensaje de aviso para errores o advertencias -->
+    <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
       <span class="aviso-icono">⚠</span>
       <span id="aviso-error-texto">Introduce un enlace válido para continuar.</span>
     </div>
@@ -150,7 +150,7 @@
           <p id="res-titulo" class="resultado-titulo">Texto o descripción del momo...</p>
 
           <!-- Aviso secundario si aplica -->
-          <div id="res-aviso-secundario" class="aviso-tactico aviso-info oculto"></div>
+          <div id="res-aviso-secundario" class="aviso aviso-info oculto"></div>
 
           <div class="opciones-lista-header">
             <span class="opciones-titulo">OPCIONES DE DESCARGA DISPONIBLES:</span>
@@ -163,11 +163,11 @@
 
           <!-- Acciones adicionales: copiar enlace directo -->
           <div class="resultado-acciones-secundarias">
-            <button type="button" id="btn-copiar-enlace" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-copiar-enlace" class="btn btn-sm">
               <span class="btn-icono" id="ico-copiar-enlace"></span>
               <span>Copiar enlace original</span>
             </button>
-            <button type="button" id="btn-nueva-descarga" class="btn-tactico btn-tactico-sm">
+            <button type="button" id="btn-nueva-descarga" class="btn btn-sm">
               <span class="btn-icono" id="ico-nueva-descarga"></span>
               <span>Limpiar / Nueva descarga</span>
             </button>

@@ -306,7 +306,7 @@
 
       var btnPlay = document.createElement("button");
       btnPlay.type = "button";
-      btnPlay.className = "btn-tactico cola-btn-play";
+      btnPlay.className = "btn cola-btn-play";
       btnPlay.setAttribute("data-item-id", String(item.id));
       btnPlay.addEventListener("click", function () {
         alternarPreescuchaCola(item);
@@ -314,7 +314,7 @@
 
       var btnQuitar = document.createElement("button");
       btnQuitar.type = "button";
-      btnQuitar.className = "btn-tactico cola-quitar";
+      btnQuitar.className = "btn cola-quitar";
       btnQuitar.textContent = "Quitar";
       btnQuitar.setAttribute("aria-label", "Quitar " + item.nombreCompleto + " de la cola");
       btnQuitar.addEventListener("click", function () {
@@ -533,7 +533,7 @@
     meta.appendChild(badgeAhorro);
 
     var enlace = document.createElement("a");
-    enlace.className = "btn-tactico btn-tactico-sm";
+    enlace.className = "btn btn-sm";
     enlace.href = res.url;
     enlace.download = res.nombre;
     enlace.textContent = "Descargar .mp3";

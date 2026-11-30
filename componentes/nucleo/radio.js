@@ -1,5 +1,5 @@
 /* =========================================================
-   D-Utils · Módulo de Radio Táctica Integrada
+   D-Utils · Módulo de Radio Integrada
    - Componente modular de audio para toda la interfaz
    - 3 Playlists locales con cola, aleatorio y repetir canción
    - Popup de exploración y control estilo reproductor moderno

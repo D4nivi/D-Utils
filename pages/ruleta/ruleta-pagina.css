@@ -138,7 +138,7 @@
   overscroll-behavior: contain;
 }
 
-/* Scrollbar táctica */
+/* Barra de desplazamiento personalizada */
 .lista-filas-avanzadas::-webkit-scrollbar {
   width: 6px;
 }

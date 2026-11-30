@@ -359,7 +359,6 @@
   font-family: var(--fuente-mono);
   font-size: 0.8rem;
   letter-spacing: 0.15em;
-  text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 8px;
 }

@@ -98,7 +98,6 @@ main {
   color: var(--muted);
   font-family: var(--fuente-mono);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   margin-bottom: 14px;
   display: flex;
   align-items: center;

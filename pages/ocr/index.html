@@ -87,7 +87,7 @@
       <!-- Segmentación PSM -->
       <div class="opcion-card">
         <div class="opcion-cabecera">
-          <span class="opcion-nombre">MODO DE SEGMENTACIÓN (PSM)</span>
+          <span class="opcion-nombre">Modo de segmentación (PSM)</span>
         </div>
         <select id="select-psm" class="select-ui" aria-label="Modo de segmentación de página">
           <option value="6" selected>PSM 6 · Bloque uniforme de texto (Recomendado)</option>
@@ -97,13 +97,12 @@
           <option value="1">PSM 1 · Automático con orientación (OSD)</option>
           <option value="11">PSM 11 · Texto disperso sin orden específico</option>
         </select>
-        <span class="opcion-desc">Configuración del motor para analizar la estructura espacial del texto en la imagen.</span>
       </div>
 
       <!-- Preprocesamiento de texto sobre fondo blanco -->
       <div class="opcion-card">
         <div class="opcion-cabecera">
-          <span class="opcion-nombre">PREPROCESAMIENTO DE IMAGEN</span>
+          <span class="opcion-nombre">Preprocesamiento de imagen</span>
           <label class="switch-contenedor" title="Activar algoritmo de autocontraste y binarización para texto sobre fondo blanco">
             <input type="checkbox" id="check-preprocesar" class="switch-input" checked>
             <span class="switch-cuerpo"></span>
@@ -115,20 +114,19 @@
       <!-- Ampliación automática -->
       <div class="opcion-card">
         <div class="opcion-cabecera">
-          <span class="opcion-nombre">ESCALAR 2X SI ALTURA &lt; 1000 PX</span>
+          <span class="opcion-nombre">Escalar imágenes pequeñas</span>
           <label class="switch-contenedor" title="Ampliar texto pequeño para mejorar la precisión de Tesseract">
             <input type="checkbox" id="check-ampliar" class="switch-input" checked>
             <span class="switch-cuerpo"></span>
           </label>
         </div>
-        <span class="opcion-desc">Tesseract rinde mejor con letras de ~30 px; amplía automáticamente capturas pequeñas.</span>
+        <span class="opcion-desc">Tesseract rinde mejor con letras de ~30 px; amplía automáticamente capturas pequeñas (&lt; 1000px).</span>
       </div>
 
       <!-- Margen perimetral -->
       <div class="opcion-card">
         <div class="opcion-cabecera">
-          <span class="opcion-nombre">MARGEN PERIMETRAL BLANCO</span>
-          <span class="meta-code">PX</span>
+          <span class="opcion-nombre">Margen perimetral blanco (px)</span>
         </div>
         <div class="ocr-margen-control">
           <input type="number" id="input-margen" class="select-ui ocr-input-margen" min="0" max="100" value="20">

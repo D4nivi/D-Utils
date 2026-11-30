@@ -156,7 +156,7 @@
       bloqueSalida = window.DUtilsBloqueTexto.crear({
         contenedor: hostSalida,
         id: "editor-salida",
-        titulo: "Texto reconocido",
+        titulo: "",
         placeholder: "El texto extraído de tus imágenes aparecerá aquí tras pulsar 'Procesar texto (OCR)'...",
         soloLectura: true,
         acciones: ["copiar"],

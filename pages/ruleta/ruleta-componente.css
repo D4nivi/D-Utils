@@ -97,7 +97,6 @@
   font-family: var(--fuente);
   font-size: 1.25rem;
   font-weight: 800;
-  text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--on-accent);
   background: var(--accent);
@@ -109,6 +108,13 @@
   cursor: url('assets/let-it-ride.cur'), pointer;
   position: relative;
   overflow: hidden;
+}
+
+.btn-let-it-ride:not(:disabled),
+.btn-let-it-ride:not(:disabled) *,
+:root[data-bob-cursor="1"] .btn-let-it-ride:not(:disabled),
+:root[data-bob-cursor="1"] .btn-let-it-ride:not(:disabled) * {
+  cursor: url('assets/let-it-ride.cur'), pointer;
 }
 
 .btn-let-it-ride:hover:not(:disabled) {

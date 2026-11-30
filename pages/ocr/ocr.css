@@ -25,7 +25,6 @@ main {
   font-family: var(--fuente-mono);
   font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
   color: var(--muted);
   letter-spacing: 0.05em;
   display: flex;
@@ -215,6 +214,10 @@ main {
 /* Contenedor de salida del editor OCR */
 .ocr-salida-host {
   margin-top: 24px;
+}
+
+.ocr-salida-host .editor-contenedor textarea {
+  height: 260px;
 }
 
 .ocr-margen-control {

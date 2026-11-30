@@ -43,6 +43,11 @@
   outline: none;
 }
 
+.search-input:focus,
+.search-input:focus-visible {
+  outline: none;
+}
+
 .search-input::placeholder {
   color: var(--muted);
   opacity: 0.85;

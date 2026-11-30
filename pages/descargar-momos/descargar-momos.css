@@ -172,7 +172,6 @@
   font-size: 0.94rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   box-shadow: 0 0 16px var(--accent-glow);
   text-shadow: none;
   cursor: pointer;
@@ -552,7 +551,6 @@
   background: var(--hud-tag-bg);
   border: 1px solid var(--hud-tag-border);
   color: var(--accent);
-  text-transform: uppercase;
 }
 
 /* Acciones secundarias */

@@ -1520,6 +1520,11 @@
       if (estado.senalZip) estado.senalZip.cancelado = true;
     });
     $("btn-lote-limpiar").addEventListener("click", limpiarTodo);
+
+    window.addEventListener("beforeunload", function () {
+      if (estado.senalUnico) estado.senalUnico.cancelado = true;
+      if (estado.senalZip) estado.senalZip.cancelado = true;
+    });
   }
 
   if (document.readyState === "loading") {

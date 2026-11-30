@@ -364,7 +364,7 @@
     }
 
     function procesarTexto() {
-      var resultados = analizar(bloqueEditor.obtenerValor(), {
+      var resultados = analizar(bloqueEditor.obtenerTexto(), {
         modoClaves: estadoUI.modoClaves,
         filtrarStopwords: estadoUI.filtrarStopwords
       });

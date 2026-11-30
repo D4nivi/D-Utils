@@ -97,11 +97,20 @@
       video.playsInline = true;
       video.preload = "auto";
 
+      function liberarElementoVideo() {
+        try {
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+        } catch (e) {}
+      }
+
       var terminado = false;
       var timer = setTimeout(function () {
         if (terminado) return;
         terminado = true;
         limpiar();
+        liberarElementoVideo();
         reject(new Error("Tiempo de espera agotado al cargar el vídeo (" + self.nombre + ")."));
       }, 20000);
 
@@ -116,6 +125,7 @@
         if (!video.videoWidth || !video.videoHeight) {
           terminado = true;
           limpiar();
+          liberarElementoVideo();
           reject(new Error("El archivo " + self.nombre + " no contiene pistas de vídeo decodificables por el navegador."));
           return;
         }
@@ -133,6 +143,7 @@
         if (terminado) return;
         terminado = true;
         limpiar();
+        liberarElementoVideo();
         reject(new Error(self.mensajeErrorFormato()));
       }
 
@@ -248,33 +259,43 @@
   ConversorBase.prototype.convertir = async function (urlFuente, opciones, onProgreso) {
     opciones = opciones || {};
     var infoVideo = await this.cargarVideo(urlFuente);
-    var extraccion = await this.extraerFotogramas(infoVideo, opciones, onProgreso);
+    try {
+      var extraccion = await this.extraerFotogramas(infoVideo, opciones, onProgreso);
 
-    if (opciones.senalCancelacion && opciones.senalCancelacion.cancelado) {
-      throw new Error("Conversión cancelada por el usuario.");
-    }
-
-    var blob = await ns.CodificadorGIF.codificar({
-      ancho: extraccion.ancho,
-      alto: extraccion.alto,
-      fotogramas: extraccion.fotogramas,
-      repeticiones: opciones.repeticiones,
-      transparencia: extraccion.transparencia,
-      onProgreso: function (frac) {
-        if (onProgreso) {
-          onProgreso("codificando", frac);
-        }
+      if (opciones.senalCancelacion && opciones.senalCancelacion.cancelado) {
+        throw new Error("Conversión cancelada por el usuario.");
       }
-    });
 
-    return {
-      blob: blob,
-      ancho: extraccion.ancho,
-      alto: extraccion.alto,
-      totalFotogramas: extraccion.fotogramas.length,
-      duracionClip: extraccion.duracionClip,
-      transparencia: extraccion.transparencia
-    };
+      var blob = await ns.CodificadorGIF.codificar({
+        ancho: extraccion.ancho,
+        alto: extraccion.alto,
+        fotogramas: extraccion.fotogramas,
+        repeticiones: opciones.repeticiones,
+        transparencia: extraccion.transparencia,
+        onProgreso: function (frac) {
+          if (onProgreso) {
+            onProgreso("codificando", frac);
+          }
+        }
+      });
+
+      return {
+        blob: blob,
+        ancho: extraccion.ancho,
+        alto: extraccion.alto,
+        totalFotogramas: extraccion.fotogramas.length,
+        duracionClip: extraccion.duracionClip,
+        transparencia: extraccion.transparencia
+      };
+    } finally {
+      if (infoVideo && infoVideo.video) {
+        try {
+          infoVideo.video.pause();
+          infoVideo.video.removeAttribute("src");
+          infoVideo.video.load();
+        } catch (e) {}
+      }
+    }
   };
 
   ns.ConversorBase = ConversorBase;

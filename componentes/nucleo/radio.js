@@ -364,19 +364,48 @@
     actualizarTodaUI();
   }
 
-  var ultimoEstadoEmitido = { sonando: null, volumen: null };
+  var ultimoEstadoEmitido = {
+    sonando: null,
+    volumen: null,
+    aleatorio: null,
+    repetir: null,
+    playlistId: null,
+    pistaSrc: null
+  };
 
   function emitirCambioRadio() {
-    if (ultimoEstadoEmitido.sonando === radioSonando && ultimoEstadoEmitido.volumen === radioVolumen) {
+    var plActiva = obtenerPlaylistActiva();
+    var pista = obtenerPistaActual();
+    var playlistId = plActiva ? plActiva.id : "";
+    var pistaSrc = pista ? pista.src : "";
+
+    if (
+      ultimoEstadoEmitido.sonando === radioSonando &&
+      ultimoEstadoEmitido.volumen === radioVolumen &&
+      ultimoEstadoEmitido.aleatorio === aleatorioActivo &&
+      ultimoEstadoEmitido.repetir === repetirCancion &&
+      ultimoEstadoEmitido.playlistId === playlistId &&
+      ultimoEstadoEmitido.pistaSrc === pistaSrc
+    ) {
       return;
     }
+
     ultimoEstadoEmitido.sonando = radioSonando;
     ultimoEstadoEmitido.volumen = radioVolumen;
+    ultimoEstadoEmitido.aleatorio = aleatorioActivo;
+    ultimoEstadoEmitido.repetir = repetirCancion;
+    ultimoEstadoEmitido.playlistId = playlistId;
+    ultimoEstadoEmitido.pistaSrc = pistaSrc;
+
     if (typeof window !== "undefined" && typeof CustomEvent === "function") {
       window.dispatchEvent(new CustomEvent("dutils:radio-cambiada", {
         detail: {
           sonando: radioSonando,
-          volumen: radioVolumen
+          volumen: radioVolumen,
+          aleatorio: aleatorioActivo,
+          repetir: repetirCancion,
+          playlistId: playlistId,
+          pista: pista
         }
       }));
     }

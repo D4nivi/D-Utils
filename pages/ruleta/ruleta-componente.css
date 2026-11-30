@@ -104,6 +104,7 @@
   border: 2px solid var(--accent);
   border-radius: var(--radio-borde);
   box-shadow: 0 4px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  text-shadow: none;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, opacity 0.2s ease;
   cursor: url('assets/let-it-ride.cur'), pointer;
   position: relative;
@@ -114,6 +115,8 @@
   animation: ruleta-tremble 0.18s infinite linear;
   box-shadow: 0 6px 28px var(--accent-glow), 0 0 16px var(--accent);
   background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
   filter: brightness(1.08);
 }
 

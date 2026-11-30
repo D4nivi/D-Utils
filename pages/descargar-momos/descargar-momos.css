@@ -121,6 +121,8 @@
 .btn-limpiar-input {
   background: transparent;
   border: none;
+  box-shadow: none;
+  text-shadow: none;
   color: var(--muted);
   cursor: pointer;
   padding: 6px;
@@ -133,9 +135,12 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.btn-limpiar-input:hover {
+.btn-limpiar-input:hover:not(:disabled) {
   color: var(--fg);
   background: rgba(var(--accent-rgb), 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 
 /* Botón Pegar Portapapeles */
@@ -149,10 +154,11 @@
   transition: all 0.18s ease;
 }
 
-.btn-pegar-portapapeles:hover {
+.btn.btn-pegar-portapapeles:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.12);
+  box-shadow: 0 0 10px var(--accent-glow);
   transform: translateY(-1px);
 }
 
@@ -168,11 +174,15 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow: 0 0 16px var(--accent-glow);
+  text-shadow: none;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-descargar-solido:hover {
+.btn.btn-descargar-solido:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
   transform: translateY(-2px);
   box-shadow: 0 0 24px var(--accent-glow);
   filter: brightness(1.1);

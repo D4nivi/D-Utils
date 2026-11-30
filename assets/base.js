@@ -453,22 +453,39 @@
       }
     }
 
-    if (typeof msg.sonidoActivo === "boolean") {
+    if (typeof msg.sonidoActivo === "boolean" && sonidoActivo !== msg.sonidoActivo) {
       sonidoActivo = msg.sonidoActivo;
+      if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("dutils:sonido-cambiado", {
+          detail: { activo: sonidoActivo }
+        }));
+      }
     }
-    if (typeof msg.radioSonando === "boolean") {
+
+    var radioCambio = false;
+    if (typeof msg.radioSonando === "boolean" && estadoRadioRemoto.sonando !== msg.radioSonando) {
       estadoRadioRemoto.sonando = msg.radioSonando;
+      radioCambio = true;
     }
     if (typeof msg.radioVolumen === "number" && !isNaN(msg.radioVolumen)) {
-      estadoRadioRemoto.volumen = Math.max(0, Math.min(1, msg.radioVolumen));
+      var volNorm = Math.max(0, Math.min(1, msg.radioVolumen));
+      if (estadoRadioRemoto.volumen !== volNorm) {
+        estadoRadioRemoto.volumen = volNorm;
+        radioCambio = true;
+      }
     }
-    if (typeof msg.radioAleatorio === "boolean") {
+    if (typeof msg.radioAleatorio === "boolean" && estadoRadioRemoto.aleatorio !== msg.radioAleatorio) {
       estadoRadioRemoto.aleatorio = msg.radioAleatorio;
+      radioCambio = true;
     }
-    if (typeof msg.radioRepetir === "boolean") {
+    if (typeof msg.radioRepetir === "boolean" && estadoRadioRemoto.repetir !== msg.radioRepetir) {
       estadoRadioRemoto.repetir = msg.radioRepetir;
+      radioCambio = true;
     }
     if (msg.radioPista !== undefined) {
+      var pistaPrevSrc = estadoRadioRemoto.pista ? estadoRadioRemoto.pista.src : null;
+      var pistaNuevaSrc = msg.radioPista ? msg.radioPista.src : null;
+      if (pistaPrevSrc !== pistaNuevaSrc) radioCambio = true;
       estadoRadioRemoto.pista = msg.radioPista;
     }
     if (Array.isArray(msg.radioPlaylist)) {
@@ -478,7 +495,23 @@
       estadoRadioRemoto.playlists = msg.radioPlaylists;
     }
     if (msg.radioPlaylistActiva !== undefined) {
+      var plPrevId = estadoRadioRemoto.playlistActiva ? estadoRadioRemoto.playlistActiva.id : null;
+      var plNuevaId = msg.radioPlaylistActiva ? msg.radioPlaylistActiva.id : null;
+      if (plPrevId !== plNuevaId) radioCambio = true;
       estadoRadioRemoto.playlistActiva = msg.radioPlaylistActiva;
+    }
+
+    if (radioCambio && typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("dutils:radio-cambiada", {
+        detail: {
+          sonando: estadoRadioRemoto.sonando,
+          volumen: estadoRadioRemoto.volumen,
+          aleatorio: estadoRadioRemoto.aleatorio,
+          repetir: estadoRadioRemoto.repetir,
+          pista: estadoRadioRemoto.pista,
+          playlistActiva: estadoRadioRemoto.playlistActiva
+        }
+      }));
     }
   }
 

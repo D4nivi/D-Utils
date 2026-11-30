@@ -159,8 +159,23 @@
   width: 30px;
   height: 30px;
   padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  color: var(--muted);
+  cursor: pointer;
   border-radius: var(--radio-borde, 16px);
   flex-shrink: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.yt-btn-limpiar-campo:hover:not(:disabled) {
+  color: var(--fg);
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 
 .yt-btn-limpiar-campo svg {
@@ -630,6 +645,12 @@
 }
 
 .yt-chip-rango.activo {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--line);
+}
+
+.btn.yt-chip-rango.activo:hover:not(:disabled) {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--line);

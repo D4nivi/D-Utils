@@ -109,6 +109,8 @@ main {
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.7);
   border: 1px solid var(--line);
+  box-shadow: none;
+  text-shadow: none;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -120,9 +122,11 @@ main {
   transition: background .15s ease, color .15s ease, transform .1s ease;
 }
 
-.ocr-tarjeta-eliminar:hover {
+.ocr-tarjeta-eliminar:hover:not(:disabled) {
   background: var(--error);
+  border-color: var(--error);
   color: #ffffff;
+  box-shadow: none;
   transform: scale(1.15);
 }
 

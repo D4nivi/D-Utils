@@ -281,6 +281,8 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
+  box-shadow: none;
+  text-shadow: none;
   border-radius: 4px;
   color: var(--muted);
   cursor: pointer;
@@ -294,10 +296,12 @@
   display: block;
 }
 
-.btn-borrar-fila:hover {
+.btn-borrar-fila:hover:not(:disabled) {
   color: var(--error);
   background: color-mix(in srgb, var(--error) 12%, transparent);
   border-color: var(--error);
+  box-shadow: none;
+  transform: none;
 }
 
 /* Botón para añadir nueva fila */
@@ -315,14 +319,19 @@
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.06);
   border: 1px dashed var(--hud-tag-border);
+  box-shadow: none;
+  text-shadow: none;
   border-radius: var(--radio-borde);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-.btn-anadir-fila:hover {
+.btn-anadir-fila:hover:not(:disabled) {
   background: rgba(var(--accent-rgb), 0.14);
   border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+  transform: none;
 }
 
 .btn-anadir-fila:active {
@@ -370,10 +379,14 @@
   border: 1px solid var(--accent);
   color: var(--on-accent);
   box-shadow: 0 4px 14px var(--accent-glow);
+  text-shadow: none;
 }
 
-.btn-modal-girar-otra:hover {
+.btn-modal-girar-otra:hover:not(:disabled) {
   background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 18px var(--accent-glow);
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
@@ -382,10 +395,13 @@
   background: rgba(var(--accent-sec-rgb), 0.14);
   border: 1px solid var(--accent-sec);
   color: var(--accent-sec);
+  box-shadow: none;
+  text-shadow: none;
 }
 
-.btn-modal-girar-quitar:hover {
+.btn-modal-girar-quitar:hover:not(:disabled) {
   background: var(--accent-sec);
+  border-color: var(--accent-sec);
   color: var(--on-accent);
   transform: translateY(-1px);
   box-shadow: 0 4px 14px var(--accent-glow);
@@ -395,9 +411,14 @@
   background: transparent;
   border: 1px solid var(--line);
   color: var(--muted);
+  box-shadow: none;
+  text-shadow: none;
 }
 
-.btn-modal-reiniciar:hover {
+.btn-modal-reiniciar:hover:not(:disabled) {
+  background: transparent;
   border-color: var(--fg);
   color: var(--fg);
+  box-shadow: none;
+  transform: none;
 }

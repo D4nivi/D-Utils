@@ -247,7 +247,9 @@
       badgeFmt.className = "hud-badge hud-badge-tag";
       badgeFmt.textContent = item.conversor.nombre + (item.conversor.soportaAlfa ? " · ALFA" : "");
 
-      var dimsTxt = (item.ancho && item.alto) ? (item.ancho + " × " + item.alto + " px") : "Cargando...";
+      var dimsTxt = item.errorLectura
+        ? "No se pudo leer la imagen"
+        : ((item.ancho && item.alto) ? (item.ancho + " × " + item.alto + " px") : "Cargando...");
       var pesoTxt = item.pesoOriginal > 0 ? (" · " + formatearTamano(item.pesoOriginal)) : "";
       var infoSpan = document.createElement("span");
       infoSpan.textContent = dimsTxt + pesoTxt;
@@ -293,11 +295,13 @@
     item.conversor.cargarImagen(item.fuente).then(function (info) {
       item.ancho = info.ancho;
       item.alto = info.alto;
+      item.errorLectura = false;
       if (typeof info.cerrar === "function") info.cerrar();
       renderizarCola();
     }).catch(function () {
       item.ancho = 0;
       item.alto = 0;
+      item.errorLectura = true;
       renderizarCola();
     });
   }
@@ -320,6 +324,7 @@
         conversor: conversor,
         ancho: 0,
         alto: 0,
+        errorLectura: false,
         previewUrl: previewUrl,
         esObjectUrl: true
       };
@@ -363,6 +368,7 @@
           conversor: conversor,
           ancho: 0,
           alto: 0,
+          errorLectura: false,
           previewUrl: previewUrl,
           esObjectUrl: true
         };

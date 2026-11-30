@@ -7,8 +7,14 @@
 
   var AREA_OBJETIVO = 1000 * 1000;
   var LADO_MAXIMO = 1200;
-  var CALIDAD_JPG = 0.98;
+  var CALIDAD_SALIDA = 0.98;
   var SUFIJO = "_recortada";
+
+  var FORMATOS_MIME = {
+    "image/jpeg": { mimeSalida: "image/jpeg", ext: ".jpg", calidad: CALIDAD_SALIDA },
+    "image/png": { mimeSalida: "image/png", ext: ".png", calidad: undefined },
+    "image/webp": { mimeSalida: "image/png", ext: ".png", calidad: undefined }
+  };
 
   var $ = function (id) {
     return document.getElementById(id);
@@ -99,7 +105,7 @@
     return final;
   }
 
-  function aBlob(canvas, mime) {
+  function aBlob(canvas, mime, calidad) {
     return new Promise(function (ok, ko) {
       canvas.toBlob(
         function (b) {
@@ -107,9 +113,22 @@
           else ko(new Error("no se pudo codificar la imagen"));
         },
         mime,
-        mime === "image/jpeg" ? CALIDAD_JPG : undefined
+        calidad
       );
     });
+  }
+
+  function normalizarMime(mime) {
+    var m = (mime || "").split(";")[0].trim().toLowerCase();
+    return m === "image/jpg" ? "image/jpeg" : m;
+  }
+
+  function inferirMimePorNombre(nombreOUrl) {
+    var limpio = (nombreOUrl || "").split("?")[0].split("#")[0].toLowerCase();
+    if (/\.png$/.test(limpio)) return "image/png";
+    if (/\.webp$/.test(limpio)) return "image/webp";
+    if (/\.jpe?g$/.test(limpio)) return "image/jpeg";
+    return "";
   }
 
   // ---------- Entrada: archivos y URLs ----------
@@ -128,15 +147,18 @@
   }
 
   async function procesarBlob(blob, nombreBase, mime, margen, umbral) {
-    if (mime !== "image/jpeg" && mime !== "image/png") {
+    var mimeNorm = normalizarMime(mime);
+    var cfg = FORMATOS_MIME[mimeNorm];
+    if (!cfg) {
       throw new Error("formato no soportado (" + (mime || "desconocido") + ")");
     }
-    var ext = mime === "image/png" ? ".png" : ".jpg";
     var bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
     try {
       var canvas = await procesarBitmap(bitmap, margen, umbral);
       if (!canvas) return { aviso: "imagen totalmente blanca, se omite" };
-      var salida = await aBlob(canvas, mime);
+      var salida = await aBlob(canvas, cfg.mimeSalida, cfg.calidad);
+      var tipoSalida = normalizarMime(salida.type);
+      var ext = (FORMATOS_MIME[tipoSalida] && FORMATOS_MIME[tipoSalida].ext) || cfg.ext;
       return {
         blob: salida,
         nombre: nombreUnico(nombreBase) + SUFIJO + ext,
@@ -193,15 +215,19 @@
 
   function procesarFicheros(lista) {
     var ficheros = Array.from(lista).filter(function (f) {
-      return /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+      var mime = normalizarMime(f.type);
+      return !!FORMATOS_MIME[mime] || !!inferirMimePorNombre(f.name);
     });
     if (!ficheros.length) {
-      $("estado").textContent = "No hay JPG/PNG en la selección.";
+      $("estado").textContent = "No hay JPG, PNG ni WebP en la selección.";
       return;
     }
     lote(ficheros.map(function (f) {
       return async function (op) {
-        var mime = f.type || (/\.png$/i.test(f.name) ? "image/png" : "image/jpeg");
+        var mime = normalizarMime(f.type);
+        if (!FORMATOS_MIME[mime]) {
+          mime = inferirMimePorNombre(f.name);
+        }
         try {
           var r = await procesarBlob(f, partirNombre(f.name), mime, op.margen, op.umbral);
           if (r.aviso) r.etiqueta = f.name;
@@ -233,8 +259,12 @@
             throw new Error("el servidor no permite descargarla desde el navegador (CORS) o no responde");
           }
           if (!resp.ok) throw new Error("HTTP " + resp.status);
-          var mime = (resp.headers.get("content-type") || "").split(";")[0].trim().toLowerCase().replace("image/jpg", "image/jpeg");
-          var r = await procesarBlob(await resp.blob(), etiqueta, mime, op.margen, op.umbral);
+          var blob = await resp.blob();
+          var mime = normalizarMime(resp.headers.get("content-type"));
+          if (!mime || mime === "application/octet-stream") {
+            mime = normalizarMime(blob.type) || inferirMimePorNombre(u);
+          }
+          var r = await procesarBlob(blob, etiqueta, mime, op.margen, op.umbral);
           if (r.aviso) r.etiqueta = etiqueta;
           return r;
         } catch (e) {
@@ -308,10 +338,10 @@
       contenedor: $("drop"),
       id: "drop",
       idInput: "fichero",
-      accept: "image/jpeg,image/png",
+      accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
       multiple: true,
       texto: "Arrastra imágenes aquí o <strong>haz clic para elegirlas</strong>",
-      pista: "JPG y PNG, tantas como quieras",
+      pista: "JPG, PNG y WebP, tantas como quieras",
       icono: "subir",
       soportaPegado: true,
       onArchivos: function (ficheros) {

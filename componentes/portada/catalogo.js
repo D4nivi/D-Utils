@@ -29,9 +29,9 @@
       categoria: "cat-imagen",
       categoriaTexto: "IMAGEN",
       descripcion: "Quita el fondo blanco sobrante y deja un margen fijo exacto en lotes de imágenes. Soporte para arrastrar archivos o URLs con CORS.",
-      tags: ["100% LOCAL", "ZIP BATCH", "JPG/PNG"],
+      tags: ["100% LOCAL", "ZIP BATCH", "JPG/PNG/WEBP"],
       icono: "recortar",
-      keywords: "imagen foto recortar recorte fondo blanco margen lote batch jpg png transparente autocrop"
+      keywords: "imagen foto recortar recorte fondo blanco margen lote batch jpg png webp transparente autocrop"
     },
     {
       id: "simbolos",

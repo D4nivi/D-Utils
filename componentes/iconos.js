@@ -87,6 +87,32 @@
         '<line x1="17" y1="9" x2="23" y2="15"></line>' +
       '</svg>',
 
+    "radioCola":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<line x1="3" y1="6" x2="15" y2="6"></line>' +
+        '<line x1="3" y1="12" x2="15" y2="12"></line>' +
+        '<line x1="3" y1="18" x2="11" y2="18"></line>' +
+        '<path d="M18 18V9l4-1"></path>' +
+        '<circle cx="16.5" cy="18" r="1.5" fill="currentColor" stroke="none"></circle>' +
+      '</svg>',
+
+    "radioRepetir":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="17 1 21 5 17 9"></polyline>' +
+        '<path d="M3 11V9a4 4 0 0 1 4-4h14"></path>' +
+        '<polyline points="7 23 3 19 7 15"></polyline>' +
+        '<path d="M21 13v2a4 4 0 0 1-4 4H3"></path>' +
+      '</svg>',
+
+    "radioAleatorio":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="16 3 21 3 21 8"></polyline>' +
+        '<line x1="4" y1="20" x2="21" y2="3"></line>' +
+        '<polyline points="21 16 21 21 16 21"></polyline>' +
+        '<line x1="15" y1="15" x2="21" y2="21"></line>' +
+        '<line x1="4" y1="4" x2="9" y2="9"></line>' +
+      '</svg>',
+
     "chevronAbajo":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polyline points="6 9 12 15 18 9"/>' +

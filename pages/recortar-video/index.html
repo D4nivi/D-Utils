@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Recortar y girar vídeo · D-Utils</title>
+  <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/css/dropzone.css?v=3.0">
+  <link rel="stylesheet" href="recortar-video.css">
+  <script src="../../assets/base.js?v=3.0"></script>
+  <script src="../../componentes/iconos.js?v=3.0"></script>
+  <script src="../../componentes/dropzone.js?v=3.0"></script>
+  <script src="../../componentes/footer.js?v=3.0"></script>
+  <script src="motor-ffmpeg.js"></script>
+  <script src="recortar-video.js"></script>
+</head>
+
+<body>
+  <main>
+    <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+    <div class="meta-header">
+      <div class="rv-meta-badges">
+        <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+        <span class="hud-badge hud-badge-tag">100% LOCAL · MÁX. 250 MB</span>
+      </div>
+    </div>
+
+    <h1>Recortar y girar vídeo</h1>
+    <p class="sub">Recorta un tramo exacto de tu vídeo (con precisión hasta el milisegundo) y gíralo en tiempo real
+      directamente en tu navegador. Exporta el resultado a MP4, MOV, MKV o solo audio MP3 sin subir nada a ningún
+      servidor.</p>
+
+    <!-- Banner informativo si se abre desde file:// -->
+    <div id="aviso-protocolo" class="aviso-tactico aviso-warn oculto" role="note">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <div>
+        <strong>Aviso de seguridad del navegador:</strong> Estás abriendo esta página desde <code>file://</code>.
+        Por seguridad, los navegadores bloquean Web Workers y WebAssembly desde disco local. Para exportar vídeos,
+        ábrela en GitHub Pages o mediante un servidor local (por ejemplo <code>npx serve</code> o
+        <code>python -m http.server</code>).
+      </div>
+    </div>
+
+    <!-- Zona de carga del vídeo -->
+    <section id="panel-carga" class="rv-panel-carga">
+      <div id="drop-video"></div>
+    </section>
+
+    <!-- Aviso de error -->
+    <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <span id="aviso-error-texto"></span>
+    </div>
+
+    <!-- Aviso preventivo (tamaño grande, móvil, sin preview nativo) -->
+    <div id="aviso-info" class="aviso-tactico aviso-warn oculto" role="status">
+      <span class="aviso-icono" aria-hidden="true">ℹ</span>
+      <span id="aviso-info-texto"></span>
+    </div>
+
+    <!-- Espacio de trabajo principal (visible al cargar un vídeo) -->
+    <section id="panel-editor" class="panel-controles card-accent-top oculto" aria-live="polite">
+      <div class="rv-editor-layout">
+        <!-- Columna izquierda: Reproductor interactivo y línea de tiempo -->
+        <div class="rv-col-preview">
+          <div class="rv-video-cabecera">
+            <div class="rv-video-badges">
+              <span id="badge-archivo" class="hud-badge hud-badge-tag">VIDEO</span>
+              <span id="info-origen" class="meta-code">0 × 0 px · 00:00.000 · 0 MB</span>
+            </div>
+            <button type="button" id="btn-cambiar-video" class="btn-tactico btn-tactico-sm">
+              Cambiar vídeo
+            </button>
+          </div>
+
+          <!-- Visor con previsualización de giro en vivo -->
+          <div id="visor-video-marco" class="rv-video-marco">
+            <video id="video-preview" playsinline preload="metadata"></video>
+            <div id="visor-sin-preview" class="rv-sin-preview oculto">
+              <p>Este formato de vídeo no se puede previsualizar directamente en tu navegador, pero puedes ajustar
+                el tramo en <strong>Avanzado</strong> y exportarlo igualmente.</p>
+            </div>
+            <span id="badge-giro-visor" class="rv-badge-giro oculto" aria-live="polite">0°</span>
+          </div>
+
+          <!-- Barra de reproducción sincronizada -->
+          <div class="rv-transporte">
+            <div class="rv-transporte-izq">
+              <button type="button" id="btn-ir-inicio-tramo" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+                title="Ir al inicio del tramo" aria-label="Ir al inicio del tramo">
+                <span class="btn-icono" id="ico-ir-inicio"></span>
+              </button>
+              <button type="button" id="btn-play-pause" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+                title="Reproducir o pausar (Espacio)" aria-label="Reproducir">
+                <span class="btn-icono" id="ico-play-pause"></span>
+              </button>
+              <button type="button" id="btn-ir-fin-tramo" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+                title="Ir al final del tramo" aria-label="Ir al final del tramo">
+                <span class="btn-icono" id="ico-ir-fin"></span>
+              </button>
+            </div>
+
+            <div class="rv-transporte-centro">
+              <span id="tiempo-actual-display" class="rv-tiempo-mono">00:00.000</span>
+              <span class="rv-tiempo-sep">/</span>
+              <span id="tiempo-total-display" class="rv-tiempo-mono rv-tiempo-muted">00:00.000</span>
+            </div>
+
+            <div class="rv-transporte-der">
+              <label class="rv-check-bucle" title="Repetir automáticamente el tramo seleccionado al reproducir">
+                <input type="checkbox" id="check-bucle-tramo" checked>
+                <span class="btn-icono" id="ico-bucle"></span>
+                <span>Solo tramo</span>
+              </label>
+              <button type="button" id="btn-silenciar" class="btn-tactico btn-tactico-sm rv-btn-icono-solo"
+                title="Silenciar o activar sonido" aria-label="Silenciar o activar sonido">
+                <span class="btn-icono" id="ico-volumen"></span>
+              </button>
+              <input type="range" id="rango-volumen" class="rv-rango-volumen" min="0" max="1" step="0.05" value="1"
+                aria-label="Volumen del vídeo">
+            </div>
+          </div>
+
+          <!-- Línea de tiempo visual con tiradores de inicio y fin -->
+          <div class="rv-timeline-bloque">
+            <div class="rv-timeline-meta">
+              <span>Inicio: <strong id="resumen-inicio" class="rv-tiempo-mono">00:00.000</strong></span>
+              <span class="hud-badge hud-badge-ok rv-badge-duracion">
+                Duración: <span id="resumen-duracion" class="rv-tiempo-mono">00:00.000</span>
+              </span>
+              <span>Fin: <strong id="resumen-fin" class="rv-tiempo-mono">00:00.000</strong></span>
+            </div>
+
+            <div id="timeline-pista" class="rv-timeline-pista" aria-label="Línea de tiempo del vídeo">
+              <div class="rv-timeline-fondo"></div>
+              <div id="timeline-oscuro-izq" class="rv-timeline-fuera rv-timeline-fuera-izq"></div>
+              <div id="timeline-oscuro-der" class="rv-timeline-fuera rv-timeline-fuera-der"></div>
+              <div id="timeline-seleccion" class="rv-timeline-seleccion"></div>
+              <div id="timeline-cabezal" class="rv-timeline-cabezal" aria-hidden="true"></div>
+              <div id="handle-inicio" class="rv-handle rv-handle-inicio" role="slider" tabindex="0"
+                aria-label="Inicio del recorte" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="rv-handle-grip"></span>
+              </div>
+              <div id="handle-fin" class="rv-handle rv-handle-fin" role="slider" tabindex="0"
+                aria-label="Fin del recorte" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <span class="rv-handle-grip"></span>
+              </div>
+            </div>
+
+            <div class="rv-acciones-tramo">
+              <button type="button" id="btn-marcar-inicio" class="btn-tactico btn-tactico-sm"
+                title="Fijar el inicio del tramo en la posición actual (tecla I)">
+                <span class="btn-icono" id="ico-marcar-inicio"></span>
+                <span>Fijar inicio aquí</span>
+              </button>
+              <button type="button" id="btn-marcar-fin" class="btn-tactico btn-tactico-sm"
+                title="Fijar el fin del tramo en la posición actual (tecla O)">
+                <span class="btn-icono" id="ico-marcar-fin"></span>
+                <span>Fijar fin aquí</span>
+              </button>
+              <button type="button" id="btn-reset-tramo" class="btn-tactico btn-tactico-sm"
+                title="Restablecer al vídeo completo">
+                <span class="btn-icono" id="ico-reset-tramo"></span>
+                <span>Todo el vídeo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Operaciones (Recorte avanzado, Giro y Exportación) -->
+        <div class="rv-col-controles">
+          <!-- 1. Recorte avanzado al milisegundo -->
+          <div class="rv-grupo-control">
+            <div class="rv-grupo-cabecera">
+              <span class="rv-grupo-titulo">1. Recorte de tramo</span>
+              <span class="meta-code">Precisión ms</span>
+            </div>
+
+            <details id="detalles-avanzado" class="rv-avanzado">
+              <summary>
+                <span class="btn-icono" id="ico-avanzado"></span>
+                <span>Avanzado · Rango exacto al milisegundo</span>
+              </summary>
+
+              <div class="rv-avanzado-cuerpo">
+                <p class="rv-pista">Introduce tiempos en formato <code>HH:MM:SS.mmm</code> (o segundos decimales) y usa
+                  los pasos finos para ajustar hasta el milisegundo.</p>
+
+                <!-- Inicio exacto -->
+                <div class="rv-ms-bloque">
+                  <div class="rv-ms-cabecera">
+                    <label for="input-inicio-texto">Inicio exacto</label>
+                    <button type="button" id="btn-ver-inicio" class="btn-tactico btn-tactico-xs"
+                      title="Posicionar el vídeo en el inicio exacto">Ir al fotograma</button>
+                  </div>
+                  <div class="rv-ms-inputs">
+                    <input type="text" id="input-inicio-texto" class="rv-input-tiempo" value="00:00:00.000"
+                      autocomplete="off" spellcheck="false" aria-label="Inicio en formato HH:MM:SS.mmm">
+                    <label class="rv-input-seg-wrap" title="Segundos decimales">
+                      <input type="number" id="input-inicio-seg" class="rv-input-seg" min="0" step="0.001" value="0.000"
+                        aria-label="Inicio en segundos">
+                      <span>s</span>
+                    </label>
+                  </div>
+                  <div class="rv-ms-pasos" data-objetivo="inicio" aria-label="Ajuste fino del inicio en milisegundos">
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-100">-100 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-10">-10 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-1">-1 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="1">+1 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="10">+10 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="100">+100 ms</button>
+                  </div>
+                </div>
+
+                <!-- Fin exacto -->
+                <div class="rv-ms-bloque">
+                  <div class="rv-ms-cabecera">
+                    <label for="input-fin-texto">Fin exacto</label>
+                    <button type="button" id="btn-ver-fin" class="btn-tactico btn-tactico-xs"
+                      title="Posicionar el vídeo en el fin exacto">Ir al fotograma</button>
+                  </div>
+                  <div class="rv-ms-inputs">
+                    <input type="text" id="input-fin-texto" class="rv-input-tiempo" value="00:00:00.000"
+                      autocomplete="off" spellcheck="false" aria-label="Fin en formato HH:MM:SS.mmm">
+                    <label class="rv-input-seg-wrap" title="Segundos decimales">
+                      <input type="number" id="input-fin-seg" class="rv-input-seg" min="0" step="0.001" value="0.000"
+                        aria-label="Fin en segundos">
+                      <span>s</span>
+                    </label>
+                  </div>
+                  <div class="rv-ms-pasos" data-objetivo="fin" aria-label="Ajuste fino del fin en milisegundos">
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-100">-100 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-10">-10 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="-1">-1 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="1">+1 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="10">+10 ms</button>
+                    <button type="button" class="btn-tactico btn-tactico-xs" data-delta-ms="100">+100 ms</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- 2. Girar vídeo -->
+          <div class="rv-grupo-control">
+            <div class="rv-grupo-cabecera">
+              <span class="rv-grupo-titulo">2. Girar vídeo</span>
+              <span id="badge-angulo-actual" class="hud-badge hud-badge-tag">0°</span>
+            </div>
+
+            <div class="rv-giro-botones">
+              <button type="button" id="btn-girar-izq" class="btn-tactico btn-tactico-sm"
+                title="Girar 90° en sentido antihorario">
+                <span class="btn-icono" id="ico-rotar-izq"></span>
+                <span>-90° izq.</span>
+              </button>
+              <button type="button" id="btn-girar-der" class="btn-tactico btn-tactico-sm"
+                title="Girar 90° en sentido horario">
+                <span class="btn-icono" id="ico-rotar-der"></span>
+                <span>+90° der.</span>
+              </button>
+              <button type="button" id="btn-girar-180" class="btn-tactico btn-tactico-sm"
+                title="Girar 180°">
+                <span class="btn-icono" id="ico-rotar-180"></span>
+                <span>180°</span>
+              </button>
+              <button type="button" id="btn-girar-reset" class="btn-tactico btn-tactico-sm"
+                title="Restablecer orientación original">
+                <span>0°</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Formato de exportación -->
+          <div class="rv-grupo-control rv-grupo-sin-borde">
+            <div class="rv-grupo-cabecera">
+              <span class="rv-grupo-titulo">3. Formato de salida</span>
+              <span id="pista-codec-salida" class="meta-code">H.264 + AAC</span>
+            </div>
+
+            <div id="selector-formato" class="selector-segmentado rv-selector-formato" role="radiogroup"
+              aria-label="Formato de exportación">
+              <button type="button" class="btn-segmento activo" data-formato="mp4" role="radio" aria-checked="true">
+                <span class="btn-icono" id="ico-fmt-mp4"></span>
+                <span>MP4</span>
+              </button>
+              <button type="button" class="btn-segmento" data-formato="mov" role="radio" aria-checked="false">
+                <span class="btn-icono" id="ico-fmt-mov"></span>
+                <span>MOV</span>
+              </button>
+              <button type="button" class="btn-segmento" data-formato="mkv" role="radio" aria-checked="false">
+                <span class="btn-icono" id="ico-fmt-mkv"></span>
+                <span>MKV</span>
+              </button>
+              <button type="button" class="btn-segmento" data-formato="mp3" role="radio" aria-checked="false">
+                <span class="btn-icono" id="ico-fmt-mp3"></span>
+                <span>MP3</span>
+              </button>
+            </div>
+
+            <!-- Opciones de MP3 (solo visibles al elegir MP3) -->
+            <div id="caja-opciones-mp3" class="rv-opciones-mp3 oculto">
+              <label class="rv-campo-inline" for="select-bitrate-mp3">
+                <span>Calidad MP3 (bitrate)</span>
+                <select id="select-bitrate-mp3" class="select-tactico">
+                  <option value="128">128 kbps (Ligero)</option>
+                  <option value="192" selected>192 kbps (Recomendado)</option>
+                  <option value="256">256 kbps (Alta)</option>
+                  <option value="320">320 kbps (Máxima)</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Acciones de exportación -->
+            <div class="rv-acciones-exportar">
+              <button type="button" id="btn-exportar" class="btn-tactico btn-tactico-primario rv-btn-exportar">
+                <span class="btn-icono" id="ico-exportar"></span>
+                <span id="txt-btn-exportar">Exportar MP4</span>
+              </button>
+              <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+                Cancelar
+              </button>
+            </div>
+
+            <!-- Progreso de carga WASM y procesamiento -->
+            <div id="caja-progreso" class="rv-progreso-caja oculto" aria-live="polite">
+              <div class="rv-progreso-head">
+                <span id="progreso-texto">Preparando exportación...</span>
+                <span class="rv-progreso-nums">
+                  <span id="progreso-tiempo" class="meta-code">0.0 s</span>
+                  <strong id="progreso-pct" class="meta-code">0%</strong>
+                </span>
+              </div>
+              <div class="rv-progreso-pista">
+                <div id="progreso-relleno" class="rv-progreso-relleno"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de resultado listo para previsualizar y descargar -->
+    <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
+      <div class="rv-resultado-cabecera">
+        <h2>Archivo listo</h2>
+        <div class="rv-resultado-stats">
+          <span id="res-formato" class="hud-badge hud-badge-ok">MP4</span>
+          <span id="res-duracion" class="hud-badge hud-badge-tag">00:00.000</span>
+          <span id="res-dims" class="hud-badge hud-badge-tag">0 × 0 px</span>
+          <span id="res-peso" class="hud-badge hud-badge-tag">0 KB</span>
+        </div>
+      </div>
+
+      <div id="res-visor-video-caja" class="rv-resultado-visor">
+        <video id="video-resultado" controls playsinline></video>
+      </div>
+
+      <div id="res-visor-audio-caja" class="rv-resultado-audio oculto">
+        <audio id="audio-resultado" controls></audio>
+      </div>
+
+      <p id="res-nota-compat" class="rv-pista oculto"></p>
+
+      <div class="rv-resultado-acciones">
+        <a id="btn-descargar-resultado" class="btn-tactico btn-tactico-primario" download="video_recortado.mp4"
+          href="#">
+          <span class="btn-icono" id="ico-descargar-resultado"></span>
+          <span id="txt-descargar-resultado">Descargar MP4</span>
+        </a>
+        <button type="button" id="btn-nuevo-video" class="btn-tactico">
+          Editar otro vídeo
+        </button>
+      </div>
+    </section>
+
+    <div id="footer-host"></div>
+  </main>
+</body>
+
+</html>

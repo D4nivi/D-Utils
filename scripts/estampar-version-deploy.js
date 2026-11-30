@@ -17,8 +17,11 @@ function recopilarHtml(dir, salida) {
     if (DIRECTORIOS_IGNORADOS.has(entrada.name)) continue;
     const rutaCompleta = path.join(dir, entrada.name);
     if (entrada.isDirectory()) {
-      // No tocar assets externos empaquetados de Tesseract
-      if (rutaCompleta === path.join(rootDir, 'pages', 'ocr', 'assets')) continue;
+      // No tocar assets externos empaquetados de Tesseract o FFmpeg
+      if (
+        rutaCompleta === path.join(rootDir, 'pages', 'ocr', 'assets') ||
+        rutaCompleta === path.join(rootDir, 'pages', 'recortar-video', 'assets')
+      ) continue;
       recopilarHtml(rutaCompleta, salida);
     } else if (entrada.isFile() && entrada.name.toLowerCase().endsWith('.html')) {
       salida.push(rutaCompleta);

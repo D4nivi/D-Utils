@@ -199,6 +199,21 @@
       accionTexto: "Abrir →",
       icono: "yt-downloader",
       keywords: "youtube yt downloader descargar video videos playlist lista reproduccion mp3 mp4 audio musica zip lote calidades bitrate 320kbps shorts"
+    },
+    {
+      id: "recortar-video",
+      titulo: "Recortar y girar vídeo",
+      url: "pages/recortar-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Recorta tramos exactos de un vídeo (hasta el milisegundo) y gíralo en tiempo real en tu navegador. Exporta a MP4, MOV, MKV o audio MP3 sin subir archivos.",
+      tags: ["100% LOCAL", "MP4 / MOV / MKV", "MP3 / MS"],
+      accionTexto: "Abrir →",
+      icono: "recortar-video",
+      keywords: "recortar video cortar tramo editar girar rotar 90 180 270 grados milisegundos mp4 mov mkv mp3 audio extraer ffmpeg wasm local navegador"
     }
   ];
 

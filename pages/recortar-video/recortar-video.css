@@ -1,0 +1,712 @@
+/* =========================================================
+   D-Utils · Estilos específicos de Recortar y girar vídeo
+   Reutiliza primitivas de tactico-ui.css y variables de temas.css
+   ========================================================= */
+
+.oculto {
+  display: none !important;
+}
+
+.rv-meta-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rv-panel-carga {
+  margin-bottom: 18px;
+}
+
+#aviso-protocolo,
+#aviso-error,
+#aviso-info {
+  margin-bottom: 18px;
+  background: var(--card);
+  color: var(--fg);
+  border-width: var(--card-border-width, 2.5px);
+  border-style: solid;
+  border-radius: var(--radio-card, 18px);
+  box-shadow: var(--sombra-card);
+  font-weight: 600;
+}
+
+#aviso-error {
+  border-color: var(--error);
+}
+
+#aviso-error .aviso-icono {
+  color: var(--error);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+#aviso-info,
+#aviso-protocolo {
+  border-color: var(--accent-warn);
+}
+
+#aviso-info .aviso-icono,
+#aviso-protocolo .aviso-icono {
+  color: var(--accent-warn);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+#panel-editor,
+#panel-resultado {
+  margin-bottom: 20px;
+}
+
+/* ---------- Maquetación principal del editor ---------- */
+.rv-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 1.2fr) minmax(290px, 0.95fr);
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .rv-editor-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rv-col-preview,
+.rv-col-controles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Cabecera del reproductor ---------- */
+.rv-video-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rv-video-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- Marco de vídeo con rotación en tiempo real ---------- */
+.rv-video-marco {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  background: var(--bob-tinta, #141414);
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .rv-video-marco {
+    height: 250px;
+  }
+}
+
+.rv-video-marco video {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  transform-origin: center center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.rv-sin-preview {
+  padding: 20px;
+  text-align: center;
+  color: #fff7d6;
+  font-size: 0.9rem;
+  max-width: 380px;
+}
+
+.rv-sin-preview p {
+  margin: 0;
+}
+
+.rv-badge-giro {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radio-borde, 16px);
+  background: var(--card-bg);
+  color: var(--fg);
+  border: 2px solid var(--line);
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ---------- Barra de transporte del reproductor ---------- */
+.rv-transporte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+}
+
+.rv-transporte-izq,
+.rv-transporte-centro,
+.rv-transporte-der {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rv-tiempo-mono {
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.rv-tiempo-sep,
+.rv-tiempo-muted {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rv-check-bucle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.8rem;
+  font-family: var(--fuente-mono);
+  color: var(--fg);
+  padding: 4px 8px;
+  border-radius: var(--radio-borde, 16px);
+  border: 1.5px solid var(--line);
+  background: var(--card-bg);
+}
+
+.rv-check-bucle input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.rv-btn-icono-solo {
+  padding: 7px 9px;
+}
+
+.rv-rango-volumen {
+  width: 72px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ---------- Línea de tiempo dual-handle ---------- */
+.rv-timeline-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+}
+
+.rv-timeline-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.rv-badge-duracion {
+  font-size: 0.76rem;
+}
+
+.rv-timeline-pista {
+  position: relative;
+  height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.rv-timeline-fondo {
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  opacity: 0.35;
+}
+
+.rv-timeline-fuera {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  background: rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+.rv-timeline-fuera-izq {
+  left: 0;
+  width: 0%;
+  border-radius: 10px 0 0 10px;
+}
+
+.rv-timeline-fuera-der {
+  right: 0;
+  width: 0%;
+  border-radius: 0 10px 10px 0;
+}
+
+.rv-timeline-seleccion {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0%;
+  width: 100%;
+  background: rgba(var(--accent-rgb), 0.32);
+  border-top: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+  pointer-events: none;
+}
+
+.rv-timeline-cabezal {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--error);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.rv-timeline-cabezal::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--error);
+  border: 1.5px solid var(--card);
+}
+
+.rv-handle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 18px;
+  margin-left: -9px;
+  border-radius: 8px;
+  background: var(--accent);
+  border: 2px solid var(--bob-tinta, var(--line));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.rv-handle:hover,
+.rv-handle:focus-visible,
+.rv-handle.arrastrando {
+  transform: scale(1.08);
+  background: var(--accent-sec);
+  outline: none;
+}
+
+.rv-handle-grip {
+  width: 4px;
+  height: 16px;
+  border-left: 1.5px solid var(--on-accent);
+  border-right: 1.5px solid var(--on-accent);
+  opacity: 0.85;
+}
+
+.rv-acciones-tramo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Panel derecho: grupos de controles ---------- */
+.rv-grupo-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.rv-grupo-sin-borde {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.rv-grupo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rv-grupo-titulo {
+  font-family: var(--fuente-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--accent-sec);
+}
+
+.rv-pista {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- Desplegable "Avanzado" (milisegundos) ---------- */
+.rv-avanzado {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  padding: 10px 14px;
+}
+
+.rv-avanzado summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--fuente-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fg);
+  list-style: none;
+}
+
+.rv-avanzado summary::-webkit-details-marker {
+  display: none;
+}
+
+.rv-avanzado summary::after {
+  content: "▸";
+  margin-left: auto;
+  font-size: 0.9rem;
+  transition: transform 0.16s ease;
+}
+
+.rv-avanzado[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.rv-avanzado-cuerpo {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rv-ms-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border-radius: var(--radio-card, 18px);
+  border: 1.5px solid var(--line);
+  background: var(--card-bg);
+}
+
+.rv-ms-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.rv-ms-inputs {
+  display: grid;
+  grid-template-columns: 1fr 112px;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 440px) {
+  .rv-ms-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rv-input-tiempo,
+.rv-input-seg {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--card);
+  color: var(--fg);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radio-borde, 16px);
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.rv-input-tiempo:focus,
+.rv-input-seg:focus {
+  outline: none;
+  border-color: var(--accent-sec);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.rv-input-tiempo.invalido {
+  border-color: var(--error);
+}
+
+.rv-input-seg-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rv-input-seg-wrap .rv-input-seg {
+  padding-right: 24px;
+}
+
+.rv-input-seg-wrap span {
+  position: absolute;
+  right: 10px;
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.rv-ms-pasos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+@media (max-width: 480px) {
+  .rv-ms-pasos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.btn-tactico-sm {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.btn-tactico-xs {
+  padding: 5px 6px;
+  font-size: 0.72rem;
+  font-family: var(--fuente-mono);
+  white-space: nowrap;
+}
+
+/* ---------- Controles de giro ---------- */
+.rv-giro-botones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 460px) {
+  .rv-giro-botones {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Selector de formato y MP3 ---------- */
+.rv-selector-formato {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+}
+
+.rv-selector-formato .btn-segmento {
+  justify-content: center;
+  box-shadow: none;
+}
+
+.rv-selector-formato .btn-segmento.activo,
+.rv-selector-formato .btn-segmento:hover {
+  box-shadow: none;
+}
+
+.rv-opciones-mp3 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radio-card, 18px);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+
+.rv-campo-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+/* ---------- Exportación y progreso ---------- */
+.rv-acciones-exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.rv-btn-exportar {
+  flex: 1 1 180px;
+}
+
+.rv-progreso-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: var(--radio-card, 18px);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+
+.rv-progreso-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--fg);
+}
+
+.rv-progreso-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rv-progreso-pista {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+}
+
+.rv-progreso-relleno {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transition: width 0.14s ease;
+}
+
+/* ---------- Panel de resultado ---------- */
+.rv-resultado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.rv-resultado-cabecera h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.rv-resultado-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rv-resultado-visor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bob-tinta, #141414);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.rv-resultado-visor video {
+  max-width: 100%;
+  max-height: 440px;
+  display: block;
+}
+
+.rv-resultado-audio {
+  padding: 16px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  margin-bottom: 14px;
+}
+
+.rv-resultado-audio audio {
+  width: 100%;
+  display: block;
+}
+
+.rv-resultado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}

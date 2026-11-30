@@ -39,6 +39,11 @@ jobs:
           npm --prefix . install --no-save "tesseract.js@5.1.1" "tesseract.js-core@5.1.1" "@tesseract.js-data/spa@1.0.0" "@tesseract.js-data/eng@1.0.0"
           node scripts/preparar-ocr-assets.js
 
+      - name: Descargar núcleo FFmpeg.wasm monohilo para Recortar vídeo
+        run: |
+          npm --prefix . install --no-save "@ffmpeg/ffmpeg@0.12.10" "@ffmpeg/core@0.12.10"
+          node scripts/preparar-video-assets.js
+
       - name: Estampar versión de cache-busting para Pages
         run: node scripts/estampar-version-deploy.js "${{ github.sha }}"
 

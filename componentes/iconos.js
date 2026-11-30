@@ -18,6 +18,7 @@
     "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF",
     "image-to-webp": "Bob Esponja · Imagen a WebP",
     "audio-to-mp3": "Bob Esponja · Audio a MP3",
+    "yt-downloader": "Bob Esponja · YouTube Downloader",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"
@@ -291,6 +292,33 @@
     "chevronDer":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polyline points="9 18 15 12 9 6"/>' +
+      '</svg>',
+
+    "red-youtube":
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>' +
+      '</svg>',
+
+    "playlist":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<line x1="3" y1="6" x2="15" y2="6"/>' +
+        '<line x1="3" y1="12" x2="15" y2="12"/>' +
+        '<line x1="3" y1="18" x2="11" y2="18"/>' +
+        '<polygon points="16 14 22 17.5 16 21 16 14" fill="currentColor" stroke="none"/>' +
+      '</svg>',
+
+    "zip":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 8v13H3V8"/>' +
+        '<path d="M1 3h22v5H1z"/>' +
+        '<path d="M10 12h4"/>' +
+        '<path d="M12 12v5"/>' +
+      '</svg>',
+
+    "ajustes":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="3"/>' +
+        '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' +
       '</svg>'
   };
 

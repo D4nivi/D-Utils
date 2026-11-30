@@ -184,6 +184,21 @@
       accionTexto: "Abrir →",
       icono: "audio-to-mp3",
       keywords: "audio a mp3 convertir wav ogg opus flac m4a aac webm mp4 sonido musica bitrate cbr mono estereo normalizar lote zip"
+    },
+    {
+      id: "yt-downloader",
+      titulo: "YouTube Downloader",
+      url: "pages/yt-downloader/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Descargador de vídeos y playlists de YouTube en MP3 y MP4. Permite adjuntar varios enlaces a la vez, elegir calidades y descargar lotes o rangos en ZIP.",
+      tags: ["MP3 / MP4", "PLAYLISTS", "LOTE / ZIP"],
+      accionTexto: "Abrir →",
+      icono: "yt-downloader",
+      keywords: "youtube yt downloader descargar video videos playlist lista reproduccion mp3 mp4 audio musica zip lote calidades bitrate 320kbps shorts"
     }
   ];
 

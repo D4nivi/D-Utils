@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 260" fill="none">
+  <defs>
+    <linearGradient id="goo-bg-der" x1="18" y1="16" x2="122" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffaa2b"/>
+      <stop offset="38%" stop-color="#ff851b"/>
+      <stop offset="72%" stop-color="#ff6914"/>
+      <stop offset="100%" stop-color="#e85210"/>
+    </linearGradient>
+    <linearGradient id="bambu-v-der" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6e681b"/>
+      <stop offset="35%" stop-color="#c4bc49"/>
+      <stop offset="70%" stop-color="#9e9730"/>
+      <stop offset="100%" stop-color="#575214"/>
+    </linearGradient>
+    <linearGradient id="bambu-h-der" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4bc49"/>
+      <stop offset="50%" stop-color="#9e9730"/>
+      <stop offset="100%" stop-color="#575214"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo pintado estilo Goo Lagoon -->
+  <rect x="14" y="14" width="112" height="232" rx="4" fill="url(#goo-bg-der)"/>
+  <!-- Manchas pictóricas cálidas -->
+  <ellipse cx="88" cy="64" rx="34" ry="26" fill="#ffd23f" opacity="0.45"/>
+  <ellipse cx="50" cy="182" rx="30" ry="38" fill="#ff5b14" opacity="0.35"/>
+  <ellipse cx="96" cy="144" rx="26" ry="44" fill="#ffb830" opacity="0.32"/>
+
+  <!-- Marco de bambú: postes verticales -->
+  <g stroke="#2a2208" stroke-width="3" stroke-linejoin="round">
+    <!-- Izquierdo (3 segmentos) -->
+    <rect x="4" y="12" width="16" height="78" rx="5" fill="url(#bambu-v-der)"/>
+    <rect x="4" y="90" width="16" height="80" rx="5" fill="url(#bambu-v-der)"/>
+    <rect x="4" y="170" width="16" height="78" rx="5" fill="url(#bambu-v-der)"/>
+    <!-- Derecho (3 segmentos) -->
+    <rect x="120" y="12" width="16" height="78" rx="5" fill="url(#bambu-v-der)"/>
+    <rect x="120" y="90" width="16" height="80" rx="5" fill="url(#bambu-v-der)"/>
+    <rect x="120" y="170" width="16" height="78" rx="5" fill="url(#bambu-v-der)"/>
+    <!-- Superior (2 segmentos) -->
+    <rect x="12" y="4" width="58" height="16" rx="5" fill="url(#bambu-h-der)"/>
+    <rect x="70" y="4" width="58" height="16" rx="5" fill="url(#bambu-h-der)"/>
+    <!-- Inferior (2 segmentos) -->
+    <rect x="12" y="240" width="58" height="16" rx="5" fill="url(#bambu-h-der)"/>
+    <rect x="70" y="240" width="58" height="16" rx="5" fill="url(#bambu-h-der)"/>
+  </g>
+
+  <!-- Nudos y detalles del bambú -->
+  <g stroke="#3d370e" stroke-width="2" stroke-linecap="round">
+    <line x1="5" y1="90" x2="19" y2="90"/>
+    <line x1="5" y1="170" x2="19" y2="170"/>
+    <line x1="121" y1="90" x2="135" y2="90"/>
+    <line x1="121" y1="170" x2="135" y2="170"/>
+    <line x1="70" y1="5" x2="70" y2="19"/>
+    <line x1="70" y1="241" x2="70" y2="255"/>
+  </g>
+
+  <!-- Chevron alargado (corchete angular derecho ⟩) estilo Goo Lagoon -->
+  <polyline
+    points="46,48 96,130 46,212"
+    fill="none"
+    stroke="#78e223"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="miter"
+    stroke-miterlimit="4"
+  />
+  <polyline
+    points="46,48 96,130 46,212"
+    fill="none"
+    stroke="#1c2482"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="miter"
+    stroke-miterlimit="4"
+  />
+  <polyline
+    points="46,48 96,130 46,212"
+    fill="none"
+    stroke="#2b38b5"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="miter"
+    stroke-miterlimit="4"
+    opacity="0.55"
+  />
+</svg>

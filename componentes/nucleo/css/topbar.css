@@ -56,8 +56,9 @@
   gap: 8px;
 }
 
-/* ---------- Botón de sonido ---------- */
-.sound-btn {
+/* ---------- Botón de sonido y botón de cursor ---------- */
+.sound-btn,
+.cursor-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -74,18 +75,25 @@
   transition: border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
 
-.sound-btn:hover {
+.cursor-btn {
+  padding: 6px 9px;
+}
+
+.sound-btn:hover,
+.cursor-btn:hover {
   border-color: var(--accent);
   color: var(--fg);
 }
 
-.sound-btn.active {
+.sound-btn.active,
+.cursor-btn.active {
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 10px var(--accent-glow);
 }
 
-.sound-btn svg {
+.sound-btn svg,
+.cursor-btn svg {
   width: 15px;
   height: 15px;
   flex-shrink: 0;

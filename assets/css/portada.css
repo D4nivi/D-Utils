@@ -139,6 +139,53 @@
   text-align: center;
 }
 
+/* ---------- Carteles laterales de paginación (estilo Goo Lagoon) ---------- */
+.cartel-paginacion {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: clamp(54px, 5vw, 78px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  user-select: none;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+}
+
+.cartel-prev {
+  left: clamp(2px, 0.8vw, 14px);
+}
+
+.cartel-next {
+  right: clamp(2px, 0.8vw, 14px);
+}
+
+.cartel-paginacion img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(3px 5px 0 rgba(43, 29, 14, 0.85));
+  pointer-events: none;
+}
+
+:root[data-bob-momento="noche"] .cartel-paginacion img {
+  filter: brightness(0.92) drop-shadow(3px 5px 0 rgba(4, 11, 24, 0.9));
+}
+
+.cartel-prev:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.07) rotate(-2deg);
+}
+
+.cartel-next:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.07) rotate(2deg);
+}
+
+.cartel-paginacion:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.96);
+}
+
 /* ---------- Escenario central, adorno interactivo y personaje ---------- */
 .escenario-constelacion {
   /* Tamaño de las burbujas y tiempos de transición de hover -> detalle */
@@ -765,6 +812,11 @@
 
   .escenario-adorno {
     display: none;
+  }
+
+  .cartel-paginacion {
+    top: 105px;
+    width: clamp(44px, 11vw, 58px);
   }
 
   .escenario-personaje {

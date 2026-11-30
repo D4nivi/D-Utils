@@ -241,6 +241,7 @@
 
     var momentoBob = document.documentElement.getAttribute("data-bob-momento") || "dia";
     var sonidoActivo = !!(window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.activo === "function" && window.DUtils.audio.activo());
+    var cursorActivo = !(window.DUtils && window.DUtils.cursor && typeof window.DUtils.cursor.activo === "function" && !window.DUtils.cursor.activo());
     var radio = window.DUtilsRadio;
     var radioSonando = !!(radio && typeof radio.estaSonando === "function" && radio.estaSonando());
     var radioVolumen = (radio && typeof radio.obtenerVolumen === "function")
@@ -264,6 +265,7 @@
       modoBob: modoBob,
       momentoBob: momentoBob,
       sonidoActivo: sonidoActivo,
+      cursorActivo: cursorActivo,
       radioSonando: radioSonando,
       radioVolumen: radioVolumen,
       radioAleatorio: radioAleatorio,
@@ -771,6 +773,7 @@
     window.addEventListener("message", manejarMensajeHijo);
     window.addEventListener("dutils:bob-momento-cambiado", sincronizarEstadoHijo);
     window.addEventListener("dutils:sonido-cambiado", sincronizarEstadoHijo);
+    window.addEventListener("dutils:cursor-cambiado", sincronizarEstadoHijo);
     window.addEventListener("dutils:radio-cambiada", sincronizarEstadoHijo);
 
     aplicarRutaDesdeHash(true);

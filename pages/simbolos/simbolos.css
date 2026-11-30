@@ -61,6 +61,10 @@
   margin-top: 16px;
 }
 
+#simbolos-search-icon {
+  display: contents;
+}
+
 /* ---------- Secciones de Categorías ---------- */
 .categoria-seccion {
   background: var(--card-bg);

@@ -15,6 +15,7 @@
   var FAVICON = "favicon.png";
   var CLAVE_SONIDO = "dutils-sonido";
   var CLAVE_BOB_MODO = "dutils-bob-modo";
+  var CLAVE_CURSOR = "dutils-cursor";
   var CANAL_SPA = "dutils-spa";
   var raiz = document.documentElement;
   var base = document.currentScript ? document.currentScript.src : location.href;
@@ -120,6 +121,23 @@
 
   aplicarMomentoBob(leerLS(CLAVE_BOB_MODO) || "auto", false);
 
+  // ---------- 1b. CURSORES BOB ESPONJA (inmediato en <head>) ----------
+  var cursorActivo = leerLS(CLAVE_CURSOR) !== "0";
+
+  function aplicarCursor(activo, emitirEvento) {
+    var previo = cursorActivo;
+    cursorActivo = !!activo;
+    raiz.setAttribute("data-bob-cursor", cursorActivo ? "1" : "0");
+    if (emitirEvento && previo !== cursorActivo && typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("dutils:cursor-cambiado", {
+        detail: { activo: cursorActivo }
+      }));
+    }
+    return cursorActivo;
+  }
+
+  aplicarCursor(cursorActivo, false);
+
   // Favicon (relativo a assets/, omitido en modo embebido)
   if (!esEmbebido) {
     try {
@@ -167,6 +185,7 @@
     inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/nucleo/iconos.js", function () {
       if (!esEmbebido) {
         actualizarBotonSonido();
+        actualizarBotonCursor();
         if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
           window.DUtilsTemas.actualizarIconos();
         }
@@ -462,6 +481,10 @@
       }
     }
 
+    if (typeof msg.cursorActivo === "boolean" && cursorActivo !== msg.cursorActivo) {
+      aplicarCursor(msg.cursorActivo, true);
+    }
+
     var radioCambio = false;
     if (typeof msg.radioSonando === "boolean" && estadoRadioRemoto.sonando !== msg.radioSonando) {
       estadoRadioRemoto.sonando = msg.radioSonando;
@@ -553,11 +576,37 @@
     get footer() {
       return window.DUtilsFooter;
     },
+    cursor: {
+      activo: function () { return cursorActivo; },
+      alternar: function () { return fijarCursor(!cursorActivo); },
+      activar: function () { return fijarCursor(true); },
+      desactivar: function () { return fijarCursor(false); }
+    },
     aplicarMomentoBob: aplicarMomentoBob
   };
 
   // ---------- 4. MONTAJE DE LA BARRA SUPERIOR (TOPBAR) ----------
   var botonSonidoEl = null;
+  var botonCursorEl = null;
+
+  function fijarCursor(activo) {
+    aplicarCursor(activo, true);
+    guardarLS(CLAVE_CURSOR, cursorActivo ? "1" : "0");
+    actualizarBotonCursor();
+    return cursorActivo;
+  }
+
+  function actualizarBotonCursor() {
+    if (!botonCursorEl) return;
+    botonCursorEl.classList.toggle("active", cursorActivo);
+    botonCursorEl.setAttribute("aria-pressed", String(cursorActivo));
+    if (!botonCursorEl.querySelector("svg") && window.DUtilsIconos && window.DUtilsIconos.cursorMano) {
+      botonCursorEl.innerHTML = window.DUtilsIconos.cursorMano;
+    }
+    botonCursorEl.title = cursorActivo
+      ? "Cursores de Bob Esponja activados (Clic para desactivar)"
+      : "Cursores de Bob Esponja desactivados (Clic para activar)";
+  }
 
   function actualizarBotonSonido() {
     if (!botonSonidoEl) return;
@@ -609,6 +658,15 @@
       alternarSonido();
     });
 
+    botonCursorEl = document.createElement("button");
+    botonCursorEl.type = "button";
+    botonCursorEl.className = "cursor-btn";
+    botonCursorEl.setAttribute("aria-label", "Activar o desactivar cursores de Bob Esponja");
+    botonCursorEl.innerHTML = (window.DUtilsIconos && window.DUtilsIconos.cursorMano) || "";
+    botonCursorEl.addEventListener("click", function () {
+      fijarCursor(!cursorActivo);
+    });
+
     var slotTema = document.createElement("div");
     slotTema.className = "topbar-theme-slot";
     slotTema.id = "tema-host";
@@ -617,6 +675,7 @@
     }
 
     contenedorControles.appendChild(botonSonidoEl);
+    contenedorControles.appendChild(botonCursorEl);
     contenedorControles.appendChild(slotTema);
 
     barra.appendChild(enlaceInicio);
@@ -625,6 +684,7 @@
     document.body.insertBefore(barra, document.body.firstChild);
 
     actualizarBotonSonido();
+    actualizarBotonCursor();
   }
 
   // ---------- 5. DELEGACIÓN GLOBAL DE SONIDOS INTERACTIVOS ----------

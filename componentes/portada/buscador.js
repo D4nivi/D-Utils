@@ -396,6 +396,8 @@
     var paginadorVistas = document.getElementById("paginador-vistas");
     var btnVistaPrev = document.getElementById("btn-vista-prev");
     var btnVistaNext = document.getElementById("btn-vista-next");
+    var btnCartelPrev = document.getElementById("btn-cartel-prev");
+    var btnCartelNext = document.getElementById("btn-cartel-next");
     var indicadorVista = document.getElementById("indicador-vista");
 
     var tamanoVista = listaEl ? parseInt(listaEl.getAttribute("data-vista-tamano") || "0", 10) : 0;
@@ -538,8 +540,9 @@
         escenarioEl.classList.toggle("pocos-resultados", visiblesEnVista.length < 6);
       }
 
+      var hayMultiplesVistas = tamanoVista > 0 && totalVistas > 1;
       if (paginadorVistas) {
-        paginadorVistas.hidden = !(tamanoVista > 0 && totalVistas > 1);
+        paginadorVistas.hidden = !hayMultiplesVistas;
       }
       if (indicadorVista) {
         indicadorVista.textContent = (vistaActual + 1) + " / " + totalVistas;
@@ -549,6 +552,14 @@
       }
       if (btnVistaNext) {
         btnVistaNext.disabled = totalVistas <= 1;
+      }
+      if (btnCartelPrev) {
+        btnCartelPrev.hidden = !hayMultiplesVistas;
+        btnCartelPrev.disabled = !hayMultiplesVistas;
+      }
+      if (btnCartelNext) {
+        btnCartelNext.hidden = !hayMultiplesVistas;
+        btnCartelNext.disabled = !hayMultiplesVistas;
       }
 
       if (!omitirEventoVista) {
@@ -735,6 +746,18 @@
 
     if (btnVistaNext) {
       btnVistaNext.addEventListener("click", function () {
+        cambiarVista(vistaActual + 1, 1);
+      });
+    }
+
+    if (btnCartelPrev) {
+      btnCartelPrev.addEventListener("click", function () {
+        cambiarVista(vistaActual - 1, -1);
+      });
+    }
+
+    if (btnCartelNext) {
+      btnCartelNext.addEventListener("click", function () {
         cambiarVista(vistaActual + 1, 1);
       });
     }

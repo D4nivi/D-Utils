@@ -47,11 +47,19 @@
 
   <!-- Escenario central: 6 burbujas en arco alrededor del personaje -->
   <section class="escenario-constelacion" aria-label="Constelación de utilidades">
+    <button type="button" id="btn-cartel-prev" class="cartel-paginacion cartel-prev" data-sonido-propio="true" aria-label="Página anterior de utilidades" title="Página anterior (←)" hidden>
+      <img src="assets/img/cartel-goo-izq.svg" alt="" draggable="false">
+    </button>
+
     <button type="button" id="escenario-adorno" class="escenario-adorno" data-efecto="bobbing" data-sonido-propio="true" aria-label="Corazón de Bob Esponja"></button>
 
     <ul id="lista" class="constelacion-burbujas" data-vista-tamano="6"></ul>
 
     <div id="personaje-host" class="escenario-personaje"></div>
+
+    <button type="button" id="btn-cartel-next" class="cartel-paginacion cartel-next" data-sonido-propio="true" aria-label="Página siguiente de utilidades" title="Página siguiente (→)" hidden>
+      <img src="assets/img/cartel-goo-der.svg" alt="" draggable="false">
+    </button>
 
     <!-- Panel de búsqueda sin resultados -->
     <div id="vacio" role="alert">

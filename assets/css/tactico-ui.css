@@ -62,7 +62,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .switch-track, .switch-thumb, .switch-icon, button, .pulse-dot, .radio-eq-bar {
+  button, .pulse-dot, .radio-eq-bar {
     transition: none !important;
     animation: none !important;
   }
@@ -447,7 +447,6 @@
   color: var(--accent-warn);
 }
 
-.aviso-tactico.aviso-ok,
 .banner-identicos {
   background: rgba(30, 215, 96, 0.12);
   border: 1px solid rgba(30, 215, 96, 0.4);
@@ -471,7 +470,6 @@
   gap: 12px;
 }
 
-.kpi-tile,
 .metrica-tile,
 .kpi-card-diff {
   background: var(--card-bg);
@@ -484,13 +482,11 @@
   transition: border-color .15s ease, background-color .15s ease;
 }
 
-.kpi-tile:hover,
 .metrica-tile:hover {
   border-color: rgba(var(--accent-rgb), 0.35);
   background: rgba(var(--accent-rgb), 0.03);
 }
 
-.kpi-nombre,
 .metrica-nombre,
 .kpi-etiqueta-diff {
   font-size: 0.8rem;
@@ -500,7 +496,6 @@
   letter-spacing: 0.02em;
 }
 
-.kpi-valor,
 .metrica-valor,
 .kpi-valor-diff {
   font-family: var(--fuente-mono);

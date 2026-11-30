@@ -19,6 +19,16 @@
   var RETARDO_HOVER_EXPANSION_MS = 220; // Espera antes de abrir el detalle al pasar el ratón
   var DURACION_EXPLOSION_MS = 190;      // Tiempo del estallido antes de entrar en la utilidad
 
+  var mediaReducirMovimiento = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function esEscritorioArco() {
+    return window.innerWidth >= 960 && window.innerHeight >= 640;
+  }
+
+  function reducirMovimiento() {
+    return !!(mediaReducirMovimiento && mediaReducirMovimiento.matches);
+  }
+
   // Normalización estricta: ignora mayúsculas, tildes y diacríticos
   function normalizar(s) {
     return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -27,7 +37,7 @@
   function inicializarInteraccionesConstelacion(listaEl, items) {
     if (!listaEl || !items.length) return;
 
-    var mediaReducir = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var mediaReducir = mediaReducirMovimiento;
     var soportaHover = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : true;
     var itemExpandido = null;
     var navegando = false;
@@ -53,14 +63,6 @@
       };
     });
     var animDerivaId = null;
-
-    function esEscritorioArco() {
-      return window.innerWidth >= 960 && window.innerHeight >= 640;
-    }
-
-    function reducirMovimiento() {
-      return !!(mediaReducir && mediaReducir.matches);
-    }
 
     function pasoDeriva(marcaTiempo) {
       animDerivaId = null;
@@ -384,6 +386,7 @@
 
   function inicializarBuscador() {
     var listaEl = document.getElementById("lista");
+    var escenarioEl = listaEl ? listaEl.closest(".escenario-constelacion") : null;
     var inputBuscador = document.getElementById("buscador");
     var contenedorVacio = document.getElementById("vacio");
     var contadorVisibles = document.getElementById("contador-visibles");
@@ -423,8 +426,6 @@
         var cuenta = 0;
         if (filtro === "todos") {
           cuenta = items.length;
-        } else if (filtro === "disponibles" || filtro === "construccion") {
-          cuenta = items.filter(function (it) { return it.estado === filtro; }).length;
         } else if (filtro.indexOf("cat-") === 0) {
           cuenta = items.filter(function (it) { return it.categoria === filtro; }).length;
         }
@@ -432,9 +433,6 @@
         var badgeCuenta = chip.querySelector(".chip-count");
         if (badgeCuenta) {
           badgeCuenta.textContent = String(cuenta);
-        }
-        if (chip.getAttribute("data-ocultar-si-cero") === "true") {
-          chip.hidden = cuenta === 0;
         }
       });
     }
@@ -447,15 +445,6 @@
     var timerTransicionVista = null;
     var timerLimpiezaEntrada = null;
     var timerLimpiezaFiltro = null;
-
-    function esEscritorioArco() {
-      return window.innerWidth >= 960 && window.innerHeight >= 640;
-    }
-
-    function reducirMovimiento() {
-      var mediaReducir = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-      return !!(mediaReducir && mediaReducir.matches);
-    }
 
     function obtenerTotalVistas() {
       var total = coincidencias.length;
@@ -670,11 +659,7 @@
         var item = items[i];
 
         var pasaFiltro = true;
-        if (filtroActual === "disponibles") {
-          pasaFiltro = item.estado === "disponibles";
-        } else if (filtroActual === "construccion") {
-          pasaFiltro = item.estado === "construccion";
-        } else if (filtroActual.indexOf("cat-") === 0) {
+        if (filtroActual.indexOf("cat-") === 0) {
           pasaFiltro = item.categoria === filtroActual;
         }
 
@@ -728,8 +713,12 @@
 
     chipsFiltro.forEach(function (chip) {
       chip.addEventListener("click", function () {
-        chipsFiltro.forEach(function (c) { c.classList.remove("active"); });
+        chipsFiltro.forEach(function (c) {
+          c.classList.remove("active");
+          c.setAttribute("aria-selected", "false");
+        });
         chip.classList.add("active");
+        chip.setAttribute("aria-selected", "true");
         filtroActual = chip.getAttribute("data-filtro") || "todos";
         aplicarFiltros(true);
         if (window.DUtils && window.DUtils.audio) {
@@ -750,7 +739,6 @@
       });
     }
 
-    var escenarioEl = listaEl ? listaEl.closest(".escenario-constelacion") : null;
     var ultimoScrollVistaMs = 0;
     var acumuladorDeltaScroll = 0;
     var timerResetAcumulador = null;
@@ -812,11 +800,17 @@
       btnReset.addEventListener("click", function () {
         if (inputBuscador) inputBuscador.value = "";
         filtroActual = "todos";
-        chipsFiltro.forEach(function (c) { c.classList.remove("active"); });
+        chipsFiltro.forEach(function (c) {
+          c.classList.remove("active");
+          c.setAttribute("aria-selected", "false");
+        });
         var chipTodos = chipsFiltro.filter(function (c) {
           return c.getAttribute("data-filtro") === "todos";
         })[0];
-        if (chipTodos) chipTodos.classList.add("active");
+        if (chipTodos) {
+          chipTodos.classList.add("active");
+          chipTodos.setAttribute("aria-selected", "true");
+        }
         aplicarFiltros(true);
         if (inputBuscador) inputBuscador.focus();
         if (window.DUtils && window.DUtils.audio) {

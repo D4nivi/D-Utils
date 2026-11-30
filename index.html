@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="assets/css/base.css?v=3.0">
 <link rel="stylesheet" href="componentes/css/personaje.css?v=3.0">
 <link rel="stylesheet" href="assets/css/portada.css?v=3.0">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=3.0">
 <script src="assets/base.js?v=3.0"></script>
 <script>if(/^#\/[^/?#]+/.test(location.hash))document.documentElement.setAttribute("data-shell-arranque","herramienta");</script>
 </head>
@@ -31,11 +30,11 @@
 
     <div class="portada-filtros-fila">
       <div class="filter-group" role="tablist" aria-label="Filtros por categoría">
-        <button type="button" class="filter-chip active" data-filtro="todos">Todas <span class="chip-count">30</span></button>
-        <button type="button" class="filter-chip" data-filtro="cat-conversor">Conversores <span class="chip-count">3</span></button>
-        <button type="button" class="filter-chip" data-filtro="cat-imagen">Imagen <span class="chip-count">2</span></button>
-        <button type="button" class="filter-chip" data-filtro="cat-texto">Texto <span class="chip-count">5</span></button>
-        <button type="button" class="filter-chip" data-filtro="cat-utilidad">Utilidades <span class="chip-count">4</span></button>
+        <button type="button" class="filter-chip active" role="tab" aria-selected="true" data-filtro="todos">Todas <span class="chip-count">30</span></button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filtro="cat-conversor">Conversores <span class="chip-count">3</span></button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filtro="cat-imagen">Imagen <span class="chip-count">2</span></button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filtro="cat-texto">Texto <span class="chip-count">5</span></button>
+        <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filtro="cat-utilidad">Utilidades <span class="chip-count">4</span></button>
       </div>
 
       <div id="paginador-vistas" class="paginador-vistas" aria-label="Cambiar vista de burbujas" hidden>
@@ -59,7 +58,7 @@
       <div class="empty-icon" aria-hidden="true">🫧</div>
       <h3>No se encontraron utilidades</h3>
       <p class="note">Prueba con otro término o restablece el filtro activo.</p>
-      <button id="btnResetSearch" class="sec">Restablecer filtros</button>
+      <button type="button" id="btnResetSearch" class="sec">Restablecer filtros</button>
     </div>
   </section>
 

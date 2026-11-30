@@ -16,7 +16,6 @@
       categoriaTexto: "TEXTO",
       descripcion: "Indexador jerárquico de notas Markdown para Obsidian. Genera índices navegables automáticos, numera apartados y soporta wikilinks.",
       tags: ["OBSIDIAN", "MARKDOWN", "ÍNDICES"],
-      accionTexto: "Abrir →",
       icono: "indexator",
       keywords: "indexator indexar obsidian markdown indice contenidos encabezados titulos wikilinks notas reindexar jerarquia subdivision"
     },
@@ -31,7 +30,6 @@
       categoriaTexto: "IMAGEN",
       descripcion: "Quita el fondo blanco sobrante y deja un margen fijo exacto en lotes de imágenes. Soporte para arrastrar archivos o URLs con CORS.",
       tags: ["100% LOCAL", "ZIP BATCH", "JPG/PNG"],
-      accionTexto: "Abrir →",
       icono: "recortar",
       keywords: "imagen foto recortar recorte fondo blanco margen lote batch jpg png transparente autocrop"
     },
@@ -46,7 +44,6 @@
       categoriaTexto: "TEXTO",
       descripcion: "Colección de símbolos técnicos, glifos estéticos y caracteres frecuentes listos para transferir al portapapeles con un solo toque.",
       tags: ["PORTAPAPELES", "UNICODE", "GLIFOS"],
-      accionTexto: "Abrir →",
       icono: "simbolos",
       keywords: "simbolos caracteres texto glifos copiar pegar unicode flechas matematicas latex kaomoji emoticonos iconos portapapeles clipboard alt codigos oem"
     },
@@ -61,7 +58,6 @@
       categoriaTexto: "UTILIDAD",
       descripcion: "Ruleta visual interactiva estilo arcade para sorteos justos, rifas y toma de decisiones aleatorias en vivo sin registros.",
       tags: ["SORTEOS", "ANIMACIÓN", "PROBABILIDAD"],
-      accionTexto: "Abrir →",
       icono: "ruleta",
       keywords: "ruleta sorteos sorteo azar aleatorio nombres decisiones ganador premios arcade wheel spinner probabilidad"
     },
@@ -76,7 +72,6 @@
       categoriaTexto: "TEXTO",
       descripcion: "Métricas avanzadas de redacción en tiempo real: palabras, caracteres, tiempos estimados, lectura/habla y densidad léxica.",
       tags: ["MÉTRICAS", "LECTURA/HABLA", "DENSIDAD"],
-      accionTexto: "Abrir →",
       icono: "contador-palabras",
       keywords: "contador palabras caracteres texto longitud parrafos tiempo lectura frecuencia densidad analisis estadisticas wpm bigramas stopwords oraciones lineas paginas habla"
     },
@@ -91,7 +86,6 @@
       categoriaTexto: "TEXTO",
       descripcion: "Inspección lado a lado con diff en dos niveles (líneas y caracteres) para identificar inserciones, supresiones y modificaciones.",
       tags: ["DIFF 2 NIVELES", "SIN NUBE", "UNICODE"],
-      accionTexto: "Abrir →",
       icono: "comparador-textos",
       keywords: "comparador textos diferencias diff comparar codigo version texto cambios resaltar lineas cotejo myers lcs"
     },
@@ -106,7 +100,6 @@
       categoriaTexto: "IMAGEN",
       descripcion: "Convierte imágenes, fotos y capturas en texto editable con Tesseract WebAssembly 100% en local. Modelos fast y best para español e inglés.",
       tags: ["TESSERACT WASM", "100% LOCAL", "SPA / ENG"],
-      accionTexto: "Abrir →",
       icono: "ocr",
       keywords: "ocr reconocimiento texto imagen capturas escanear extraer letras optical character recognition fotos tesseract wasm"
     },
@@ -121,7 +114,6 @@
       categoriaTexto: "TEXTO",
       descripcion: "Transforma texto normal al instante en caracteres superíndice Unicode (Superscript) listos para copiar en cualquier chat o red social.",
       tags: ["SUPERÍNDICE", "UNICODE", "INSTANTÁNEO"],
-      accionTexto: "Abrir →",
       icono: "superscript",
       keywords: "superscript superindice texto letras pequeñas elevar exponente unicode caracteres copiar pegar transformador conversor"
     },
@@ -136,7 +128,6 @@
       categoriaTexto: "UTILIDAD",
       descripcion: "Descargador de vídeos, imágenes y GIFs de Twitter / X, Instagram y TikTok con selección de calidades.",
       tags: ["REDES SOCIALES", "VÍDEOS/GIFS", "CALIDADES"],
-      accionTexto: "Abrir →",
       icono: "descargar-momos",
       keywords: "descargar momos memes videos fotos imagenes gifs twitter x instagram tiktok reels shorts tikwm vxtwitter extractor multimedia calidad"
     },
@@ -151,7 +142,6 @@
       categoriaTexto: "CONVERSORES",
       descripcion: "Convierte vídeos MP4, WebM, AVI, MOV, FLV o WMV a GIF animado en tu navegador. Recorte de tiempo, FPS, repeticiones y transparencia.",
       tags: ["GIF89A LOCAL", "ALFA / LOOP", "1–25 FPS"],
-      accionTexto: "Abrir →",
       icono: "video-to-gif",
       keywords: "video a gif convertir mp4 webm avi mov flv wmv transparente alfa alpha recortar tiempo fps loop repeticiones animacion"
     },
@@ -166,7 +156,6 @@
       categoriaTexto: "CONVERSORES",
       descripcion: "Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero en tu navegador, con calidad, redimensionado, alfa y descarga ZIP.",
       tags: ["100% LOCAL", "LOTE / ZIP", "ALFA / CALIDAD"],
-      accionTexto: "Abrir →",
       icono: "image-to-webp",
       keywords: "imagen a webp convertir png jpg jpeg gif svg bmp avif ico lote zip comprimir reducir peso transparencia alfa"
     },
@@ -181,7 +170,6 @@
       categoriaTexto: "CONVERSORES",
       descripcion: "Convierte lotes de audio WAV, OGG, FLAC, M4A o WebM a MP3 en tu navegador, con bitrate configurable, canales, normalización y descarga ZIP.",
       tags: ["100% LOCAL", "LOTE / ZIP", "64–320 KBPS"],
-      accionTexto: "Abrir →",
       icono: "audio-to-mp3",
       keywords: "audio a mp3 convertir wav ogg opus flac m4a aac webm mp4 sonido musica bitrate cbr mono estereo normalizar lote zip"
     },
@@ -196,7 +184,6 @@
       categoriaTexto: "UTILIDAD",
       descripcion: "Descargador de vídeos y playlists de YouTube en MP3 y MP4. Permite adjuntar varios enlaces a la vez, elegir calidades y descargar lotes o rangos en ZIP.",
       tags: ["MP3 / MP4", "PLAYLISTS", "LOTE / ZIP"],
-      accionTexto: "Abrir →",
       icono: "yt-downloader",
       keywords: "youtube yt downloader descargar video videos playlist lista reproduccion mp3 mp4 audio musica zip lote calidades bitrate 320kbps shorts"
     },
@@ -211,7 +198,6 @@
       categoriaTexto: "UTILIDAD",
       descripcion: "Recorta tramos exactos de un vídeo (hasta el milisegundo) y gíralo en tiempo real en tu navegador. Exporta a MP4, MOV, MKV o audio MP3 sin subir archivos.",
       tags: ["100% LOCAL", "MP4 / MOV / MKV", "MP3 / MS"],
-      accionTexto: "Abrir →",
       icono: "recortar-video",
       keywords: "recortar video cortar tramo editar girar rotar 90 180 270 grados milisegundos mp4 mov mkv mp3 audio extraer ffmpeg wasm local navegador"
     }
@@ -232,7 +218,6 @@
       categoriaTexto: "PRÓXIMAMENTE",
       descripcion: "Nueva utilidad en desarrollo. Próximamente disponible en D-Utils.",
       tags: ["EN CONSTRUCCIÓN", "PRÓXIMAMENTE"],
-      accionTexto: "Ver estado →",
       icono: "en-construccion",
       keywords: "en construccion proximamente pendiente tbd nueva utilidad"
     });

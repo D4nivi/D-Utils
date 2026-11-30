@@ -37,8 +37,21 @@
   function mostrarToast(char, nombre, codigoHex) {
     if (!elToast) return;
     const txtChar = char === "\u00A0" ? "NBSP" : (char === "\u200B" ? "ZWSP" : char);
-    elToast.innerHTML = '<span class="toast-char">' + txtChar + '</span>' +
-      '<span class="toast-meta"><strong>¡Copiado!</strong> ' + codigoHex + ' · ' + nombre + '</span>';
+    elToast.textContent = "";
+
+    const spanChar = document.createElement("span");
+    spanChar.className = "toast-char";
+    spanChar.textContent = txtChar;
+
+    const spanMeta = document.createElement("span");
+    spanMeta.className = "toast-meta";
+    const strong = document.createElement("strong");
+    strong.textContent = "¡Copiado!";
+    spanMeta.appendChild(strong);
+    spanMeta.appendChild(document.createTextNode(" " + codigoHex + " · " + nombre));
+
+    elToast.appendChild(spanChar);
+    elToast.appendChild(spanMeta);
     elToast.classList.add("activo");
 
     clearTimeout(toastTimeout);
@@ -303,22 +316,6 @@
       terminoBusqueda = "";
       seleccionarCategoria("todos");
       elBuscador.focus();
-    });
-
-    document.addEventListener("keydown", e => {
-      if (e.key === "/" && document.activeElement !== elBuscador && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-        e.preventDefault();
-        elBuscador.focus();
-        elBuscador.select();
-      } else if (e.key === "Escape" && document.activeElement === elBuscador) {
-        if (elBuscador.value) {
-          elBuscador.value = "";
-          terminoBusqueda = "";
-          actualizarVista();
-        } else {
-          elBuscador.blur();
-        }
-      }
     });
   }
 

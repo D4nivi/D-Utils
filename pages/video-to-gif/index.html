@@ -137,13 +137,13 @@
           <div class="grupo-control">
             <div class="grupo-titulo">3. Velocidad y repeticiones</div>
             <div class="fila-dos">
-              <label class="campo-tactico">
+              <div class="campo-tactico">
                 <span>FPS (1 – 25)</span>
                 <div class="fps-combo">
                   <input type="range" id="rango-fps" min="1" max="25" value="10" aria-label="Fotogramas por segundo">
                   <input type="number" id="input-fps" min="1" max="25" value="10" aria-label="Valor numérico de FPS">
                 </div>
-              </label>
+              </div>
               <label class="campo-tactico">
                 <span>Repeticiones (0 = infinito)</span>
                 <input type="number" id="input-repeticiones" min="0" max="9999" step="1" value="0">
@@ -194,7 +194,7 @@
       </div>
 
       <div class="resultado-visor-ajedrez">
-        <img id="img-resultado-gif" src="" alt="Vista previa del GIF convertido">
+        <img id="img-resultado-gif" alt="Vista previa del GIF convertido">
       </div>
 
       <div class="resultado-acciones">

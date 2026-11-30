@@ -3,13 +3,6 @@
    Acompaña a componentes/buscador.js y usado en Portada y Símbolos
    ========================================================= */
 
-.control-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 28px;
-}
-
 /* Envoltorio principal de la barra de búsqueda */
 .search-wrapper {
   position: relative;
@@ -37,7 +30,6 @@
 }
 
 /* Campo de texto de búsqueda unificado */
-.search-input,
 #buscador,
 #buscador-simbolos {
   width: 100%;
@@ -50,7 +42,6 @@
   outline: none;
 }
 
-.search-input::placeholder,
 #buscador::placeholder,
 #buscador-simbolos::placeholder {
   color: var(--muted);
@@ -58,12 +49,14 @@
 }
 
 /* Ocultar botones nativos en WebKit/Blink */
-.search-input::-webkit-search-decoration,
-.search-input::-webkit-search-cancel-button,
-.search-input::-webkit-search-results-button,
-.search-input::-webkit-search-results-decoration,
+#buscador::-webkit-search-decoration,
 #buscador::-webkit-search-cancel-button,
-#buscador-simbolos::-webkit-search-cancel-button {
+#buscador::-webkit-search-results-button,
+#buscador::-webkit-search-results-decoration,
+#buscador-simbolos::-webkit-search-decoration,
+#buscador-simbolos::-webkit-search-cancel-button,
+#buscador-simbolos::-webkit-search-results-button,
+#buscador-simbolos::-webkit-search-results-decoration {
   -webkit-appearance: none;
   appearance: none;
   display: none;
@@ -111,15 +104,7 @@
   pointer-events: none;
 }
 
-/* Fila y grupo de filtros */
-.filter-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
+/* Grupo de filtros */
 .filter-group,
 .filtros-categorias {
   display: flex;
@@ -166,7 +151,6 @@
 }
 
 /* Barra de estado o telemetría de resultados */
-.meta-stats,
 .simbolos-status-bar {
   display: flex;
   align-items: center;
@@ -179,7 +163,6 @@
   color: var(--muted);
 }
 
-.meta-stats strong,
 .simbolos-status-bar strong {
   color: var(--accent);
 }

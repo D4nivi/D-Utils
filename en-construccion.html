@@ -35,29 +35,5 @@
   <!-- Pie del sistema con atajos -->
   <div id="footer-host"></div>
 </main>
-
-<script>
-"use strict";
-// Leer utilidad opcional por query string ?m=...
-(function () {
-  var params = new URLSearchParams(window.location.search);
-  var mod = params.get("m");
-  if (!mod) return;
-
-  var titulos = {
-    "simbolos": "Símbolos para copiar/pegar",
-    "ruleta": "Ruleta para sorteos",
-    "contador-palabras": "Contador de palabras",
-    "comparador-textos": "Comparador de textos",
-    "ocr": "OCR (Extracción de texto)",
-    "indexator": "Indexator"
-  };
-  if (titulos[mod]) {
-    var tituloEl = document.getElementById("titulo-modulo");
-    if (tituloEl) tituloEl.textContent = titulos[mod];
-    document.title = titulos[mod] + " · En construcción · D-Utils";
-  }
-})();
-</script>
 </body>
 </html>

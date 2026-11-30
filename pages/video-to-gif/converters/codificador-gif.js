@@ -39,12 +39,6 @@
     }
   };
 
-  FlujoBytes.prototype.escribirBytes = function (arr) {
-    for (var i = 0; i < arr.length; i++) {
-      this.escribirByte(arr[i]);
-    }
-  };
-
   FlujoBytes.prototype.aUint8Array = function () {
     var total = this.pos;
     for (var i = 0; i < this.bloques.length; i++) {
@@ -348,7 +342,8 @@
     var ancho = params.ancho;
     var alto = params.alto;
     var fotogramas = params.fotogramas || [];
-    var repeticiones = typeof params.repeticiones === "number" ? Math.max(0, Math.floor(params.repeticiones)) : 0;
+    var numRepeticiones = Number(params.repeticiones);
+    var repeticiones = isFinite(numRepeticiones) ? Math.max(0, Math.floor(numRepeticiones)) : 0;
     var transparencia = !!params.transparencia;
     var onProgreso = typeof params.onProgreso === "function" ? params.onProgreso : null;
 

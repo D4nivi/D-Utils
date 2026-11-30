@@ -36,20 +36,12 @@
   --bob-cielo-1: #4fd2f5;
   --bob-cielo-2: #1ea7d6;
   --bob-esponja-1: #ffe53b;
-  --bob-esponja-2: #c9a700;
 
   /* Radios y sombras en bloque */
   --radio-borde: 16px;
   --radio-card: 18px;
   --card-border-width: 2.5px;
   --sombra-card: 4px 5px 0 #2b1d0e;
-  --sombra-hover: 7px 8px 0 #009fc2;
-
-  /* Fondos atmosféricos */
-  --bg-grid: rgba(43, 29, 14, 0.05);
-  --bg-dots: rgba(255, 222, 45, 0.2);
-  --bg-glow-1: rgba(255, 229, 59, 0.25);
-  --bg-glow-2: rgba(79, 210, 245, 0.2);
 
   --hud-tag-bg: #fff1a8;
   --hud-tag-border: #2b1d0e;
@@ -90,15 +82,8 @@
   --bob-cielo-1: #135d8c;
   --bob-cielo-2: #0a3b61;
   --bob-esponja-1: #ffe53b;
-  --bob-esponja-2: #b89800;
 
   --sombra-card: 4px 5px 0 #040b18;
-  --sombra-hover: 7px 8px 0 #ffe63b;
-
-  --bg-grid: rgba(56, 228, 255, 0.06);
-  --bg-dots: rgba(255, 230, 59, 0.14);
-  --bg-glow-1: rgba(56, 228, 255, 0.14);
-  --bg-glow-2: rgba(255, 230, 59, 0.1);
 
   --hud-tag-bg: rgba(255, 230, 59, 0.18);
   --hud-tag-border: #ffe63b;

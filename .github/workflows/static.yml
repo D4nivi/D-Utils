@@ -34,14 +34,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Descargar paquetes de Tesseract y modelos OCR
+      - name: Descargar activos OCR (Tesseract) y vídeo (FFmpeg.wasm)
         run: |
-          npm --prefix . install --no-save "tesseract.js@5.1.1" "tesseract.js-core@5.1.1" "@tesseract.js-data/spa@1.0.0" "@tesseract.js-data/eng@1.0.0"
-          node scripts/preparar-ocr-assets.js
-
-      - name: Descargar núcleo FFmpeg.wasm monohilo para Recortar vídeo
-        run: |
-          npm --prefix . install --no-save "@ffmpeg/ffmpeg@0.12.10" "@ffmpeg/core@0.12.10"
+          npm --prefix . install --no-save "tesseract.js@5.1.1" "tesseract.js-core@5.1.1" "@tesseract.js-data/spa@1.0.0" "@tesseract.js-data/eng@1.0.0" "@ffmpeg/ffmpeg@0.12.10" "@ffmpeg/core@0.12.10"
+          node scripts/preparar-ocr-assets.js --conservar-node-modules
           node scripts/preparar-video-assets.js
 
       - name: Estampar versión de cache-busting para Pages

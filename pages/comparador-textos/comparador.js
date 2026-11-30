@@ -93,7 +93,6 @@
         "  self.postMessage({ id: datos.id, resultado: resultado, compA: compA, compB: compB, textoA: datos.textoA, textoB: datos.textoB });",
         "};",
         // Inyectar el código fuente real de DUtilsDiffCore
-        "(" + DUtilsDiffCore.tokenizarLineas.toString() + ");",
         "DUtilsDiffCore.tokenizarLineas = " + DUtilsDiffCore.tokenizarLineas.toString() + ";",
         "DUtilsDiffCore.tokenizarCaracteres = " + DUtilsDiffCore.tokenizarCaracteres.toString() + ";",
         "DUtilsDiffCore.myersDiff = " + DUtilsDiffCore.myersDiff.toString() + ";",

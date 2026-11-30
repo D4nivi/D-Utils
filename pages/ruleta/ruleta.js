@@ -44,9 +44,14 @@
     return audioCtx;
   }
 
+  function sonidoGlobalActivo() {
+    return !window.DUtils || !window.DUtils.audio || typeof window.DUtils.audio.activo !== "function" || window.DUtils.audio.activo();
+  }
+
   var RuletaAudio = {
     // Sonido de clic / perno que cruza el puntero
     tick: function () {
+      if (!sonidoGlobalActivo()) return;
       try {
         var ctx = obtenerAudioContext();
         if (!ctx) return;
@@ -73,6 +78,7 @@
 
     // Fanfarria / acorde armónico al detenerse en el ganador
     victoria: function () {
+      if (!sonidoGlobalActivo()) return;
       try {
         var ctx = obtenerAudioContext();
         if (!ctx) return;
@@ -277,13 +283,17 @@
       els.wrapModoNormal.style.display = "none";
       els.wrapModoAvanzado.style.display = "flex";
       els.btnModoNormal.classList.remove("activo");
+      els.btnModoNormal.setAttribute("aria-selected", "false");
       els.btnModoAvanzado.classList.add("activo");
+      els.btnModoAvanzado.setAttribute("aria-selected", "true");
     } else {
       sincronizarModoAvanzadoANormal();
       els.wrapModoAvanzado.style.display = "none";
       els.wrapModoNormal.style.display = "flex";
       els.btnModoAvanzado.classList.remove("activo");
+      els.btnModoAvanzado.setAttribute("aria-selected", "false");
       els.btnModoNormal.classList.add("activo");
+      els.btnModoNormal.setAttribute("aria-selected", "true");
     }
 
     estado.modo = nuevoModo;
@@ -500,6 +510,54 @@
     });
   }
 
+  function dibujarAroYPernos(ctx, cx, cy, radio, numPernos, opts) {
+    // Borde exterior
+    ctx.beginPath();
+    ctx.arc(cx, cy, radio, 0, Math.PI * 2);
+    ctx.lineWidth = opts.grosorAro;
+    ctx.strokeStyle = "rgba(10, 16, 28, 0.9)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radio + 3, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = opts.bordeExteriorGlow;
+    ctx.stroke();
+
+    // Pernos perimetrales (pegs)
+    var pasoPerno = (Math.PI * 2) / numPernos;
+    for (var p = 0; p < numPernos; p++) {
+      var angPerno = estado.anguloActual + p * pasoPerno;
+      var px = cx + (radio - 2) * Math.cos(angPerno);
+      var py = cy + (radio - 2) * Math.sin(angPerno);
+
+      ctx.beginPath();
+      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = opts.sombraPerno;
+      ctx.shadowBlur = opts.blurPerno;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+
+    // Núcleo central (Hub cap)
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.fillStyle = "#090d16";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = opts.bordeNucleo;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = opts.rellenoNucleo;
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = opts.blurNucleo;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
   function dibujarRuleta() {
     var canvas = els.canvas;
     if (!canvas) return;
@@ -549,50 +607,15 @@
         anguloAcumVacio = angFinVacio;
       }
 
-      // Borde exterior
-      ctx.beginPath();
-      ctx.arc(cx, cy, radio, 0, Math.PI * 2);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "rgba(10, 16, 28, 0.9)";
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, radio + 3, 0, Math.PI * 2);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.4)";
-      ctx.stroke();
-
-      // Pernos perimetrales
-      for (var p = 0; p < numSectoresVacios; p++) {
-        var angPerno = estado.anguloActual + p * anguloSectorVacio;
-        var px = cx + (radio - 2) * Math.cos(angPerno);
-        var py = cy + (radio - 2) * Math.sin(angPerno);
-
-        ctx.beginPath();
-        ctx.arc(px, py, 3, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(0, 240, 255, 0.7)";
-        ctx.shadowBlur = 5;
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-
-      // Núcleo central (Hub cap)
-      ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-      ctx.fillStyle = "#090d16";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.5)";
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0, 240, 255, 0.6)";
-      ctx.shadowColor = "#00f0ff";
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      dibujarAroYPernos(ctx, cx, cy, radio, numSectoresVacios, {
+        grosorAro: 6,
+        bordeExteriorGlow: "rgba(0, 240, 255, 0.4)",
+        sombraPerno: "rgba(0, 240, 255, 0.7)",
+        blurPerno: 5,
+        bordeNucleo: "rgba(0, 240, 255, 0.5)",
+        rellenoNucleo: "rgba(0, 240, 255, 0.6)",
+        blurNucleo: 8
+      });
 
       ctx.restore();
       return;
@@ -656,52 +679,15 @@
       anguloAcum = anguloFin;
     });
 
-    // Perno / Borde exterior de la ruleta
-    ctx.beginPath();
-    ctx.arc(cx, cy, radio, 0, Math.PI * 2);
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = "rgba(10, 16, 28, 0.9)";
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, radio + 3, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(0, 240, 255, 0.5)";
-    ctx.stroke();
-
-    // Pernos perimetrales (pegs)
-    var numPernos = Math.max(ops.length, 12);
-    var pasoPerno = (Math.PI * 2) / numPernos;
-    for (var p = 0; p < numPernos; p++) {
-      var angPerno = estado.anguloActual + p * pasoPerno;
-      var px = cx + (radio - 2) * Math.cos(angPerno);
-      var py = cy + (radio - 2) * Math.sin(angPerno);
-
-      ctx.beginPath();
-      ctx.arc(px, py, 3, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0, 240, 255, 0.8)";
-      ctx.shadowBlur = 6;
-      ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-
-    // Núcleo central (Hub cap)
-    ctx.beginPath();
-    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-    ctx.fillStyle = "#090d16";
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#00f0ff";
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.fillStyle = "#00f0ff";
-    ctx.shadowColor = "#00f0ff";
-    ctx.shadowBlur = 10;
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    dibujarAroYPernos(ctx, cx, cy, radio, Math.max(ops.length, 12), {
+      grosorAro: 7,
+      bordeExteriorGlow: "rgba(0, 240, 255, 0.5)",
+      sombraPerno: "rgba(0, 240, 255, 0.8)",
+      blurPerno: 6,
+      bordeNucleo: "#00f0ff",
+      rellenoNucleo: "#00f0ff",
+      blurNucleo: 10
+    });
 
     ctx.restore();
   }
@@ -733,18 +719,28 @@
   // ---------- Animación y Giro de la Ruleta ----------
   var animacionFrameId = null;
 
-  function animarBucle() {
-    if (!estado.girando) {
-      // Rotación suave pasiva mientras no se usa
-      estado.anguloActual = (estado.anguloActual + V_IDLE) % (Math.PI * 2);
-      dibujarRuleta();
-      animacionFrameId = requestAnimationFrame(animarBucle);
+  function detenerBucleIdle() {
+    if (animacionFrameId !== null) {
+      cancelAnimationFrame(animacionFrameId);
+      animacionFrameId = null;
     }
+  }
+
+  function animarBucle() {
+    if (estado.girando) {
+      animacionFrameId = null;
+      return;
+    }
+    // Rotación suave pasiva mientras no se usa
+    estado.anguloActual = (estado.anguloActual + V_IDLE) % (Math.PI * 2);
+    dibujarRuleta();
+    animacionFrameId = requestAnimationFrame(animarBucle);
   }
 
   function iniciarGiro() {
     var ops = obtenerOpcionesValidas();
     if (ops.length === 0 || estado.girando) return;
+    detenerBucleIdle();
 
     // Inicializar AudioContext en interacción directa del usuario
     obtenerAudioContext();
@@ -868,7 +864,7 @@
     if (!els.modalOverlay) return;
     els.modalOverlay.classList.remove("abierto");
     els.modalOverlay.setAttribute("aria-hidden", "true");
-    if (!estado.girando) {
+    if (!estado.girando && animacionFrameId === null) {
       animarBucle();
     }
   }

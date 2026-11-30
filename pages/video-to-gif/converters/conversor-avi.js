@@ -46,7 +46,6 @@
 
     var fpsOrig = 24;
     var chunksVideo = [];
-    var pos = 12;
 
     function recorrerLista(inicio, fin) {
       var p = inicio;
@@ -132,6 +131,9 @@
     try {
       return await Base.prototype.convertir.call(this, urlFuente, opciones, onProgreso);
     } catch (errNativo) {
+      if (opciones.senalCancelacion && opciones.senalCancelacion.cancelado) {
+        throw errNativo;
+      }
       // Fallback: intentar demuxer MJPEG RIFF en JS puro
       var extraccion = await this.extraerMJPEGDesdeRIFF(urlFuente, opciones, onProgreso);
       var blob = await ns.CodificadorGIF.codificar({

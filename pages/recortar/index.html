@@ -213,7 +213,7 @@ function procesarFicheros(lista) {
       const r = await procesarBlob(f, partirNombre(f.name), mime, op.margen, op.umbral);
       if (r.aviso) r.etiqueta = f.name;
       return r;
-    } catch (e) { e.message = e.message; e.etiqueta = f.name; throw e; }
+    } catch (e) { e.etiqueta = f.name; throw e; }
   }));
 }
 

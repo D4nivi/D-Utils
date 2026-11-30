@@ -235,8 +235,16 @@
     // 1. Autor y badges
     var resAvatar = document.getElementById("res-avatar");
     if (resAvatar) {
-      if (datos.autor && datos.autor.avatar) {
-        resAvatar.innerHTML = '<img src="' + datos.autor.avatar + '" alt="' + (datos.autor.nombre || "Avatar") + '" onerror="this.style.display=\'none\'" />';
+      resAvatar.textContent = "";
+      var avatarUrl = (datos.autor && typeof datos.autor.avatar === "string") ? datos.autor.avatar.trim() : "";
+      if (/^https?:\/\//i.test(avatarUrl)) {
+        var imgAvatar = document.createElement("img");
+        imgAvatar.src = avatarUrl;
+        imgAvatar.alt = (datos.autor && datos.autor.nombre) || "Avatar";
+        imgAvatar.addEventListener("error", function () {
+          imgAvatar.style.display = "none";
+        });
+        resAvatar.appendChild(imgAvatar);
       } else {
         resAvatar.innerHTML = obtenerIcono(modulos[datos.red] ? modulos[datos.red].iconoBoton : "descarga");
       }
@@ -321,41 +329,65 @@
       var opciones = Array.isArray(datos.opciones) ? datos.opciones : [];
 
       opciones.forEach(function (opc) {
+        var urlSegura = (typeof opc.url === "string" && /^https?:\/\//i.test(opc.url.trim())) ? opc.url.trim() : "#";
         var btn = document.createElement("a");
         btn.className = "btn-calidad" + (opc.esPrimario ? " calidad-primaria" : "");
-        btn.href = opc.url;
+        btn.href = urlSegura;
         btn.target = "_blank";
         btn.rel = "noopener noreferrer";
 
         var svgIcono = obtenerIcono(opc.icono || "descarga");
 
-        btn.innerHTML =
-          '<div class="calidad-info">' +
-            '<span class="calidad-icono">' + svgIcono + '</span>' +
-            '<div class="calidad-textos">' +
-              '<span class="calidad-etiqueta">' + opc.etiqueta + '</span>' +
-              '<span class="calidad-resolucion">' + opc.resolucion + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<span class="calidad-badge">' + opc.formato + '</span>';
+        var divInfo = document.createElement("div");
+        divInfo.className = "calidad-info";
 
-        // Evento de clic: forzar descarga directa con DUtilsDescargaComun
+        var spanIco = document.createElement("span");
+        spanIco.className = "calidad-icono";
+        spanIco.innerHTML = svgIcono;
+
+        var divTextos = document.createElement("div");
+        divTextos.className = "calidad-textos";
+
+        var spanEtiqueta = document.createElement("span");
+        spanEtiqueta.className = "calidad-etiqueta";
+        spanEtiqueta.textContent = opc.etiqueta || "";
+
+        var spanRes = document.createElement("span");
+        spanRes.className = "calidad-resolucion";
+        spanRes.textContent = opc.resolucion || "";
+
+        divTextos.appendChild(spanEtiqueta);
+        divTextos.appendChild(spanRes);
+        divInfo.appendChild(spanIco);
+        divInfo.appendChild(divTextos);
+
+        var spanBadge = document.createElement("span");
+        spanBadge.className = "calidad-badge";
+        spanBadge.textContent = opc.formato || "";
+
+        btn.appendChild(divInfo);
+        btn.appendChild(spanBadge);
+
+        // Enlaces externos de respaldo se abren directamente en nueva pestaña sin intentar fetch CORS
         btn.addEventListener("click", function (e) {
+          if (opc.esEnlaceExterno) {
+            return;
+          }
           e.preventDefault();
           if (window.DUtilsDescargaComun && window.DUtilsDescargaComun.descargarArchivo) {
             window.DUtilsDescargaComun.descargarArchivo(
-              opc.url,
+              urlSegura,
               opc.nombreSugerido,
               function (estadoDescarga) {
                 if (estadoDescarga === "descargando" || estadoDescarga === "iniciando") {
-                  window.DUtilsDescargaComun.notificar("Iniciando descarga: " + opc.formato, "info");
+                  window.DUtilsDescargaComun.notificar("Iniciando descarga: " + (opc.formato || ""), "info");
                 } else if (estadoDescarga === "completado") {
                   window.DUtilsDescargaComun.notificar("¡Descarga completada!", "ok");
                 }
               }
             );
           } else {
-            window.open(opc.url, "_blank");
+            window.open(urlSegura, "_blank", "noopener,noreferrer");
           }
         });
 
@@ -400,11 +432,6 @@
     modulos.twitter = window.DUtilsTwitter || null;
     modulos.instagram = window.DUtilsInstagram || null;
     modulos.tiktok = window.DUtilsTikTok || null;
-
-    // Renderizar footer táctico
-    if (window.DUtilsFooter && window.DUtilsFooter.renderizar) {
-      window.DUtilsFooter.renderizar("footer-host");
-    }
 
     // Renderizar iconos
     inicializarIconos();

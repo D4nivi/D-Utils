@@ -226,22 +226,20 @@
             currY--;
           }
 
-          if (d > 0) {
-            if (currX === prevX) {
-              camino.push({
-                op: "insertar",
-                token: bSub[currY - 1],
-                indexB: prefijoComun + currY - 1
-              });
-              currY--;
-            } else {
-              camino.push({
-                op: "eliminar",
-                token: aSub[currX - 1],
-                indexA: prefijoComun + currX - 1
-              });
-              currX--;
-            }
+          if (currX === prevX) {
+            camino.push({
+              op: "insertar",
+              token: bSub[currY - 1],
+              indexB: prefijoComun + currY - 1
+            });
+            currY--;
+          } else {
+            camino.push({
+              op: "eliminar",
+              token: aSub[currX - 1],
+              indexA: prefijoComun + currX - 1
+            });
+            currX--;
           }
         }
 

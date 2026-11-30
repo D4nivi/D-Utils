@@ -270,9 +270,6 @@
     tecleo: function () {
       reproducirTono(1200, 900, 0.015, "triangle", 0.012);
     },
-    pop: function () {
-      reproducirTono(340, 1180, 0.065, "sine", 0.055);
-    },
     activado: function () {
       reproducirTono(440, 660, 0.06, "sine", 0.035);
       setTimeout(function () {
@@ -564,7 +561,7 @@
 
     document.addEventListener("mouseover", function (e) {
       if (!sonidoActivo) return;
-      var el = e.target.closest("a, button, .tool-card, .filter-chip, input, select");
+      var el = e.target.closest("a, button, .filter-chip, input, select");
       if (!el || el.disabled || el.matches(".burbuja-card, .escenario-adorno, [data-sonido-propio='true']")) {
         ultimoElementoHover = null;
         return;
@@ -585,7 +582,7 @@
     }, { passive: true });
 
     document.addEventListener("click", function (e) {
-      var el = e.target.closest("a, button, .filter-chip, .tool-card");
+      var el = e.target.closest("a, button, .filter-chip");
       if (el && !el.disabled && sonidoActivo && !el.matches(".burbuja-card, .escenario-adorno, [data-sonido-propio='true']")) {
         reproducirSfx("click");
       }

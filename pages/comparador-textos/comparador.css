@@ -281,16 +281,10 @@
   border-radius: 2px;
 }
 
-/* Espacio y saltos de línea visibles */
+/* Espacio visible */
 .diff-espacio-visible {
   display: inline-block;
   opacity: 0.6;
-}
-.diff-eol-visible {
-  display: inline-block;
-  opacity: 0.55;
-  font-size: 0.8em;
-  padding: 0 2px;
 }
 
 /* Degradación de diff complejo */

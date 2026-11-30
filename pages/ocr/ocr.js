@@ -139,7 +139,6 @@
    */
   function inicializarUI() {
     var elDrop = document.getElementById("drop");
-    var elFichero = document.getElementById("fichero");
     var elCola = document.getElementById("cola-imagenes");
     var elGaleria = document.getElementById("galeria-imagenes");
     var elContadorCola = document.getElementById("contador-cola");
@@ -151,7 +150,7 @@
     var elProgresoTiempo = document.getElementById("progreso-tiempo");
     var elBarraFill = document.getElementById("barra-progreso-fill");
     var elAvisoProtocolo = document.getElementById("aviso-protocolo");
-    var hostSalida = document.getElementById("host-bloque-salida") || document.getElementById("contenedor-salida");
+    var hostSalida = document.getElementById("host-bloque-salida");
 
     // Verificar si se está abriendo desde file://
     if (window.location.protocol === "file:" && elAvisoProtocolo) {
@@ -268,17 +267,40 @@
 
       if (lista.length === 0) {
         if (bloqueSalida) {
-          bloqueSalida.mostrarToast("El archivo seleccionado no es una imagen válida", true);
+          bloqueSalida.mostrarToast("El archivo seleccionado no es una imagen válida", false);
         }
         return;
       }
 
       var procesados = 0;
+      var fallidos = 0;
+
+      function finalizarCargaImagen() {
+        procesados++;
+        if (procesados === lista.length) {
+          if (estado.imagenes.length > 0) {
+            reproducirSonido("switch");
+            actualizarGaleria();
+          }
+          if (fallidos > 0 && bloqueSalida) {
+            bloqueSalida.mostrarToast("No se pudieron leer " + fallidos + " imagen(es).", false);
+          }
+        }
+      }
+
       lista.forEach(function (f) {
         var reader = new FileReader();
+        reader.onerror = function () {
+          fallidos++;
+          finalizarCargaImagen();
+        };
         reader.onload = function (e) {
           var dataUrl = e.target.result;
           var img = new Image();
+          img.onerror = function () {
+            fallidos++;
+            finalizarCargaImagen();
+          };
           img.onload = function () {
             estado.imagenes.push({
               id: "img_" + Math.random().toString(36).substring(2, 9),
@@ -290,11 +312,7 @@
               dataUrl: dataUrl,
               imgElement: img
             });
-            procesados++;
-            if (procesados === lista.length) {
-              reproducirSonido("switch");
-              actualizarGaleria();
-            }
+            finalizarCargaImagen();
           };
           img.src = dataUrl;
         };
@@ -376,14 +394,12 @@
     // Switches de preprocesamiento
     var checkPreprocesar = document.getElementById("check-preprocesar");
     var checkAmpliar = document.getElementById("check-ampliar");
-    var inputUmbral = document.getElementById("input-umbral");
     var inputMargen = document.getElementById("input-margen");
 
     if (checkPreprocesar) {
       checkPreprocesar.addEventListener("change", function () {
         estado.preprocesar = this.checked;
         if (checkAmpliar) checkAmpliar.disabled = !this.checked;
-        if (inputUmbral) inputUmbral.disabled = !this.checked;
         if (inputMargen) inputMargen.disabled = !this.checked;
       });
     }
@@ -391,14 +407,6 @@
     if (checkAmpliar) {
       checkAmpliar.addEventListener("change", function () {
         estado.ampliar = this.checked;
-      });
-    }
-
-    if (inputUmbral) {
-      inputUmbral.addEventListener("change", function () {
-        var v = parseInt(this.value, 10);
-        estado.umbral = isNaN(v) ? 160 : Math.max(0, Math.min(254, v));
-        this.value = estado.umbral;
       });
     }
 
@@ -469,7 +477,7 @@
       if (btnProcesar) btnProcesar.disabled = false;
       if (btnCancelar) btnCancelar.style.display = "none";
       if (bloqueSalida) {
-        bloqueSalida.mostrarToast("Proceso cancelado", true);
+        bloqueSalida.mostrarToast("Proceso cancelado", false);
       }
     }
 
@@ -485,7 +493,7 @@
 
       if (typeof Tesseract === "undefined" || !Tesseract.createWorker) {
         if (bloqueSalida) {
-          bloqueSalida.mostrarToast("Error: No se pudo cargar Tesseract.js", true);
+          bloqueSalida.mostrarToast("Error: No se pudo cargar Tesseract.js", false);
         }
         return;
       }
@@ -533,8 +541,6 @@
                 actualizarProgreso("Cargando modelo " + langActual + " (" + calidadActual + ")...", 20 + (m.progress || 0) * 25);
               } else if (m.status === "initializing api") {
                 actualizarProgreso("Configurando parámetros del motor...", 48);
-              } else if (m.status === "recognizing text") {
-                // Progreso asignado dinámicamente en el bucle de imágenes
               }
             }
           });
@@ -584,7 +590,7 @@
 
           if (bloqueSalida) {
             bloqueSalida.establecerTexto(salidaFinal, false);
-            bloqueSalida.mostrarToast("Texto extraído con éxito", false);
+            bloqueSalida.mostrarToast("Texto extraído con éxito", true);
           }
 
           reproducirSonido("success");
@@ -592,7 +598,7 @@
       } catch (err) {
         console.error("Error en OCR:", err);
         if (bloqueSalida) {
-          bloqueSalida.mostrarToast("Error en reconocimiento: " + (err.message || err), true);
+          bloqueSalida.mostrarToast("Error en reconocimiento: " + (err.message || err), false);
         }
         reproducirSonido("error");
       } finally {

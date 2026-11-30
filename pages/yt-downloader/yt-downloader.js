@@ -93,13 +93,6 @@
     if (btnP) btnP.disabled = !!visible;
   }
 
-  function actualizarBadgeProveedor() {
-    var badge = $("badge-proveedor-activo");
-    if (!badge || !global.DUtilsYtApi) return;
-    var activo = global.DUtilsYtApi.obtenerProveedorActivo();
-    badge.textContent = "MOTOR: " + (activo.nombre || "AUTOMÁTICO").toUpperCase();
-  }
-
   function obtenerLimiteActivo() {
     return estado.formatoLote === "mp3" ? LIMITE_LOTE_MP3 : LIMITE_LOTE_MP4;
   }
@@ -152,7 +145,6 @@
       inp.value = cfg.url;
       inp.disabled = cfg.modo === "auto";
     }
-    actualizarBadgeProveedor();
   }
 
   // ---------- Cambio de modo (Vídeos vs Playlist) ----------
@@ -322,7 +314,6 @@
       try {
         var info = await global.DUtilsYtApi.obtenerInfoVideo(unico.videoId);
         alternarCarga(false);
-        actualizarBadgeProveedor();
         mostrarVistaVideoUnico(info);
         reproducirSonido("exito");
       } catch (err) {
@@ -365,7 +356,6 @@
     }
 
     alternarCarga(false);
-    actualizarBadgeProveedor();
 
     if (fallidos === total) {
       mostrarError("No se pudo extraer ninguno de los vídeos adjuntados. Reintenta o configura un servidor propio.");
@@ -453,7 +443,6 @@
     try {
       var pl = await global.DUtilsYtApi.obtenerPlaylist(playlistId);
       alternarCarga(false);
-      actualizarBadgeProveedor();
 
       if (!pl.items.length) {
         mostrarError("La playlist está vacía o es privada.");
@@ -998,9 +987,6 @@
     var colCtrl = document.createElement("div");
     colCtrl.className = "yt-fila-controles";
 
-    var formatoEfectivo = item.formatoCustom || estado.formatoLote;
-    var calidadEfectiva = item.calidadCustom || estado.calidadLote;
-
     var selFmt = document.createElement("select");
     selFmt.className = "select-tactico yt-select-fmt-mini";
     selFmt.setAttribute("aria-label", "Formato para " + item.titulo);
@@ -1450,7 +1436,6 @@
         return;
       }
       global.DUtilsYtApi.guardarConfigServidor({ modo: modo, url: url });
-      actualizarBadgeProveedor();
       var msgEl = $("estado-servidor-msg");
       msgEl.textContent = modo === "auto"
         ? "Guardado: se usarán las instancias públicas automáticamente."

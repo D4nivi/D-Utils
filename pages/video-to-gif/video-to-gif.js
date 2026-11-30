@@ -244,8 +244,8 @@
       fin: $("input-fin").value,
       modoDimension: estado.modoDimension,
       valorDimension: $("input-valor-dim").value,
-      fps: $("input-fps").value,
-      repeticiones: $("input-repeticiones").value,
+      fps: Number($("input-fps").value),
+      repeticiones: Number($("input-repeticiones").value),
       transparencia: $("check-transparencia").checked,
       senalCancelacion: senal
     };
@@ -304,6 +304,8 @@
       video.removeAttribute("src");
       video.load();
     }
+    var imgGif = $("img-resultado-gif");
+    if (imgGif) imgGif.removeAttribute("src");
     $("panel-editor").classList.add("oculto");
     $("panel-resultado").classList.add("oculto");
     $("input-url-video").value = "";

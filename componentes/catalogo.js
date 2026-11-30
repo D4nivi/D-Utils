@@ -147,8 +147,8 @@
       estado: "disponibles",
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
-      categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN",
+      categoria: "cat-conversor",
+      categoriaTexto: "CONVERSORES",
       descripcion: "Convierte vídeos MP4, WebM, AVI, MOV, FLV o WMV a GIF animado en tu navegador. Recorte de tiempo, FPS, repeticiones y transparencia.",
       tags: ["GIF89A LOCAL", "ALFA / LOOP", "1–25 FPS"],
       accionTexto: "Abrir →",
@@ -162,13 +162,28 @@
       estado: "disponibles",
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
-      categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN",
+      categoria: "cat-conversor",
+      categoriaTexto: "CONVERSORES",
       descripcion: "Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero en tu navegador, con calidad, redimensionado, alfa y descarga ZIP.",
       tags: ["100% LOCAL", "LOTE / ZIP", "ALFA / CALIDAD"],
       accionTexto: "Abrir →",
       icono: "image-to-webp",
       keywords: "imagen a webp convertir png jpg jpeg gif svg bmp avif ico lote zip comprimir reducir peso transparencia alfa"
+    },
+    {
+      id: "audio-to-mp3",
+      titulo: "Audio a MP3",
+      url: "pages/audio-to-mp3/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-conversor",
+      categoriaTexto: "CONVERSORES",
+      descripcion: "Convierte lotes de audio WAV, OGG, FLAC, M4A o WebM a MP3 en tu navegador, con bitrate configurable, canales, normalización y descarga ZIP.",
+      tags: ["100% LOCAL", "LOTE / ZIP", "64–320 KBPS"],
+      accionTexto: "Abrir →",
+      icono: "audio-to-mp3",
+      keywords: "audio a mp3 convertir wav ogg opus flac m4a aac webm mp4 sonido musica bitrate cbr mono estereo normalizar lote zip"
     }
   ];
 

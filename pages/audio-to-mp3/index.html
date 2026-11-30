@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conversor de Audio a MP3 · D-Utils</title>
+<link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/css/dropzone.css?v=3.0">
+<link rel="stylesheet" href="audio-to-mp3.css">
+<script src="../../assets/base.js?v=3.0"></script>
+<script src="../../componentes/iconos.js?v=3.0"></script>
+<script src="../../componentes/dropzone.js?v=3.0"></script>
+<script src="../../componentes/footer.js?v=3.0"></script>
+<script src="converters/lame.min.js"></script>
+<script src="converters/conversor-base.js"></script>
+<script src="converters/conversor-wav.js"></script>
+<script src="converters/conversor-ogg.js"></script>
+<script src="converters/conversor-flac.js"></script>
+<script src="converters/conversor-m4a.js"></script>
+<script src="converters/conversor-webm.js"></script>
+<script src="converters/conversor-generico.js"></script>
+<script src="audio-to-mp3.js"></script>
+</head>
+<body>
+<main>
+  <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+  <div class="meta-header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+    </div>
+  </div>
+
+  <h1>Conversor de Audio a MP3</h1>
+  <p class="sub">Convierte lotes de archivos WAV, OGG, FLAC, M4A, WebM o pistas de vídeo a formato MP3 directamente en tu navegador, con control de bitrate, canales, normalización de volumen y descarga en ZIP.</p>
+
+  <!-- Chips informativos de formatos soportados -->
+  <div class="formatos-soportados" aria-label="Formatos soportados">
+    <span class="hud-badge hud-badge-tag">WAV → MP3</span>
+    <span class="hud-badge hud-badge-tag">OGG / Opus → MP3</span>
+    <span class="hud-badge hud-badge-tag">FLAC → MP3</span>
+    <span class="hud-badge hud-badge-tag">M4A / AAC → MP3</span>
+    <span class="hud-badge hud-badge-tag">WebM / MP4 → MP3</span>
+  </div>
+
+  <!-- Zona de carga múltiple de archivos -->
+  <section class="panel-carga">
+    <div id="drop-audio"></div>
+
+    <details class="url-remota-caja">
+      <summary>Añadir audios desde URLs remotas</summary>
+      <div class="url-remota-bloque">
+        <textarea
+          id="input-urls-audio"
+          rows="3"
+          placeholder="Una URL por línea (https://ejemplo.com/sonido.wav)"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="URLs de audios remotos"
+        ></textarea>
+        <div class="url-remota-acciones">
+          <button type="button" id="btn-cargar-urls" class="btn-tactico">Añadir URLs a la cola</button>
+        </div>
+      </div>
+      <p class="nota-cors">Solo funciona si el servidor remoto permite CORS. Si el navegador la bloquea, descarga el audio y arrástralo arriba.</p>
+    </details>
+  </section>
+
+  <!-- Aviso de error -->
+  <div id="aviso-error" class="aviso-tactico aviso-error oculto" role="alert">
+    <span class="aviso-icono">⚠</span>
+    <span id="aviso-error-texto"></span>
+  </div>
+
+  <!-- Workspace de cola y parámetros (visible al cargar uno o más audios) -->
+  <section id="panel-editor" class="panel-controles card-accent-top oculto" aria-live="polite">
+    <div class="editor-grid">
+      <!-- Columna izquierda: Cola de audios cargados -->
+      <div class="editor-preview-col">
+        <div class="cola-cabecera">
+          <div class="cola-resumen-badges">
+            <span id="badge-cantidad" class="hud-badge hud-badge-tag">0 audios</span>
+            <span id="info-lote-origen" class="meta-code">0 KB en total</span>
+          </div>
+          <div class="cola-acciones-sup">
+            <button type="button" id="btn-anadir-mas" class="btn-tactico btn-tactico-sm">
+              + Añadir más
+            </button>
+            <button type="button" id="btn-vaciar-cola" class="btn-tactico btn-tactico-sm">
+              Vaciar cola
+            </button>
+          </div>
+        </div>
+
+        <ul id="lista-cola" class="cola-lista" aria-label="Audios en cola para convertir"></ul>
+        <p class="pista-control" id="pista-cola">Puedes seguir arrastrando más archivos de audio antes de iniciar la conversión.</p>
+      </div>
+
+      <!-- Columna derecha: Parámetros de salida MP3 -->
+      <div class="editor-controles-col">
+        <div class="grupo-control">
+          <div class="grupo-titulo">1. Calidad y bitrate MP3 (CBR)</div>
+          <div class="selector-segmentado" role="radiogroup" aria-label="Bitrate de salida MP3">
+            <button type="button" class="btn-segmento" data-preset-bitrate="128" role="radio" aria-checked="false">128 kbps</button>
+            <button type="button" class="btn-segmento activo" data-preset-bitrate="192" role="radio" aria-checked="true">192 kbps</button>
+            <button type="button" class="btn-segmento" data-preset-bitrate="320" role="radio" aria-checked="false">320 kbps</button>
+            <button type="button" class="btn-segmento" data-preset-bitrate="manual" role="radio" aria-checked="false">Otro</button>
+          </div>
+
+          <div id="caja-bitrate-manual" class="campo-tactico oculto">
+            <label for="select-bitrate">Bitrate personalizado</label>
+            <select id="select-bitrate" class="select-tactico" aria-label="Seleccionar bitrate MP3">
+              <option value="64">64 kbps (Voz / muy ligero)</option>
+              <option value="80">80 kbps</option>
+              <option value="96">96 kbps (Ligero)</option>
+              <option value="112">112 kbps</option>
+              <option value="128">128 kbps (Estándar web)</option>
+              <option value="160">160 kbps</option>
+              <option value="192" selected>192 kbps (Alta calidad)</option>
+              <option value="224">224 kbps</option>
+              <option value="256">256 kbps (Muy alta)</option>
+              <option value="320">320 kbps (Máxima MP3)</option>
+            </select>
+          </div>
+          <p class="pista-control" id="pista-bitrate">192 kbps (~1.44 MB/min): equilibrio óptimo entre fidelidad sonora y peso.</p>
+        </div>
+
+        <div class="grupo-control">
+          <div class="grupo-titulo">2. Canales y frecuencia de muestreo</div>
+          <div class="selector-segmentado" role="radiogroup" aria-label="Canales de audio de salida">
+            <button type="button" class="btn-segmento activo" data-modo-canales="original" role="radio" aria-checked="true">Original</button>
+            <button type="button" class="btn-segmento" data-modo-canales="estereo" role="radio" aria-checked="false">Estéreo (2 ch)</button>
+            <button type="button" class="btn-segmento" data-modo-canales="mono" role="radio" aria-checked="false">Mono (1 ch)</button>
+          </div>
+
+          <div class="campo-tactico">
+            <label for="select-frecuencia">Frecuencia de muestreo</label>
+            <select id="select-frecuencia" class="select-tactico" aria-label="Frecuencia de muestreo">
+              <option value="original" selected>Original compatible (recomendado)</option>
+              <option value="44100">44100 Hz (Estándar CD / MP3)</option>
+              <option value="48000">48000 Hz (Vídeo / estudio)</option>
+              <option value="32000">32000 Hz</option>
+              <option value="22050">22050 Hz (Voz / ligero)</option>
+            </select>
+          </div>
+          <p class="pista-control" id="pista-canales">Se conservarán los canales originales (máx. estéreo) y la frecuencia compatible.</p>
+        </div>
+
+        <div class="grupo-control">
+          <div class="grupo-titulo">3. Volumen y ganancia</div>
+          <label class="check-normalizar">
+            <input type="checkbox" id="check-normalizar">
+            <span>Normalizar volumen máximo (-1 dBFS)</span>
+          </label>
+          <p class="pista-control" id="pista-normalizar">Desactivado: mantiene el volumen dinámico original de cada archivo.</p>
+        </div>
+
+        <div class="acciones-conversion">
+          <button type="button" id="btn-convertir" class="btn-tactico btn-tactico-primario">
+            Convertir a MP3
+          </button>
+          <button type="button" id="btn-cancelar" class="btn-tactico btn-tactico-peligro oculto">
+            Cancelar
+          </button>
+        </div>
+
+        <div id="barra-progreso-caja" class="progreso-caja oculto" aria-live="polite">
+          <div class="progreso-cabecera">
+            <span id="progreso-texto">Preparando lote...</span>
+            <span id="progreso-porcentaje" class="meta-code">0%</span>
+          </div>
+          <div class="progreso-pista">
+            <div id="progreso-relleno" class="progreso-relleno"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resultado del lote convertido -->
+  <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
+    <div class="resultado-header">
+      <h2>MP3 generados</h2>
+      <div class="resultado-stats">
+        <span id="res-cantidad" class="hud-badge hud-badge-ok">0 convertidos</span>
+        <span id="res-peso-total" class="hud-badge hud-badge-tag">0 KB → 0 KB</span>
+        <span id="res-ahorro-total" class="hud-badge hud-badge-tag">0%</span>
+      </div>
+    </div>
+
+    <div class="resultado-acciones resultado-acciones-top">
+      <button type="button" id="btn-descargar-zip" class="btn-tactico btn-tactico-primario" disabled>
+        Descargar todo (ZIP)
+      </button>
+      <button type="button" id="btn-limpiar-todo" class="btn-tactico">
+        Limpiar / Nuevo lote
+      </button>
+    </div>
+
+    <div id="grid-resultados" class="resultados-grid"></div>
+  </section>
+
+  <div id="footer-host"></div>
+</main>
+</body>
+</html>

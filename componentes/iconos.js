@@ -17,6 +17,7 @@
     "descargar-momos": "Meme de Bob Esponja · Descargar momos",
     "video-to-gif": "Bob Esponja viendo la tele · Vídeo a GIF",
     "image-to-webp": "Bob Esponja · Imagen a WebP",
+    "audio-to-mp3": "Bob Esponja · Audio a MP3",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"

@@ -162,7 +162,7 @@
   }
 
   function asegurarComponentesBase() {
-    inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/iconos.js", function () {
+    inyectarScriptSiFalta(!!window.DUtilsIconos, "../componentes/nucleo/iconos.js", function () {
       if (!esEmbebido) {
         actualizarBotonSonido();
         if (window.DUtilsTemas && window.DUtilsTemas.actualizarIconos) {
@@ -175,28 +175,28 @@
     });
 
     if (!esEmbebido) {
-      inyectarScriptSiFalta(!!window.DUtilsTemas, "../componentes/temas.js", function () {
+      inyectarScriptSiFalta(!!window.DUtilsTemas, "../componentes/nucleo/temas.js", function () {
         var host = document.getElementById("tema-host");
         if (host && window.DUtilsTemas && window.DUtilsTemas.montar) {
           window.DUtilsTemas.montar(host);
         }
       });
 
-      inyectarScriptSiFalta(!!window.DUtilsRadio, "../componentes/radio.js", function () {
+      inyectarScriptSiFalta(!!window.DUtilsRadio, "../componentes/nucleo/radio.js", function () {
         var host = document.getElementById("radio-host");
         if (host && window.DUtilsRadio && window.DUtilsRadio.montar) {
           window.DUtilsRadio.montar(host);
         }
       });
 
-      inyectarScriptSiFalta(!!window.DUtilsFondo, "../componentes/fondo.js", function () {
+      inyectarScriptSiFalta(!!window.DUtilsFondo, "../componentes/nucleo/fondo.js", function () {
         if (window.DUtilsFondo && window.DUtilsFondo.iniciar) {
           window.DUtilsFondo.iniciar();
         }
       });
     }
 
-    inyectarScriptSiFalta(!!window.DUtilsFooter, "../componentes/footer.js", function () {
+    inyectarScriptSiFalta(!!window.DUtilsFooter, "../componentes/nucleo/footer.js", function () {
       if (window.DUtilsFooter && window.DUtilsFooter.montar) {
         window.DUtilsFooter.montar();
       }

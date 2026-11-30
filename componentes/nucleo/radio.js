@@ -105,10 +105,13 @@
   function resolverRutaAudio(src) {
     if (!src) return "";
     if (/^https?:\/\/|^\/\//i.test(src)) return src;
+    if (window.DUtils && window.DUtils.rutaAssets) {
+      return window.DUtils.rutaAssets + src;
+    }
     try {
-      return new URL("../assets/" + src, baseScript).href;
+      return new URL("../../assets/" + src, baseScript).href;
     } catch (e) {
-      return "../assets/" + encodeURI(src);
+      return "../../assets/" + encodeURI(src);
     }
   }
 

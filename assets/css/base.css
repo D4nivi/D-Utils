@@ -6,13 +6,13 @@
 /* ---------- Submódulos de Tema y Componentes Compartidos ---------- */
 @import "./temas.css?v=3.0";
 @import "./tactico-ui.css?v=3.0";
-@import "../../componentes/css/topbar.css?v=3.0";
-@import "../../componentes/css/radio.css?v=3.0";
-@import "../../componentes/css/footer.css?v=3.0";
-@import "../../componentes/css/buscador.css?v=3.0";
-@import "../../componentes/css/modal.css?v=3.0";
-@import "../../componentes/css/bob-esponja.css?v=3.0";
-@import "../../componentes/css/shell.css?v=3.0";
+@import "../../componentes/nucleo/css/topbar.css?v=3.0";
+@import "../../componentes/nucleo/css/radio.css?v=3.0";
+@import "../../componentes/nucleo/css/footer.css?v=3.0";
+@import "../../componentes/portada/css/buscador.css?v=3.0";
+@import "../../componentes/ui/css/modal.css?v=3.0";
+@import "../../componentes/nucleo/css/bob-esponja.css?v=3.0";
+@import "../../componentes/nucleo/css/shell.css?v=3.0";
 
 /* ---------- Fuentes ----------
    Rubik y Spongeboy Me Bob (alojadas localmente en assets/fonts). */

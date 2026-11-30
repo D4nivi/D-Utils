@@ -20,7 +20,7 @@ body::before {
   background-color: var(--bg);
   background-image:
     linear-gradient(180deg, var(--bob-velo) 0%, transparent 32%, transparent 72%, var(--bob-velo) 100%),
-    url("../../assets/img/conch-street-day.webp");
+    url("../../../assets/img/conch-street-day.webp");
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -30,7 +30,7 @@ body::before {
 :root[data-bob-momento="noche"] body::before {
   background-image:
     linear-gradient(180deg, var(--bob-velo) 0%, rgba(4, 12, 32, 0.16) 45%, rgba(4, 12, 32, 0.34) 100%),
-    url("../../assets/img/conch-street-night.webp");
+    url("../../../assets/img/conch-street-night.webp");
 }
 
 /* ---------- Overlay de animación de entrada (burbujas.gif) ---------- */

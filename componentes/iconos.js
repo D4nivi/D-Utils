@@ -47,7 +47,7 @@
       '</svg>',
 
     "sonido":
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
         '<path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
         '<path class="sound-waves" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
@@ -73,13 +73,6 @@
     "radioNext":
       '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
         '<path d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z"/>' +
-      '</svg>',
-
-    "radioVol":
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
-        '<path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
-        '<path class="sound-waves" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
       '</svg>',
 
     "radioMute":
@@ -167,9 +160,17 @@
         '<line x1="12" y1="19" x2="12" y2="22"/>' +
       '</svg>',
 
-    "check":
+    "checkCirculo":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<polyline points="20 6 9 17 4 12"/>' +
+        '<circle cx="12" cy="12" r="10"/>' +
+        '<polyline points="9 12 11 14 15 10"/>' +
+      '</svg>',
+
+    "enlaceExterno":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+        '<polyline points="15 3 21 3 21 9"/>' +
+        '<line x1="10" y1="14" x2="21" y2="3"/>' +
       '</svg>',
 
     "escanear":
@@ -179,15 +180,6 @@
         '<path d="M21 17v2a2 2 0 0 1-2 2h-2"/>' +
         '<path d="M7 21H5a2 2 0 0 1-2-2v-2"/>' +
         '<line x1="7" y1="12" x2="17" y2="12"/>' +
-      '</svg>',
-
-    "mezclar":
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<polyline points="16 3 21 3 21 8"/>' +
-        '<line x1="4" y1="20" x2="21" y2="3"/>' +
-        '<polyline points="21 16 21 21 16 21"/>' +
-        '<line x1="15" y1="15" x2="21" y2="21"/>' +
-        '<line x1="4" y1="4" x2="9" y2="9"/>' +
       '</svg>',
 
     "ordenar":
@@ -341,16 +333,14 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>' +
         '<path d="M21 3v5h-5"/>' +
-      '</svg>',
-
-    "rotar180":
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M17 2l4 4-4 4"/>' +
-        '<path d="M3 11V9a4 4 0 0 1 4-4h14"/>' +
-        '<path d="M7 22l-4-4 4-4"/>' +
-        '<path d="M21 13v2a4 4 0 0 1-4 4H3"/>' +
       '</svg>'
   };
+
+  // Alias compartidos para evitar duplicar SVGs idénticos
+  window.DUtilsIconos.radioVol = window.DUtilsIconos.sonido;
+  window.DUtilsIconos.mezclar = window.DUtilsIconos.radioAleatorio;
+  window.DUtilsIconos.rotar180 = window.DUtilsIconos.radioRepetir;
+  window.DUtilsIconos.intercambiar = window.DUtilsIconos.radioRepetir;
 
   // Genera un contorno SVG sinusoidal cerrado (8 ondas suaves alrededor de la burbuja)
   function generarBordeOndaBurbuja() {

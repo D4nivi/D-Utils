@@ -63,7 +63,6 @@
     }
     texto.textContent = mensaje;
     caja.classList.remove("oculto");
-    reproducirSonido("error");
   }
 
   function formatearTamano(bytes) {
@@ -741,7 +740,7 @@
 
       if (convertidos > 0) {
         panelResultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        reproducirSonido("exito");
+        reproducirSonido("accion");
       } else if (!senal.cancelado) {
         mostrarError("No se pudo convertir ningún audio del lote.");
       }

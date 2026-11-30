@@ -448,6 +448,16 @@
 
     tablaComposicionBodyEl = document.getElementById("tabla-composicion-body");
 
+    // 1.b Poblar iconos centralizados desde DUtilsIconos
+    if (window.DUtilsIconos) {
+      var slotsIcono = document.querySelectorAll("[data-icono]");
+      for (var s = 0; s < slotsIcono.length; s++) {
+        var idIco = slotsIcono[s].getAttribute("data-icono");
+        var svgIco = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIco) : (window.DUtilsIconos[idIco] || "");
+        if (svgIco) slotsIcono[s].innerHTML = svgIco;
+      }
+    }
+
     // 2. Instanciar los dos bloques de texto editables en la fila superior
     var hostOrig = document.getElementById("editor-original-host");
     var hostMod = document.getElementById("editor-modificado-host");
@@ -489,7 +499,6 @@
       btnLimpiarAmbosEl.addEventListener("click", function () {
         if (editorOriginal) editorOriginal.establecerTexto("", true);
         if (editorModificado) editorModificado.establecerTexto("", true);
-        reproducirSonido("borrar");
         ejecutarComparacion();
       });
     }

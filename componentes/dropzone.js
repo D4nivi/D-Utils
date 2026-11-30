@@ -22,19 +22,11 @@
 
   function obtenerIconoSVG(idIcono) {
     if (!window.DUtilsIconos) return "";
-    var tema = document.documentElement.getAttribute("data-theme") || "tactico";
     if (typeof window.DUtilsIconos.obtener === "function") {
-      return window.DUtilsIconos.obtener(idIcono, tema);
+      return window.DUtilsIconos.obtener(idIcono);
     }
     return window.DUtilsIconos[idIcono] || "";
   }
-
-  var ICONO_FALLBACK =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
-      '<polyline points="17 8 12 3 7 8"/>' +
-      '<line x1="12" y1="3" x2="12" y2="15"/>' +
-    '</svg>';
 
   /**
    * Comprueba si un archivo coincide con la cadena de tipos permitidos (accept).
@@ -118,7 +110,7 @@
     var htmlIcono = "";
     if (idIcono) {
       var svgIcono = (typeof idIcono === "string" && idIcono.indexOf("<svg") === -1)
-        ? (obtenerIconoSVG(idIcono) || ICONO_FALLBACK)
+        ? (obtenerIconoSVG(idIcono) || obtenerIconoSVG("subir"))
         : idIcono;
       htmlIcono = '<div class="dutils-dropzone-icono">' + svgIcono + '</div>';
     }
@@ -254,17 +246,6 @@
       window.addEventListener("paste", handlerPegado);
     }
 
-    // Refrescar icono SVG al cambiar tema
-    var observerTema = new MutationObserver(function () {
-      if (idIcono && typeof idIcono === "string" && idIcono.indexOf("<svg") === -1) {
-        var contIcono = elDrop.querySelector(".dutils-dropzone-icono");
-        if (contIcono) {
-          contIcono.innerHTML = obtenerIconoSVG(idIcono) || ICONO_FALLBACK;
-        }
-      }
-    });
-    observerTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
     return {
       elemento: elDrop,
       input: elInput,
@@ -285,7 +266,6 @@
         if (handlerPegado) {
           window.removeEventListener("paste", handlerPegado);
         }
-        observerTema.disconnect();
       }
     };
   }

@@ -24,12 +24,8 @@
    */
   function obtenerIcono(id) {
     if (!window.DUtilsIconos) return "";
-    var tema = (window.DUtilsTemas && window.DUtilsTemas.temaActual)
-      ? window.DUtilsTemas.temaActual()
-      : (document.documentElement.getAttribute("data-theme") || "tactico");
-
     if (window.DUtilsIconos.obtener) {
-      return window.DUtilsIconos.obtener(id, tema);
+      return window.DUtilsIconos.obtener(id);
     }
     return window.DUtilsIconos[id] || "";
   }
@@ -551,14 +547,6 @@
         limpiarTodo();
       });
     }
-
-    // Re-renderizado reactivo cuando cambie el tema
-    window.addEventListener("dutils:tema-cambiado", function () {
-      inicializarIconos();
-      if (estado.ultimoResultado) {
-        renderizarResultado(estado.ultimoResultado);
-      }
-    });
 
     // Poner foco en el input al cargar
     if (input) {

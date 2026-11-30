@@ -132,7 +132,7 @@ input, textarea, button, select {
   font-size: inherit;
 }
 
-button {
+:where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -146,23 +146,23 @@ button {
   cursor: pointer;
   transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
 }
-button:hover:not(:disabled) {
+:where(button:hover:not(:disabled)) {
   box-shadow: 0 0 12px var(--accent-glow);
   transform: translateY(-1px);
 }
-button:active:not(:disabled) {
+:where(button:active:not(:disabled)) {
   transform: translateY(0);
 }
-button.sec {
+:where(button.sec) {
   background: transparent;
   color: var(--accent);
   border-color: var(--line);
 }
-button.sec:hover:not(:disabled) {
+:where(button.sec:hover:not(:disabled)) {
   border-color: var(--accent);
   background: var(--hud-tag-bg);
 }
-button:disabled {
+:where(button:disabled) {
   opacity: .45;
   cursor: not-allowed;
   transform: none !important;

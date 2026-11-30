@@ -25,9 +25,8 @@
    */
   function obtenerIconoSVG(idIcono) {
     if (!window.DUtilsIconos) return "";
-    var tema = document.documentElement.getAttribute("data-theme") || "tactico";
     if (typeof window.DUtilsIconos.obtener === "function") {
-      return window.DUtilsIconos.obtener(idIcono, tema);
+      return window.DUtilsIconos.obtener(idIcono);
     }
     return window.DUtilsIconos[idIcono] || "";
   }
@@ -251,7 +250,6 @@
     function eliminarImagen(index) {
       if (estado.procesando) return;
       estado.imagenes.splice(index, 1);
-      reproducirSonido("click");
       actualizarGaleria();
     }
 
@@ -279,7 +277,7 @@
         procesados++;
         if (procesados === lista.length) {
           if (estado.imagenes.length > 0) {
-            reproducirSonido("switch");
+            reproducirSonido("accion");
             actualizarGaleria();
           }
           if (fallidos > 0 && bloqueSalida) {
@@ -341,7 +339,6 @@
       btnLimpiarCola.addEventListener("click", function () {
         if (estado.procesando) return;
         estado.imagenes = [];
-        reproducirSonido("click");
         actualizarGaleria();
         if (bloqueSalida) {
           bloqueSalida.establecerTexto("", false);
@@ -362,7 +359,6 @@
           b.classList.toggle("activo", activo);
           b.setAttribute("aria-checked", activo ? "true" : "false");
         });
-        reproducirSonido("click");
       });
     });
 
@@ -379,7 +375,6 @@
           b.classList.toggle("activo", activo);
           b.setAttribute("aria-checked", activo ? "true" : "false");
         });
-        reproducirSonido("click");
       });
     });
 
@@ -505,7 +500,6 @@
       if (elProgresoPanel) elProgresoPanel.classList.remove("oculto");
 
       iniciarTemporizador();
-      reproducirSonido("click");
 
       var totalImgs = estado.imagenes.length;
       var resultados = [];
@@ -593,14 +587,13 @@
             bloqueSalida.mostrarToast("Texto extraído con éxito", true);
           }
 
-          reproducirSonido("success");
+          reproducirSonido("accion");
         }
       } catch (err) {
         console.error("Error en OCR:", err);
         if (bloqueSalida) {
           bloqueSalida.mostrarToast("Error en reconocimiento: " + (err.message || err), false);
         }
-        reproducirSonido("error");
       } finally {
         detenerTemporizador();
         estado.procesando = false;

@@ -190,7 +190,7 @@
 }
 
 :root[data-bob-momento="noche"] .escenario-adorno:hover:not(:disabled) {
-  filter: drop-shadow(0 7px 12px rgba(43, 29, 14, 0.36)) brightness(1.06);
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.92)) brightness(1.08);
 }
 
 .escenario-adorno:focus-visible {

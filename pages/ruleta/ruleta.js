@@ -969,11 +969,10 @@
   // ---------- Actualización de Iconos Centralizados ----------
   function actualizarIconos() {
     if (!window.DUtilsIconos) return;
-    var tema = document.documentElement.getAttribute("data-theme") || "tactico";
     var slots = document.querySelectorAll("[data-icono]");
     for (var i = 0; i < slots.length; i++) {
       var idIcono = slots[i].getAttribute("data-icono");
-      var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono, tema) : (window.DUtilsIconos[idIcono] || "");
+      var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono) : (window.DUtilsIconos[idIcono] || "");
       if (svg) {
         slots[i].innerHTML = svg;
       }
@@ -991,18 +990,6 @@
     registrarEventos();
     dibujarRuleta();
     animarBucle();
-
-    // Observar cambios de tema para actualizar posibles variantes de iconos
-    if (window.MutationObserver) {
-      var observer = new MutationObserver(function (mutations) {
-        mutations.forEach(function (m) {
-          if (m.type === "attributes" && m.attributeName === "data-theme") {
-            actualizarIconos();
-          }
-        });
-      });
-      observer.observe(document.documentElement, { attributes: true });
-    }
   }
 
   if (document.readyState === "loading") {

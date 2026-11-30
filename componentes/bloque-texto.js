@@ -25,13 +25,12 @@
   }
 
   /**
-   * Obtiene un icono SVG centralizado según el tema visual actual.
+   * Obtiene un icono SVG centralizado.
    */
   function obtenerIconoSVG(idIcono) {
     if (!window.DUtilsIconos) return "";
-    var tema = document.documentElement.getAttribute("data-theme") || "tactico";
     if (typeof window.DUtilsIconos.obtener === "function") {
-      return window.DUtilsIconos.obtener(idIcono, tema);
+      return window.DUtilsIconos.obtener(idIcono);
     }
     return window.DUtilsIconos[idIcono] || "";
   }
@@ -240,13 +239,12 @@
       var txt = textarea.value;
       if (!txt) {
         mostrarToast("No hay texto para copiar", false);
-        reproducirSonido("error");
         return;
       }
 
       function exito() {
         mostrarToast("¡Copiado al portapapeles!", true);
-        reproducirSonido("copiar");
+        reproducirSonido("accion");
         if (labelCopiarSpan) {
           var orig = labelCopiarSpan.textContent;
           labelCopiarSpan.textContent = "¡Copiado!";
@@ -258,7 +256,6 @@
 
       function fallo() {
         mostrarToast("Error al copiar portapapeles", false);
-        reproducirSonido("error");
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -298,7 +295,7 @@
           }
           establecerTexto(clipText, true);
           mostrarToast("Texto pegado correctamente", true);
-          reproducirSonido("pegar");
+          reproducirSonido("accion");
         })
         .catch(function () {
           mostrarToast("Permiso denegado. Usa Ctrl+V para pegar", false);
@@ -313,7 +310,6 @@
       if (!textarea.value) return;
       establecerTexto("", true);
       mostrarToast("Texto borrado", true);
-      reproducirSonido("borrar");
       textarea.focus();
     }
 
@@ -364,12 +360,11 @@
         reader.onload = function (evt) {
           establecerTexto(evt.target.result, true);
           mostrarToast("Archivo cargado: " + file.name, true);
-          reproducirSonido("pegar");
+          reproducirSonido("accion");
           inputArchivo.value = "";
         };
         reader.onerror = function () {
           mostrarToast("Error al leer el archivo", false);
-          reproducirSonido("error");
           inputArchivo.value = "";
         };
         reader.readAsText(file, "UTF-8");
@@ -403,17 +398,16 @@
         reader.onload = function (evt) {
           establecerTexto(evt.target.result, true);
           mostrarToast("Archivo arrastrado: " + file.name, true);
-          reproducirSonido("pegar");
+          reproducirSonido("accion");
         };
         reader.onerror = function () {
           mostrarToast("Error al leer el archivo arrastrado", false);
-          reproducirSonido("error");
         };
         reader.readAsText(file, "UTF-8");
       });
     }
 
-    // Actualización de SVGs cuando cambia el tema
+    // Actualización manual de SVGs si fuese necesario
     function refrescarIconos() {
       var slots = raiz.querySelectorAll("[data-icono]");
       for (var i = 0; i < slots.length; i++) {
@@ -421,18 +415,6 @@
         var svg = obtenerIconoSVG(k);
         if (svg) slots[i].innerHTML = svg;
       }
-    }
-
-    // Observer de tema visual
-    if (window.MutationObserver) {
-      var observer = new MutationObserver(function (mutations) {
-        for (var m = 0; m < mutations.length; m++) {
-          if (mutations[m].attributeName === "data-theme") {
-            refrescarIconos();
-          }
-        }
-      });
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     }
 
     // Inicializar conteo

@@ -184,7 +184,6 @@
     }
     texto.textContent = mensaje;
     caja.classList.remove("oculto");
-    reproducirSonido("error");
   }
 
   function mostrarAvisoInfo(mensaje) {
@@ -603,7 +602,6 @@
     $("panel-editor").classList.add("oculto");
     $("panel-resultado").classList.add("oculto");
     $("panel-carga").classList.remove("oculto");
-    reproducirSonido("click");
   }
 
   function alternarControlesBloqueados(bloqueado) {
@@ -694,8 +692,6 @@
         elTiempo.textContent = ((performance.now() - estado.inicioExportMs) / 1000).toFixed(1) + " s";
       }
     }, 100);
-
-    reproducirSonido("click");
 
     try {
       var res = await window.DUtilsRecortarVideoMotor.procesarVideo(estado.archivo, {
@@ -969,7 +965,6 @@
           } else {
             establecerFin(estado.fin + deltaSeg, true);
           }
-          reproducirSonido("click");
         });
       })(gruposPasos[i]);
     }
@@ -983,7 +978,6 @@
           video.currentTime = estado.inicio;
           actualizarCabezalTiempo(estado.inicio);
         }
-        reproducirSonido("click");
       });
     }
 
@@ -996,7 +990,6 @@
           video.currentTime = estado.fin;
           actualizarCabezalTiempo(estado.fin);
         }
-        reproducirSonido("click");
       });
     }
   }
@@ -1109,7 +1102,6 @@
           video.currentTime = estado.inicio;
           actualizarCabezalTiempo(estado.inicio);
         }
-        reproducirSonido("click");
       });
     }
 
@@ -1121,7 +1113,6 @@
           video.currentTime = estado.fin;
           actualizarCabezalTiempo(estado.fin);
         }
-        reproducirSonido("click");
       });
     }
 
@@ -1139,7 +1130,6 @@
           if (rangoVol) rangoVol.value = "0";
         }
         actualizarIconoVolumen();
-        reproducirSonido("click");
       });
     }
     if (rangoVol && video) {
@@ -1159,7 +1149,6 @@
       btnMarcarInicio.addEventListener("click", function () {
         if (!video || estado.sinPreviewNativo || estado.procesando) return;
         establecerInicio(video.currentTime, false);
-        reproducirSonido("click");
       });
     }
 
@@ -1168,7 +1157,6 @@
       btnMarcarFin.addEventListener("click", function () {
         if (!video || estado.sinPreviewNativo || estado.procesando) return;
         establecerFin(video.currentTime, false);
-        reproducirSonido("click");
       });
     }
 
@@ -1183,7 +1171,6 @@
           video.currentTime = 0;
           actualizarCabezalTiempo(0);
         }
-        reproducirSonido("click");
       });
     }
 
@@ -1192,7 +1179,6 @@
       if (estado.procesando) return;
       estado.rotacion = ((nuevaRotacion % 360) + 360) % 360;
       aplicarRotacionVisor();
-      reproducirSonido("click");
     }
 
     var btnIzq = $("btn-girar-izq");
@@ -1211,7 +1197,6 @@
         var btn = e.target.closest("[data-formato]");
         if (!btn || estado.procesando) return;
         actualizarFormatoUI(btn.getAttribute("data-formato"));
-        reproducirSonido("click");
       });
     }
 

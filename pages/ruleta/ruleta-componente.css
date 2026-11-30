@@ -19,14 +19,6 @@
   overflow: hidden;
 }
 
-.ruleta-panel-ruleta::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-sec), transparent);
-}
-
 /* Caja del Canvas y Puntero */
 .ruleta-canvas-box {
   position: relative;

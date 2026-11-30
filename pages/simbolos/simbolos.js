@@ -220,10 +220,6 @@
   }
 
   function seleccionarCategoria(cat) {
-    if (window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
-      window.DUtils.audio.click();
-    }
-
     categoriaActiva = cat;
 
     const chips = elFiltrosCategorias.querySelectorAll(".filter-chip");
@@ -299,9 +295,6 @@
     });
 
     elBtnLimpiar.addEventListener("click", () => {
-      if (window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
-        window.DUtils.audio.click();
-      }
       elBuscador.value = "";
       terminoBusqueda = "";
       elBuscador.focus();
@@ -309,9 +302,6 @@
     });
 
     elBtnLimpiarFiltro.addEventListener("click", () => {
-      if (window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
-        window.DUtils.audio.click();
-      }
       elBuscador.value = "";
       terminoBusqueda = "";
       seleccionarCategoria("todos");
@@ -332,6 +322,18 @@
     elToast = document.getElementById("hud-toast");
 
     if (!elContenedor) return;
+
+    if (window.DUtilsIconos) {
+      const slotLupa = document.getElementById("simbolos-search-icon");
+      if (slotLupa && window.DUtilsIconos.lupa) {
+        slotLupa.innerHTML = window.DUtilsIconos.lupa;
+      }
+      document.querySelectorAll("[data-icono]").forEach(slot => {
+        const id = slot.getAttribute("data-icono");
+        const svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(id) : (window.DUtilsIconos[id] || "");
+        if (svg) slot.innerHTML = svg;
+      });
+    }
 
     renderizarCatalogo();
     inicializarEventos();

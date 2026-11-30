@@ -44,7 +44,6 @@
     }
     texto.textContent = mensaje;
     caja.classList.remove("oculto");
-    reproducirSonido("error");
   }
 
   function formatearTamano(bytes) {
@@ -280,7 +279,7 @@
 
       $("panel-resultado").classList.remove("oculto");
       $("panel-resultado").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      reproducirSonido("exito");
+      reproducirSonido("accion");
     } catch (err) {
       if (!senal.cancelado) {
         mostrarError(err && err.message ? err.message : "Error inesperado al convertir el vídeo.");

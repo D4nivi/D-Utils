@@ -77,7 +77,6 @@
     }
     txt.textContent = msg;
     caja.classList.remove("oculto");
-    reproducirSonido("error");
   }
 
   function alternarCarga(visible, titulo, subtexto) {
@@ -315,7 +314,7 @@
         var info = await global.DUtilsYtApi.obtenerInfoVideo(unico.videoId);
         alternarCarga(false);
         mostrarVistaVideoUnico(info);
-        reproducirSonido("exito");
+        reproducirSonido("accion");
       } catch (err) {
         alternarCarga(false);
         mostrarError((err && err.message) ? err.message : "No se pudo analizar el vídeo.");
@@ -375,7 +374,7 @@
       notificar("Lote cargado con " + fallidos + " vídeo(s) con error.", "warn");
     } else {
       notificar("¡" + total + " vídeos listos para elegir calidad o descargar en ZIP!", "ok");
-      reproducirSonido("exito");
+      reproducirSonido("accion");
     }
   }
 
@@ -476,7 +475,7 @@
       });
 
       notificar("Playlist cargada (" + pl.totalEstimado + " vídeos detectados).", "ok");
-      reproducirSonido("exito");
+      reproducirSonido("accion");
     } catch (err) {
       alternarCarga(false);
       mostrarError((err && err.message) ? err.message : "No se pudo cargar la playlist.");
@@ -633,7 +632,7 @@
       } else if (res.blob) {
         global.DUtilsYtMedia.descargarBlob(res.blob, res.nombre);
         notificar("Descarga completada: " + res.nombre, "ok");
-        reproducirSonido("exito");
+        reproducirSonido("accion");
       }
     } catch (err) {
       if (err && err.esCancelacion) {
@@ -1140,7 +1139,7 @@
       } else if (res.blob) {
         global.DUtilsYtMedia.descargarBlob(res.blob, res.nombre);
         actualizarEstadoFilaDOM(item, "ok", "Descargado (" + global.DUtilsYtMedia.formatearTamano(res.blob.size) + ")");
-        reproducirSonido("exito");
+        reproducirSonido("accion");
       }
     } catch (err) {
       actualizarEstadoFilaDOM(item, "error", (err && err.message) ? err.message : "Error al descargar");
@@ -1272,7 +1271,7 @@
         pctProg.textContent = "100%";
 
         global.DUtilsYtMedia.descargarBlob(blobZip, nombreZip);
-        reproducirSonido("exito");
+        reproducirSonido("accion");
 
         if (senal.cancelado) {
           notificar("Descarga cancelada. Se guardó un ZIP parcial con " + archivosZip.length + " archivo(s).", "warn");

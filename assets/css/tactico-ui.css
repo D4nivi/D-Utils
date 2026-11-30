@@ -3,6 +3,10 @@
    Sistema de diseño base: botones, badges, selectores y paneles
    ========================================================= */
 
+.oculto {
+  display: none !important;
+}
+
 /* ---------- Badges y Chips Tácticos HUD ---------- */
 .hud-badge {
   display: inline-flex;
@@ -43,6 +47,8 @@
   height: 7px;
   border-radius: 50%;
   display: inline-block;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
 .hud-badge-ok .pulse-dot {
@@ -62,7 +68,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button, .pulse-dot, .radio-eq-bar {
+  button, .pulse-dot, .radio-eq-bar, .spinner {
     transition: none !important;
     animation: none !important;
   }
@@ -75,6 +81,13 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-header-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -141,6 +154,18 @@
   border-color: var(--error);
   color: var(--error);
   box-shadow: 0 0 10px rgba(255, 51, 102, 0.3);
+}
+
+.btn-tactico-sm {
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+
+.btn-tactico-xs {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-family: var(--fuente-mono);
+  white-space: nowrap;
 }
 
 .btn-icono {
@@ -445,6 +470,51 @@
 .aviso-tactico.aviso-warn strong,
 .aviso-protocolo strong {
   color: var(--accent-warn);
+}
+
+.aviso-tactico.aviso-error {
+  background: var(--card);
+  border: var(--card-border-width, 2px) solid var(--error);
+  box-shadow: var(--sombra-card);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.aviso-tactico.aviso-error .aviso-icono {
+  color: var(--error);
+}
+
+.aviso-tactico.aviso-info {
+  background: var(--card);
+  border: var(--card-border-width, 2px) solid var(--accent-sec);
+  box-shadow: var(--sombra-card);
+  color: var(--fg);
+}
+
+.aviso-tactico.aviso-info .aviso-icono {
+  color: var(--accent-sec);
+}
+
+.aviso-icono {
+  color: var(--accent-warn);
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+/* ---------- Spinner compartido ---------- */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: dutils-girar 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes dutils-girar {
+  to { transform: rotate(360deg); }
 }
 
 .banner-identicos {

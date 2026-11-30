@@ -26,11 +26,7 @@
         </div>
 
         <a href="https://manualdelatex.com/simbolos" target="_blank" rel="noopener noreferrer" class="btn-tactico btn-latex" title="Manual de símbolos LaTeX (abre en nueva pestaña)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
+          <span class="btn-icono" data-icono="enlaceExterno"></span>
           <span>Símbolos LaTeX</span>
         </a>
       </div>
@@ -44,10 +40,7 @@
     <!-- Consola de búsqueda y filtros -->
     <section class="simbolos-controles" aria-label="Búsqueda y filtros de símbolos">
       <div class="search-wrapper">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <span id="simbolos-search-icon" aria-hidden="true"></span>
         <input id="buscador-simbolos" type="search" placeholder="Buscar por símbolo, nombre, categoría, código Alt o Unicode…" autocomplete="off" spellcheck="false" aria-label="Buscar símbolos">
         <button type="button" id="btn-limpiar-busqueda" class="btn-limpiar-busqueda" title="Borrar búsqueda" aria-label="Borrar búsqueda" hidden>×</button>
         <div class="search-kbd" title="Atajo de teclado">

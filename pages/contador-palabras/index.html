@@ -230,11 +230,10 @@
       setTimeout(actualizarIconos, 60);
       return;
     }
-    var tema = document.documentElement.getAttribute("data-theme") || "tactico";
     var slots = document.querySelectorAll("[data-icono]");
     for (var i = 0; i < slots.length; i++) {
       var idIcono = slots[i].getAttribute("data-icono");
-      var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono, tema) : (window.DUtilsIconos[idIcono] || "");
+      var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono) : (window.DUtilsIconos[idIcono] || "");
       if (svg) {
         slots[i].innerHTML = svg;
       }
@@ -311,7 +310,6 @@
 
   // Acciones rápidas
   btnPegar.addEventListener("click", function () {
-    reproducirAudio("click");
     if (navigator.clipboard && navigator.clipboard.readText) {
       navigator.clipboard.readText().then(function (clip) {
         if (clip) {
@@ -336,7 +334,6 @@
     var txt = editor.value;
     if (!txt) {
       mostrarFeedback("No hay texto para copiar", false);
-      reproducirAudio("click");
       return;
     }
     reproducirAudio("accion");
@@ -374,7 +371,6 @@
     editor.value = "";
     procesarTexto();
     editor.focus();
-    reproducirAudio("click");
     mostrarFeedback("Texto borrado", true);
   });
 
@@ -439,7 +435,6 @@
     btnModoUnigrama.setAttribute("aria-checked", "true");
     btnModoBigrama.classList.remove("activo");
     btnModoBigrama.setAttribute("aria-checked", "false");
-    reproducirAudio("click");
     procesarTexto();
   });
 
@@ -450,7 +445,6 @@
     btnModoBigrama.setAttribute("aria-checked", "true");
     btnModoUnigrama.classList.remove("activo");
     btnModoUnigrama.setAttribute("aria-checked", "false");
-    reproducirAudio("click");
     procesarTexto();
   });
 
@@ -466,26 +460,16 @@
     procesarTexto();
   });
 
-  // Observador de cambio de tema para refrescar iconos dinámicos
-  var observerTema = new MutationObserver(function (mutations) {
-    mutations.forEach(function (m) {
-      if (m.type === "attributes" && m.attributeName === "data-theme") {
-        actualizarIconos();
-      }
-    });
-  });
-  observerTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
   // Inicialización
-  document.addEventListener("DOMContentLoaded", function () {
+  function iniciarContador() {
     actualizarIconos();
     procesarTexto();
-  });
+  }
 
-  // Si los scripts cargan después de DOMContentLoaded
-  if (document.readyState === "interactive" || document.readyState === "complete") {
-    actualizarIconos();
-    procesarTexto();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarContador);
+  } else {
+    iniciarContador();
   }
 })();
 </script>

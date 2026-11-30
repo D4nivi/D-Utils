@@ -97,7 +97,7 @@ body::before {
 .categoria-seccion,
 .simbolos-controles,
 .editor-contenedor,
-.dropzone,
+.dutils-dropzone,
 .modal-card,
 .ruleta-modal-card,
 .metrica-tile,
@@ -147,11 +147,6 @@ textarea,
 code,
 pre {
   font-family: var(--fuente-mono);
-}
-
-/* Garantizar contraste en salida de Superscript durante modo Día */
-:root:not([data-bob-momento="noche"]) #host-bloque-salida .editor-contenedor textarea {
-  color: var(--fg) !important;
 }
 
 /* ---------- Topbar, selector Día/Noche y Footer ---------- */
@@ -269,31 +264,7 @@ pre {
 }
 
 /* ---------- Botones estampados Bob Esponja ---------- */
-/* 1. Botones Primarios -> Estampado de Piña */
-.btn-tactico-primario,
-.btn-tactico.btn-primario,
-button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic) {
-  background: var(--bob-patron-pina);
-  color: #1f1204;
-  border: 2.5px solid var(--bob-tinta);
-  border-radius: var(--radio-borde, 16px);
-  box-shadow: 3px 4px 0 var(--bob-tinta);
-  font-family: var(--fuente);
-  font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.55);
-}
-
-.btn-tactico-primario:hover:not(:disabled),
-.btn-tactico.btn-primario:hover:not(:disabled),
-button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled) {
-  background: var(--bob-patron-esponja);
-  color: #1f1204;
-  border-color: var(--bob-tinta);
-  box-shadow: 5px 6px 0 #2d9b27;
-  transform: translate(-1px, -2px);
-}
-
-/* 2. Botones Secundarios y Chips -> Estampado de Arena */
+/* 1. Botones Secundarios y Chips -> Estampado de Arena */
 .btn-tactico,
 button.sec,
 .btn-funcion,
@@ -317,6 +288,39 @@ button.sec:hover:not(:disabled),
   color: var(--fg);
   box-shadow: 4px 5px 0 var(--accent-sec);
   transform: translate(-1px, -2px);
+}
+
+/* 2. Botones Primarios -> Estampado de Piña (orden posterior para ganar a .btn-tactico) */
+.btn-tactico-primario,
+.btn-tactico.btn-primario,
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic)) {
+  background: var(--bob-patron-pina);
+  color: #1f1204;
+  border: 2.5px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 3px 4px 0 var(--bob-tinta);
+  font-family: var(--fuente);
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.55);
+}
+
+.btn-tactico-primario:hover:not(:disabled),
+.btn-tactico.btn-primario:hover:not(:disabled),
+:where(button:not(.sec):not(.sound-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.btn-tab-modo):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn-tactico):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):hover:not(:disabled)) {
+  background: var(--bob-patron-esponja);
+  color: #1f1204;
+  border-color: var(--bob-tinta);
+  box-shadow: 5px 6px 0 #2d9b27;
+  transform: translate(-1px, -2px);
+}
+
+/* 3. Botones de Peligro */
+.btn-tactico.btn-tactico-peligro:hover:not(:disabled),
+.btn-tactico.btn-peligro:hover:not(:disabled),
+.btn-tactico-peligro:hover:not(:disabled) {
+  border-color: var(--error);
+  color: var(--error);
+  box-shadow: 4px 5px 0 var(--error);
 }
 
 /* 3. Estados Activos y Segmentos -> Estampado Cielo Fondo de Bikini */

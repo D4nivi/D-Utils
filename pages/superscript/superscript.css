@@ -25,9 +25,9 @@
   line-height: 1.6;
 }
 
-/* Área de salida: texto resultante en color blanco (requerimiento explícito del usuario) */
+/* Área de salida: mantiene contraste legible según el tema Día/Noche */
 #host-bloque-salida .editor-contenedor textarea {
-  color: #ffffff !important;
+  color: var(--fg);
 }
 
 /* Placeholders con el mismo estilo idéntico en ambos bloques (entrada y salida) */

@@ -379,11 +379,10 @@
     // Función para poblar iconos estáticos que no estén dentro de bloque-texto
     function actualizarIconosEstaticos() {
       if (!window.DUtilsIconos) return;
-      var tema = document.documentElement.getAttribute("data-theme") || "tactico";
       var slots = document.querySelectorAll("[data-icono]");
       for (var i = 0; i < slots.length; i++) {
         var idIcono = slots[i].getAttribute("data-icono");
-        var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono, tema) : (window.DUtilsIconos[idIcono] || "");
+        var svg = window.DUtilsIconos.obtener ? window.DUtilsIconos.obtener(idIcono) : (window.DUtilsIconos[idIcono] || "");
         if (svg) {
           slots[i].innerHTML = svg;
         }
@@ -391,18 +390,6 @@
     }
 
     actualizarIconosEstaticos();
-
-    // Observador para cambios de tema visual en el documento
-    if (window.MutationObserver) {
-      var observerTema = new MutationObserver(function (mutations) {
-        for (var m = 0; m < mutations.length; m++) {
-          if (mutations[m].attributeName === "data-theme") {
-            actualizarIconosEstaticos();
-          }
-        }
-      });
-      observerTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    }
 
     // Poblamos el selector de presets
     if (selectPreset) {
@@ -583,10 +570,6 @@
           botonesFuncion[j].setAttribute("aria-checked", esActivo ? "true" : "false");
         }
 
-        if (window.DUtils && window.DUtils.audio && window.DUtils.audio.click) {
-          window.DUtils.audio.click();
-        }
-
         procesarIndexacion();
       });
     }
@@ -645,8 +628,8 @@
       btnReset.addEventListener("click", function () {
         aplicarPreset("software");
         bloqueEntrada.mostrarToast("Variables restablecidas", true);
-        if (window.DUtils && window.DUtils.audio && window.DUtils.audio.switch) {
-          window.DUtils.audio.switch();
+        if (window.DUtils && window.DUtils.audio && typeof window.DUtils.audio.accion === "function") {
+          window.DUtils.audio.accion();
         }
       });
     }

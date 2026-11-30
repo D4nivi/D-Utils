@@ -1,0 +1,627 @@
+/* =========================================================
+   D-Utils · Editor de imágenes
+   Reutiliza primitivas de ui.css y variables de temas.css
+   ========================================================= */
+
+/* ---------- Contenedor Principal y Cabecera ---------- */
+.ei-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px 24px 64px;
+}
+
+.ei-header {
+  margin-bottom: 24px;
+}
+
+.ei-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 3.5vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ei-header .sub {
+  margin: 0;
+  color: var(--muted);
+  max-width: 860px;
+  line-height: 1.55;
+}
+
+#aviso-error {
+  margin-bottom: 18px;
+}
+
+/* ---------- Grid de Dos Paneles (estilo Ruleta) ---------- */
+.ei-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(320px, 390px);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .ei-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* ---------- Panel Izquierdo: Visor / Dropzone ---------- */
+.ei-panel-lienzo {
+  background: var(--card-bg);
+  border: var(--card-border-width, 2px) solid var(--card-border);
+  border-radius: var(--radio-card);
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sombra-card);
+  position: relative;
+  overflow: hidden;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ei-zona-carga {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ei-zona-carga .dutils-dropzone {
+  width: 100%;
+  min-height: 440px;
+  margin: 0;
+}
+
+.ei-zona-visor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Barra superior del visor */
+.ei-barra-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ei-meta-archivo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ei-nombre-archivo {
+  font-family: var(--fuente-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fg);
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ei-acciones-visor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .ei-txt-btn {
+    display: none;
+  }
+}
+
+/* Escenario scrollable con damero para distinguir transparencia */
+.ei-escenario {
+  position: relative;
+  height: clamp(440px, 64vh, 700px);
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card);
+  background-color: #f3eed9;
+  background-image:
+    linear-gradient(45deg, rgba(43, 29, 14, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(43, 29, 14, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(43, 29, 14, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(43, 29, 14, 0.08) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+@media (max-width: 980px) {
+  .ei-escenario {
+    height: clamp(340px, 54vh, 520px);
+  }
+}
+
+:root[data-bob-momento="noche"] .ei-escenario {
+  background-color: #0e1e38;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+}
+
+.ei-escenario.drag-sobre {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent-glow);
+}
+
+.ei-canvas-wrap {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  margin: auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  user-select: none;
+}
+
+.ei-canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* Cursores precisos sobre el lienzo (anulan el cursor cartoon gigante) */
+:root[data-bob-cursor="1"] .ei-canvas,
+.ei-canvas {
+  cursor: crosshair;
+}
+
+:root[data-bob-cursor="1"] .ei-canvas.cursor-mover,
+.ei-canvas.cursor-mover {
+  cursor: move;
+}
+
+:root[data-bob-cursor="1"] .ei-canvas.cursor-texto,
+.ei-canvas.cursor-texto {
+  cursor: text;
+}
+
+:root[data-bob-cursor="1"] .ei-canvas.cursor-por-defecto,
+.ei-canvas.cursor-por-defecto {
+  cursor: default;
+}
+
+/* ---------- Overlay de Recorte ---------- */
+.ei-recorte-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 6;
+  touch-action: none;
+}
+
+.ei-recorte-caja {
+  position: absolute;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  cursor: move;
+  box-sizing: border-box;
+}
+
+:root[data-bob-cursor="1"] .ei-recorte-caja {
+  cursor: move;
+}
+
+.ei-recorte-rejilla {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 33.3%, rgba(255, 255, 255, 0.35) 33.3%, rgba(255, 255, 255, 0.35) 33.8%, transparent 33.8%, transparent 66.4%, rgba(255, 255, 255, 0.35) 66.4%, rgba(255, 255, 255, 0.35) 66.9%, transparent 66.9%),
+    linear-gradient(to bottom, transparent 33.3%, rgba(255, 255, 255, 0.35) 33.3%, rgba(255, 255, 255, 0.35) 33.8%, transparent 33.8%, transparent 66.4%, rgba(255, 255, 255, 0.35) 66.4%, rgba(255, 255, 255, 0.35) 66.9%, transparent 66.9%);
+}
+
+.ei-recorte-tamano {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-family: var(--fuente-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.ei-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+
+.ei-handle-nw { top: -6px; left: -6px; cursor: nwse-resize !important; }
+.ei-handle-n  { top: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
+.ei-handle-ne { top: -6px; right: -6px; cursor: nesw-resize !important; }
+.ei-handle-e  { top: 50%; right: -6px; transform: translateY(-50%); cursor: ew-resize !important; }
+.ei-handle-se { bottom: -6px; right: -6px; cursor: nwse-resize !important; }
+.ei-handle-s  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
+.ei-handle-sw { bottom: -6px; left: -6px; cursor: nesw-resize !important; }
+.ei-handle-w  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize !important; }
+
+/* ---------- Editor de texto flotante in situ ---------- */
+.ei-texto-flotante {
+  position: absolute;
+  z-index: 12;
+  min-width: 110px;
+  min-height: 36px;
+  padding: 4px 8px;
+  margin: 0;
+  background: rgba(15, 23, 42, 0.35);
+  border: 2px dashed var(--accent);
+  border-radius: 6px;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.22;
+  white-space: pre;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* Barra inferior del visor */
+.ei-pie-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ei-controles-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ei-zoom-valor {
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fg);
+  min-width: 58px;
+  text-align: center;
+}
+
+.ei-pista-visor {
+  font-family: var(--fuente-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ---------- Panel Derecho: Herramientas ---------- */
+.ei-panel-herramientas {
+  background: var(--card-bg);
+  border: var(--card-border-width, 2px) solid var(--card-border);
+  border-radius: var(--radio-card);
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sombra-card);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ei-panel-herramientas.ei-sin-imagen .ei-tab-cuerpo,
+.ei-panel-herramientas.ei-sin-imagen .ei-exportar-bloque {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ei-aviso-vacio {
+  padding: 10px 12px;
+  border-radius: var(--radio-borde);
+  border: 1px dashed var(--line);
+  background: rgba(var(--accent-rgb), 0.08);
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.ei-panel-herramientas:not(.ei-sin-imagen) .ei-aviso-vacio {
+  display: none;
+}
+
+.ei-tab-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ei-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.ei-grupo:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ei-grupo .seccion-titulo {
+  margin-bottom: 0;
+}
+
+.ei-grupo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ei-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ei-btn-herramienta,
+.ei-btn-completo {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Inputs numéricos de tamaño y recorte */
+.ei-resize-inputs,
+.ei-recorte-coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ei-campo-num,
+.ei-campo-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ei-campo-num span,
+.ei-prop-label {
+  font-family: var(--fuente-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ei-campo-num input {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radio-borde);
+  color: var(--fg);
+  font-family: var(--fuente-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.ei-campo-num input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.ei-btn-candado.activo {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+}
+
+:root[data-bob-momento="noche"] .ei-btn-candado.activo {
+  color: #fff7d6;
+}
+
+.ei-presets-fila,
+.ei-presets-ratio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ei-btn-aplicar-resize {
+  margin-left: auto;
+}
+
+.ei-recorte-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radio-card);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.ei-btn-ratio.activo {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+}
+
+:root[data-bob-momento="noche"] .ei-btn-ratio.activo {
+  color: #fff7d6;
+}
+
+/* ---------- Menú Anotar ---------- */
+.ei-grid-herramientas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ei-tool-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 6px;
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.ei-tool-btn .btn-icono {
+  width: 18px;
+  height: 18px;
+}
+
+.ei-tool-btn .btn-icono svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Paleta de colores */
+.ei-paleta-colores {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.ei-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--bob-tinta, #2b1d0e);
+  cursor: pointer;
+  box-shadow: 1px 2px 0 var(--bob-tinta, #2b1d0e);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ei-swatch:hover {
+  transform: scale(1.12);
+}
+
+.ei-swatch.activo {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  transform: scale(1.1);
+}
+
+.ei-color-picker-wrap {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--fuente-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--fg);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.ei-color-picker-wrap input[type="color"] {
+  position: absolute;
+  inset: -4px;
+  width: 140%;
+  height: 140%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Propiedades contextuales */
+.ei-propiedades-grupo {
+  gap: 12px;
+}
+
+.ei-prop-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ei-segmento-compacto {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ei-segmento-compacto .btn-segmento {
+  padding: 5px 8px;
+  font-size: 0.74rem;
+}
+
+.ei-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ei-numero-fila {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ei-numero-fila .ei-campo-num {
+  flex: 1;
+}
+
+.ei-switch-texto {
+  margin-top: 2px;
+}
+
+.ei-acciones-anotaciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ei-acciones-anotaciones .btn {
+  flex: 1;
+}
+
+/* ---------- Pie de Exportación ---------- */
+.ei-exportar-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+}
+
+.ei-calidad-wrap {
+  display: flex;
+  align-items: center;
+}

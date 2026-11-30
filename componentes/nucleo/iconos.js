@@ -20,6 +20,7 @@
     "audio-to-mp3": "Bob Esponja · Audio a MP3",
     "yt-downloader": "Bob Esponja · YouTube Downloader",
     "recortar-video": "Bob Esponja · Recortar y girar vídeo",
+    "editor-imagenes": "Bob Esponja · Editor de imágenes",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"
@@ -341,6 +342,123 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>' +
         '<path d="M21 3v5h-5"/>' +
+      '</svg>',
+
+    // Iconos específicos del Editor de imágenes
+    "reflejarH":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/>' +
+        '<polygon points="8 7 3 12 8 17 8 7"/>' +
+        '<polygon points="16 7 21 12 16 17 16 7"/>' +
+      '</svg>',
+
+    "voltearV":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2 2"/>' +
+        '<polygon points="7 8 12 3 17 8 7 8"/>' +
+        '<polygon points="7 16 12 21 17 16 7 16"/>' +
+      '</svg>',
+
+    "redimensionar":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="15 3 21 3 21 9"/>' +
+        '<polyline points="9 21 3 21 3 15"/>' +
+        '<line x1="21" y1="3" x2="14" y2="10"/>' +
+        '<line x1="3" y1="21" x2="10" y2="14"/>' +
+      '</svg>',
+
+    "recortarMarco":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M6 2v14a2 2 0 0 0 2 2h14"/>' +
+        '<path d="M18 22V8a2 2 0 0 0-2-2H2"/>' +
+      '</svg>',
+
+    "candado":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>' +
+        '<path d="M8 11V7a4 4 0 0 1 8 0v4"/>' +
+      '</svg>',
+
+    "candadoAbierto":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>' +
+        '<path d="M8 11V7a4 4 0 0 1 7.46-2"/>' +
+      '</svg>',
+
+    "punteroSeleccion":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 4l7 16 2.5-6.5L20 11 4 4z"/>' +
+      '</svg>',
+
+    "rectangulo":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="4" y="5" width="16" height="14" rx="1.5"/>' +
+      '</svg>',
+
+    "circulo":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="8.5"/>' +
+      '</svg>',
+
+    "flecha":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<line x1="5" y1="19" x2="19" y2="5"/>' +
+        '<polyline points="10 5 19 5 19 14"/>' +
+      '</svg>',
+
+    "lapiz":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 20h9"/>' +
+        '<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>' +
+      '</svg>',
+
+    "texto":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="4 7 4 4 20 4 20 7"/>' +
+        '<line x1="9" y1="20" x2="15" y2="20"/>' +
+        '<line x1="12" y1="4" x2="12" y2="20"/>' +
+      '</svg>',
+
+    "numeroCirculo":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="9"/>' +
+        '<path d="M10.5 9.5L12.5 8v8"/>' +
+        '<line x1="10" y1="16" x2="14.5" y2="16"/>' +
+      '</svg>',
+
+    "deshacer":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M9 14L4 9l5-5"/>' +
+        '<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>' +
+      '</svg>',
+
+    "rehacer":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M15 14l5-5-5-5"/>' +
+        '<path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>' +
+      '</svg>',
+
+    "zoomMas":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="11" cy="11" r="7"/>' +
+        '<line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
+        '<line x1="11" y1="8" x2="11" y2="14"/>' +
+        '<line x1="8" y1="11" x2="14" y2="11"/>' +
+      '</svg>',
+
+    "zoomMenos":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="11" cy="11" r="7"/>' +
+        '<line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
+        '<line x1="8" y1="11" x2="14" y2="11"/>' +
+      '</svg>',
+
+    "ajustarVista":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 8V4h4"/>' +
+        '<path d="M20 8V4h-4"/>' +
+        '<path d="M4 16v4h4"/>' +
+        '<path d="M20 16v4h-4"/>' +
       '</svg>'
   };
 

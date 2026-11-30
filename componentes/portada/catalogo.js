@@ -200,6 +200,20 @@
       tags: ["100% LOCAL", "MP4 / MOV / MKV", "MP3 / MS"],
       icono: "recortar-video",
       keywords: "recortar video cortar tramo editar girar rotar 90 180 270 grados milisegundos mp4 mov mkv mp3 audio extraer ffmpeg wasm local navegador"
+    },
+    {
+      id: "editor-imagenes",
+      titulo: "Editor de imágenes",
+      url: "pages/editor-imagenes/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Edita y anota imágenes en tu navegador: rota, refleja, voltea, redimensiona, recorta y añade formas, flechas, texto, lápiz y pasos numerados.",
+      tags: ["100% LOCAL", "OPERACIONES", "ANOTAR"],
+      icono: "editor-imagenes",
+      keywords: "editor imagenes editar foto rotar girar reflejar voltear redimensionar cambiar tamano recortar crop anotar flecha rectangulo circulo lapiz pincel texto numeros gwenview paint png jpg webp"
     }
   ];
 

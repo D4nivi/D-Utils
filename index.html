@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>D-Utils · Utilidades de navegador</title>
-<link rel="stylesheet" href="assets/css/base.css?v=2.9">
-<link rel="stylesheet" href="componentes/css/personaje.css?v=2.9">
-<link rel="stylesheet" href="assets/css/portada.css?v=2.9">
-<link rel="stylesheet" href="assets/css/animaciones.css?v=2.9">
-<script src="assets/base.js?v=2.9"></script>
+<link rel="stylesheet" href="assets/css/base.css?v=3.0">
+<link rel="stylesheet" href="componentes/css/personaje.css?v=3.0">
+<link rel="stylesheet" href="assets/css/portada.css?v=3.0">
+<link rel="stylesheet" href="assets/css/animaciones.css?v=3.0">
+<script src="assets/base.js?v=3.0"></script>
+<script>if(/^#\/[^/?#]+/.test(location.hash))document.documentElement.setAttribute("data-shell-arranque","herramienta");</script>
 </head>
 <body class="portada-bob">
-<main class="portada-main">
+<main id="vista-portada" class="portada-main">
   <!-- Cabecera compacta: título, buscador, filtros y selector de vista -->
   <header class="portada-cabecera" aria-label="Cabecera y controles de búsqueda">
     <div class="portada-cabecera-marca">
@@ -65,15 +66,21 @@
   <div id="footer-host"></div>
 </main>
 
+<!-- Vista SPA de herramienta activa (iframe transparente bajo la topbar) -->
+<section id="vista-herramienta" class="shell-vista-herramienta" aria-label="Herramienta activa" hidden>
+  <iframe id="shell-iframe" class="shell-iframe" title="Herramienta activa" allow="clipboard-write; clipboard-read"></iframe>
+</section>
+
 <!-- Scripts de componentes modulares -->
-<script src="componentes/iconos.js?v=2.9"></script>
-<script src="componentes/temas.js?v=2.9"></script>
-<script src="componentes/fondo.js?v=2.9"></script>
-<script src="componentes/radio.js?v=2.9"></script>
-<script src="componentes/personaje.js?v=2.9"></script>
-<script src="componentes/catalogo.js?v=2.9"></script>
-<script src="componentes/buscador.js?v=2.9"></script>
-<script src="componentes/footer.js?v=2.9"></script>
+<script src="componentes/iconos.js?v=3.0"></script>
+<script src="componentes/temas.js?v=3.0"></script>
+<script src="componentes/fondo.js?v=3.0"></script>
+<script src="componentes/radio.js?v=3.0"></script>
+<script src="componentes/personaje.js?v=3.0"></script>
+<script src="componentes/catalogo.js?v=3.0"></script>
+<script src="componentes/buscador.js?v=3.0"></script>
+<script src="componentes/footer.js?v=3.0"></script>
+<script src="componentes/router.js?v=3.0"></script>
 <script>
 "use strict";
 var PERSONAJES_POR_VISTA = ["bob-esponja", "patricio", "calamardo"];
@@ -134,6 +141,10 @@ function iniciarPortada() {
         if (tarjeta) window.DUtilsPersonaje.mirarHaciaElemento(tarjeta);
       });
     }
+  }
+
+  if (window.DUtilsRouter && window.DUtilsRouter.iniciar) {
+    window.DUtilsRouter.iniciar();
   }
 }
 if (document.readyState === "loading") {

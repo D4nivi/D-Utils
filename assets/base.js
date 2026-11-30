@@ -643,11 +643,26 @@
   }
 
   // ---------- 6. ATAJOS DE TECLADO EN ESCRITORIO ----------
+  function esElementoOculto(el) {
+    if (!el) return true;
+    if (el.hidden) return true;
+    if (typeof el.closest === "function" && el.closest("[hidden]")) return true;
+    return false;
+  }
+
   function obtenerInputBusqueda() {
-    return document.getElementById("buscador") ||
-           document.getElementById("buscador-simbolos") ||
-           document.querySelector('input[type="search"]') ||
-           document.querySelector('input[placeholder*="Buscar"]');
+    var candidatos = [
+      document.getElementById("buscador"),
+      document.getElementById("buscador-simbolos"),
+      document.querySelector('input[type="search"]'),
+      document.querySelector('input[placeholder*="Buscar"]')
+    ];
+    for (var i = 0; i < candidatos.length; i++) {
+      if (candidatos[i] && !esElementoOculto(candidatos[i])) {
+        return candidatos[i];
+      }
+    }
+    return null;
   }
 
   function registrarAtajos() {

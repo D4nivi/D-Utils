@@ -862,7 +862,9 @@
       renderizarFotogramaEstatico();
     } else {
       reanudar();
-      reproducirTransicionBurbujas(false);
+      if (document.documentElement.getAttribute("data-shell-arranque") !== "herramienta") {
+        reproducirTransicionBurbujas(false);
+      }
     }
   }
 

@@ -1,0 +1,88 @@
+/* =========================================================
+   D-Utils · Estilos del Shell SPA y Modo Embebido (iframe)
+   - Layout 100dvh sin doble scroll en modo herramienta
+   - Transparencia total del documento hijo embebido
+   - Precarga oculta con dimensiones reales durante transición
+   - Prevención de parpadeo (FOUC) en arranque directo con hash
+   ========================================================= */
+
+/* ---------- Arranque directo con hash de herramienta (evita FOUC) ---------- */
+:root[data-shell-arranque="herramienta"] #vista-portada {
+  display: none !important;
+}
+
+/* ---------- Modo herramienta en el shell SPA (escritorio y móvil) ---------- */
+body.portada-bob.shell-modo-herramienta,
+body.shell-modo-herramienta {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.portada-bob.shell-modo-herramienta .topbar,
+body.shell-modo-herramienta .topbar {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.shell-vista-herramienta {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Durante 0..420 ms al navegar desde portada, el iframe precarga con dimensiones
+   reales de viewport para que canvas/layout se midan bien sin mostrarse aún */
+.shell-vista-herramienta.precargando {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.shell-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color-scheme: inherit;
+}
+
+/* ---------- Modo embebido (páginas cargadas dentro de #shell-iframe) ---------- */
+:root[data-dutils-embebido="1"],
+:root[data-dutils-embebido="1"] body {
+  background: transparent;
+  background-color: transparent;
+}
+
+:root[data-dutils-embebido="1"] body::before,
+:root[data-dutils-embebido="1"][data-bob-momento="noche"] body::before {
+  display: none;
+  content: none;
+  background-image: none;
+}
+
+:root[data-dutils-embebido="1"] #dutils-fondo-canvas {
+  display: none;
+}

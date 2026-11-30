@@ -169,6 +169,24 @@
     reproducirSonidoAccion();
   }
 
+  var ultimoEstadoEmitido = { sonando: null, volumen: null };
+
+  function emitirCambioRadio() {
+    if (ultimoEstadoEmitido.sonando === radioSonando && ultimoEstadoEmitido.volumen === radioVolumen) {
+      return;
+    }
+    ultimoEstadoEmitido.sonando = radioSonando;
+    ultimoEstadoEmitido.volumen = radioVolumen;
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("dutils:radio-cambiada", {
+        detail: {
+          sonando: radioSonando,
+          volumen: radioVolumen
+        }
+      }));
+    }
+  }
+
   function fijarVolumenRadio(nuevoVolumen) {
     radioVolumen = Math.max(0, Math.min(1, nuevoVolumen));
     if (radioVolumen > 0) radioVolumenPrevio = radioVolumen;
@@ -176,6 +194,7 @@
       audioRadio.volume = radioVolumen;
     }
     actualizarUIRadioVolumen();
+    emitirCambioRadio();
   }
 
   function alternarMuteRadio() {
@@ -199,6 +218,7 @@
   var radioDisplayEl = null;
 
   function actualizarUIRadio() {
+    emitirCambioRadio();
     if (!radioWidgetEl) return;
 
     radioWidgetEl.classList.toggle("playing", radioSonando);

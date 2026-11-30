@@ -33,6 +33,7 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
   - `catalogo.js`: array central de herramientas y renderizador de tarjetas (`window.DUtilsCatalogo`).
   - `iconos.js`: diccionario de iconos SVG de UI e imágenes estáticas de previsualización (`window.DUtilsIconos`). Todos los SVGs pertenecen a este archivo; nunca insertes SVGs directamente en otros scripts.
   - `fondo.js`: motor de burbujas ascendentes en `<canvas>` transparente y transición de entrada con `burbujas.gif` (`window.DUtilsFondo`).
+  - `router.js` / `css/shell.css`: enrutador SPA híbrido por hash (`#/`, `#/<id>`), gestión de `#vista-portada` y `#vista-herramienta` (`#shell-iframe` transparente en `100dvh`), transparencia en modo embebido (`:root[data-dutils-embebido="1"]`) y puente `postMessage` (`dutils-spa`, `window.DUtilsRouter`).
   - `radio.js` / `css/radio.css`: reproductor de radio integrado (`window.DUtilsRadio`).
   - `buscador.js` / `css/buscador.css`: buscador con normalización insensible a acentos, chips de filtro, estado vacío, paginación en vistas de 6 burbujas (botones `‹`/`›`, rueda del ratón en escritorio y flechas `←`/`→` con transición en oleada y evento `dutils:vista-cambiada`) e interacciones de la constelación (deriva caótica, retardo de hover, repulsión de vecinas y explosión al clic).
   - `css/modal.css`: ventanas modales y popups (`.modal-overlay`, `.modal-card`).
@@ -55,7 +56,7 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
     1. `assets/css/base.css` (orquestador `@import`): reset, fuentes `@font-face`, layout estructural de `main`, `nav a`, títulos y estilos HTML base.
     2. `assets/css/temas.css`: variables del tema único Bob Esponja (`--bg`, `--fg`, `--accent`, etc.) en Día y Noche.
     3. `assets/css/tactico-ui.css`: primitivas y controles HUD comunes: botones (`.btn-tactico`, `.btn-tactico-primario`), badges (`.hud-badge`, `.pulse-dot`), selects (`.select-tactico`), interruptores (`.switch-contenedor`), paneles (`.panel-controles`, `.variable-card`), conmutadores segmentados (`.selector-segmentado`, `.btn-segmento`), métricas (`.kpi-tile`), banners de aviso (`.aviso-tactico`), estados vacíos (`.estado-vacio`), toasts (`.hud-toast`) y borde superior decorativo (`.card-accent-top::before`).
-    4. `componentes/css/`: estilos modulares compartidos (`bob-esponja.css`, `buscador.css`, `modal.css`, `topbar.css`, `radio.css`, `footer.css`, `dropzone.css`, `bloque-texto.css`).
+    4. `componentes/css/`: estilos modulares compartidos (`bob-esponja.css`, `shell.css`, `buscador.css`, `modal.css`, `topbar.css`, `radio.css`, `footer.css`, `dropzone.css`, `bloque-texto.css`).
   - **Ubicación de hojas de estilo**:
     - Estilos de componentes compartidos: van OBLIGATORIAMENTE en `componentes/css/<nombre>.css`, nunca mezclados en la raíz de `componentes/` ni acumulados en `base.css`.
     - Estilos de herramientas individuales: van en `pages/<herramienta>/<herramienta>.css`. NUNCA usar etiquetas `<style>` incrustadas en `index.html`.

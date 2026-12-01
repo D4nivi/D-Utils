@@ -246,6 +246,61 @@
           irisArchivo: "iris-calamardo.webp"
         }
       ]
+    },
+    "sr-cangrejo": {
+      id: "sr-cangrejo",
+      nombre: "Sr. Cangrejo",
+      archivo: "sr-cangrejo-dia.png",
+      anchoBase: 1913,
+      altoBase: 1422,
+      escalaAncho: 1.68,
+      modoOjos: "encima",
+      colorEsclera: "transparent",
+      miradaReposo: { x: 0, y: 0.08 },
+      adorno: {
+        archivo: "billete.webp",
+        escala: 1.3,
+        etiqueta: "Primer dolar del Sr. Cangrejo",
+        efecto: "bobbing"
+      },
+      ojos: [
+        {
+          id: "izquierdo",
+          cx: 45.01,
+          cy: 26.37,
+          ancho: 4.29,
+          alto: 32.35,
+          radioCuenca: "50% / 35%",
+          radioEsclera: "50% / 35%",
+          tamanoIris: 69.51,
+          tamanoIrisAlto: 21.30,
+          centroX: 0,
+          centroY: 8,
+          maxDespX: 12,
+          maxDespY: 28,
+          limites: { minX: -12, maxX: 12, minY: -24, maxY: 34 },
+          reposo: { x: 0, y: 0.08 },
+          irisArchivo: "sr-cangrejo-iris-izquierdo.png"
+        },
+        {
+          id: "derecho",
+          cx: 53.84,
+          cy: 26.37,
+          ancho: 4.29,
+          alto: 32.35,
+          radioCuenca: "50% / 35%",
+          radioEsclera: "50% / 35%",
+          tamanoIris: 69.51,
+          tamanoIrisAlto: 21.30,
+          centroX: 0,
+          centroY: 8,
+          maxDespX: 12,
+          maxDespY: 28,
+          limites: { minX: -12, maxX: 12, minY: -24, maxY: 34 },
+          reposo: { x: 0, y: 0.08 },
+          irisArchivo: "sr-cangrejo-iris-izquierdo.png"
+        }
+      ]
     }
   };
 
@@ -390,6 +445,9 @@
     cuenca.style.top = ojoCfg.cy + "%";
     cuenca.style.width = ojoCfg.ancho + "%";
     cuenca.style.height = ojoCfg.alto + "%";
+    if (ojoCfg.radioCuenca) {
+      cuenca.style.borderRadius = ojoCfg.radioCuenca;
+    }
 
     var esclera = document.createElement("div");
     esclera.className = "personaje-esclera";
@@ -433,6 +491,9 @@
     debugEl.style.top = ojoCfg.cy + "%";
     debugEl.style.width = ojoCfg.ancho + "%";
     debugEl.style.height = ojoCfg.alto + "%";
+    if (ojoCfg.radioCuenca) {
+      debugEl.style.borderRadius = ojoCfg.radioCuenca;
+    }
     debugEl.setAttribute("data-label", ojoCfg.id + " (" + ojoCfg.cx + "%, " + ojoCfg.cy + "%)");
 
     var debugRango = document.createElement("div");

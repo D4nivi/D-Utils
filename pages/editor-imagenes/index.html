@@ -7,12 +7,14 @@
 <title>Editor de imágenes · D-Utils</title>
 <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/ui/css/combo-numerico.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
 <link rel="stylesheet" href="editor-imagenes.css">
 <script src="../../assets/base.js?v=3.0"></script>
 <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
 <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
 <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+<script src="../../componentes/ui/combo-numerico.js?v=3.0"></script>
 <script src="../../componentes/ui/toast.js?v=3.0"></script>
 <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
 <script src="motor-imagen.js"></script>
@@ -373,38 +375,8 @@
             </label>
 
             <div class="ei-texto-medidas-fila">
-              <div class="ei-campo-num ei-combo-num">
-                <label for="input-tamano-texto" class="ei-prop-label">Tamaño (px)</label>
-                <div class="ei-combo-caja">
-                  <input type="number" id="input-tamano-texto" min="8" max="240" step="1" value="32">
-                  <button type="button" class="ei-combo-toggle" aria-label="Tamaños predefinidos" aria-expanded="false">▾</button>
-                  <div class="ei-combo-menu oculto" role="listbox" aria-label="Tamaños de texto predefinidos">
-                    <button type="button" class="ei-combo-opcion" data-valor="16">16 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="24">24 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="32">32 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="48">48 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="64">64 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="96">96 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="128">128 px</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ei-campo-num ei-combo-num">
-                <label for="input-desenfoque-texto" class="ei-prop-label">Desenfoque fondo</label>
-                <div class="ei-combo-caja">
-                  <input type="number" id="input-desenfoque-texto" min="0" max="48" step="1" value="0">
-                  <button type="button" class="ei-combo-toggle" aria-label="Desenfoques predefinidos" aria-expanded="false">▾</button>
-                  <div class="ei-combo-menu oculto" role="listbox" aria-label="Desenfoques de fondo predefinidos">
-                    <button type="button" class="ei-combo-opcion" data-valor="0">0 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="4">4 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="8">8 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="12">12 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="16">16 px</button>
-                    <button type="button" class="ei-combo-opcion" data-valor="24">24 px</button>
-                  </div>
-                </div>
-              </div>
+              <div id="combo-tamano-texto"></div>
+              <div id="combo-desenfoque-texto"></div>
             </div>
 
             <label class="switch-contenedor ei-switch-texto">

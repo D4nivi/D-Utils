@@ -114,7 +114,7 @@
             <button type="button" id="btn-zoom-menos" class="btn btn-xs" title="Alejar" aria-label="Alejar zoom">
               <span class="btn-icono" data-icono="zoomMenos"></span>
             </button>
-            <span id="zoom-valor" class="ei-zoom-valor">Ajustado</span>
+            <span id="zoom-valor" class="ei-zoom-valor">100%</span>
             <button type="button" id="btn-zoom-mas" class="btn btn-xs" title="Acercar" aria-label="Acercar zoom">
               <span class="btn-icono" data-icono="zoomMas"></span>
             </button>
@@ -372,11 +372,40 @@
               </select>
             </label>
 
-            <div class="ei-grupo-cabecera">
-              <label for="input-tamano-texto" class="ei-prop-label">Tamaño de texto</label>
-              <span id="valor-tamano-texto" class="meta-code">32 px</span>
+            <div class="ei-texto-medidas-fila">
+              <div class="ei-campo-num ei-combo-num">
+                <label for="input-tamano-texto" class="ei-prop-label">Tamaño (px)</label>
+                <div class="ei-combo-caja">
+                  <input type="number" id="input-tamano-texto" min="8" max="240" step="1" value="32">
+                  <button type="button" class="ei-combo-toggle" aria-label="Tamaños predefinidos" aria-expanded="false">▾</button>
+                  <div class="ei-combo-menu oculto" role="listbox" aria-label="Tamaños de texto predefinidos">
+                    <button type="button" class="ei-combo-opcion" data-valor="16">16 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="24">24 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="32">32 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="48">48 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="64">64 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="96">96 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="128">128 px</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ei-campo-num ei-combo-num">
+                <label for="input-desenfoque-texto" class="ei-prop-label">Desenfoque fondo</label>
+                <div class="ei-combo-caja">
+                  <input type="number" id="input-desenfoque-texto" min="0" max="48" step="1" value="0">
+                  <button type="button" class="ei-combo-toggle" aria-label="Desenfoques predefinidos" aria-expanded="false">▾</button>
+                  <div class="ei-combo-menu oculto" role="listbox" aria-label="Desenfoques de fondo predefinidos">
+                    <button type="button" class="ei-combo-opcion" data-valor="0">0 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="4">4 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="8">8 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="12">12 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="16">16 px</button>
+                    <button type="button" class="ei-combo-opcion" data-valor="24">24 px</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <input type="range" id="input-tamano-texto" class="ei-range" min="12" max="160" step="2" value="32">
 
             <label class="switch-contenedor ei-switch-texto">
               <input type="checkbox" id="check-texto-contorno" class="switch-input" checked>

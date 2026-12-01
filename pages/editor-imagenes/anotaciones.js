@@ -10,7 +10,19 @@
 (function (global) {
   "use strict";
 
+  // Margen y redondeo del rectángulo desenfocado respecto al texto (ajusta aquí para cambiar su tamaño)
+  var DESENFOQUE_TEXTO = {
+    padMinX: 6,
+    padMinY: 5,
+    padEscalaX: 0.22,
+    padEscalaY: 0.16,
+    radioEsquinaMax: 8,
+    radioEsquinaEscala: 0.2
+  };
+
   var contadorId = 1;
+  var canvasBlurSrc = null;
+  var canvasBlurDst = null;
 
   function generarId() {
     return "anot_" + (contadorId++) + "_" + Date.now();
@@ -90,25 +102,170 @@
     var fuente = a.fuente || "Rubik, sans-serif";
     var lineas = String(a.texto || "").split(/\r?\n/);
     if (!lineas.length) lineas = [""];
+    var altoLinea = tam * 1.24;
 
     ctx.save();
     ctx.font = "700 " + tam + "px " + fuente;
-    var maxAncho = 24;
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+    var maxAnchoFallback = 24;
+
     for (var i = 0; i < lineas.length; i++) {
-      var m = ctx.measureText(lineas[i] || " ");
-      if (m.width > maxAncho) maxAncho = m.width;
+      var linea = lineas[i];
+      var m = ctx.measureText(linea || " ");
+      if (m.width > maxAnchoFallback) maxAnchoFallback = m.width;
+
+      if (!linea || !linea.trim()) continue;
+
+      var ty = a.y + i * altoLinea;
+      if (typeof m.actualBoundingBoxAscent === "number" && typeof m.actualBoundingBoxDescent === "number") {
+        var izq = a.x - (m.actualBoundingBoxLeft || 0);
+        var der = a.x + (typeof m.actualBoundingBoxRight === "number" ? m.actualBoundingBoxRight : m.width);
+        var sup = ty - m.actualBoundingBoxAscent;
+        var inf = ty + m.actualBoundingBoxDescent;
+        if (izq < minX) minX = izq;
+        if (sup < minY) minY = sup;
+        if (der > maxX) maxX = der;
+        if (inf > maxY) maxY = inf;
+      } else {
+        if (a.x < minX) minX = a.x;
+        if (ty < minY) minY = ty;
+        if (a.x + m.width > maxX) maxX = a.x + m.width;
+        if (ty + tam > maxY) maxY = ty + tam;
+      }
     }
     ctx.restore();
 
-    var altoLinea = tam * 1.24;
+    if (!isFinite(minX) || !isFinite(minY) || !isFinite(maxX) || !isFinite(maxY)) {
+      minX = a.x;
+      minY = a.y;
+      maxX = a.x + maxAnchoFallback;
+      maxY = a.y + Math.max(tam, lineas.length * altoLinea);
+    }
+
     return {
-      x: a.x,
-      y: a.y,
-      w: maxAncho,
-      h: Math.max(altoLinea, lineas.length * altoLinea),
+      x: minX,
+      y: minY,
+      w: Math.max(1, maxX - minX),
+      h: Math.max(1, maxY - minY),
       altoLinea: altoLinea,
       lineas: lineas
     };
+  }
+
+  function calcularCajaFondoTexto(info, tam) {
+    var padX = Math.max(DESENFOQUE_TEXTO.padMinX, Math.round(tam * DESENFOQUE_TEXTO.padEscalaX));
+    var padY = Math.max(DESENFOQUE_TEXTO.padMinY, Math.round(tam * DESENFOQUE_TEXTO.padEscalaY));
+    return {
+      x: info.x - padX,
+      y: info.y - padY,
+      w: info.w + padX * 2,
+      h: info.h + padY * 2
+    };
+  }
+
+  function asegurarLienzoAux(lienzo, w, h) {
+    var c = lienzo || document.createElement("canvas");
+    if (c.width !== w) c.width = w;
+    if (c.height !== h) c.height = h;
+    return c;
+  }
+
+  function trazarRectRedondeado(ctx, x, y, w, h, r) {
+    var rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function dibujarRectanguloDesenfocado(ctx, rect, blur, radioEsquina) {
+    var cw = ctx.canvas ? ctx.canvas.width : 0;
+    var ch = ctx.canvas ? ctx.canvas.height : 0;
+    if (!cw || !ch || blur <= 0) return;
+
+    var bx = Math.floor(rect.x);
+    var by = Math.floor(rect.y);
+    var bw = Math.ceil(rect.x + rect.w) - bx;
+    var bh = Math.ceil(rect.y + rect.h) - by;
+    if (bx + bw <= 0 || by + bh <= 0 || bx >= cw || by >= ch || bw <= 0 || bh <= 0) {
+      return;
+    }
+
+    var margen = Math.ceil(blur * 2);
+    var ox = bx - margen;
+    var oy = by - margen;
+    var tw = bw + margen * 2;
+    var th = bh + margen * 2;
+
+    canvasBlurSrc = asegurarLienzoAux(canvasBlurSrc, tw, th);
+    var sctx = canvasBlurSrc.getContext("2d");
+    sctx.clearRect(0, 0, tw, th);
+
+    var sx = Math.max(0, ox);
+    var sy = Math.max(0, oy);
+    var ex = Math.min(cw, ox + tw);
+    var ey = Math.min(ch, oy + th);
+
+    if (ex > sx && ey > sy) {
+      var dx = sx - ox;
+      var dy = sy - oy;
+      var dw = ex - sx;
+      var dh = ey - sy;
+      sctx.drawImage(ctx.canvas, sx, sy, dw, dh, dx, dy, dw, dh);
+
+      // Extender bordes cuando el rectángulo toca los límites del lienzo para evitar halos oscuros/transparentes
+      if (dx > 0) {
+        sctx.drawImage(canvasBlurSrc, dx, dy, 1, dh, 0, dy, dx, dh);
+      }
+      if (dx + dw < tw) {
+        sctx.drawImage(canvasBlurSrc, dx + dw - 1, dy, 1, dh, dx + dw, dy, tw - (dx + dw), dh);
+      }
+      if (dy > 0) {
+        sctx.drawImage(canvasBlurSrc, 0, dy, tw, 1, 0, 0, tw, dy);
+      }
+      if (dy + dh < th) {
+        sctx.drawImage(canvasBlurSrc, 0, dy + dh - 1, tw, 1, 0, dy + dh, tw, th - (dy + dh));
+      }
+    }
+
+    canvasBlurDst = asegurarLienzoAux(canvasBlurDst, bw, bh);
+    var bctx = canvasBlurDst.getContext("2d");
+    bctx.save();
+    bctx.clearRect(0, 0, bw, bh);
+    if (typeof bctx.filter === "string") {
+      bctx.filter = "blur(" + blur + "px)";
+      bctx.drawImage(canvasBlurSrc, -margen, -margen);
+    } else {
+      var factor = Math.max(2, Math.round(blur * 0.75));
+      var rw = Math.max(1, Math.round(tw / factor));
+      var rh = Math.max(1, Math.round(th / factor));
+      var mini = asegurarLienzoAux(null, rw, rh);
+      var mctx = mini.getContext("2d");
+      mctx.imageSmoothingEnabled = true;
+      mctx.drawImage(canvasBlurSrc, 0, 0, rw, rh);
+      bctx.imageSmoothingEnabled = true;
+      bctx.drawImage(mini, 0, 0, rw, rh, -margen, -margen, tw, th);
+    }
+    bctx.restore();
+
+    ctx.save();
+    trazarRectRedondeado(ctx, rect.x, rect.y, rect.w, rect.h, radioEsquina);
+    ctx.clip();
+    ctx.drawImage(canvasBlurDst, bx, by);
+    ctx.restore();
   }
 
   function dibujarUna(ctx, a) {
@@ -240,6 +397,17 @@
       var info = medirTextoCaja(ctx, a);
       var tam = a.tamano || 32;
       var fuente = a.fuente || "Rubik, sans-serif";
+      var desenfoque = Math.max(0, Number(a.desenfoque) || 0);
+
+      if (desenfoque > 0) {
+        var rectFondo = calcularCajaFondoTexto(info, tam);
+        var radioEsquina = Math.min(
+          DESENFOQUE_TEXTO.radioEsquinaMax,
+          Math.round(tam * DESENFOQUE_TEXTO.radioEsquinaEscala)
+        );
+        dibujarRectanguloDesenfocado(ctx, rectFondo, desenfoque, radioEsquina);
+      }
+
       ctx.font = "700 " + tam + "px " + fuente;
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
@@ -301,7 +469,11 @@
       return { x: a.x - r, y: a.y - r, w: r * 2, h: r * 2 };
     }
     if (a.tipo === "texto") {
-      return medirTextoCaja(ctx, a);
+      var infoTexto = medirTextoCaja(ctx, a);
+      if ((Number(a.desenfoque) || 0) > 0) {
+        return calcularCajaFondoTexto(infoTexto, a.tamano || 32);
+      }
+      return infoTexto;
     }
     return { x: 0, y: 0, w: 0, h: 0 };
   }
@@ -435,7 +607,7 @@
     }
 
     if (a.tipo === "texto") {
-      var caja = medirTextoCaja(ctx, a);
+      var caja = obtenerCaja(a, ctx);
       return px >= caja.x - tol && px <= caja.x + caja.w + tol && py >= caja.y - tol && py <= caja.y + caja.h + tol;
     }
 

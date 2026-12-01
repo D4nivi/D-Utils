@@ -96,8 +96,8 @@
     var propTexto = document.getElementById("prop-texto");
     var selectFuenteTexto = document.getElementById("select-fuente-texto");
     var inputTamanoTexto = document.getElementById("input-tamano-texto");
-    var valorTamanoTexto = document.getElementById("valor-tamano-texto");
     var checkTextoContorno = document.getElementById("check-texto-contorno");
+    var inputDesenfoqueTexto = document.getElementById("input-desenfoque-texto");
     var inputTextoFlotante = document.getElementById("input-texto-flotante");
 
     var btnEliminarSeleccion = document.getElementById("btn-eliminar-seleccion");
@@ -134,6 +134,7 @@
       fuenteTexto: "Rubik, sans-serif",
       tamanoTexto: 32,
       textoContorno: true,
+      textoDesenfoque: 0,
 
       idSeleccionada: null,
       borrador: null,
@@ -207,7 +208,7 @@
       elCanvas.style.width = Math.max(1, Math.round(w * escala)) + "px";
       elCanvas.style.height = Math.max(1, Math.round(h * escala)) + "px";
 
-      elZoomValor.textContent = (ui.zoomModo === "ajustar" ? "Ajust. " : "") + Math.round(escala * 100) + "%";
+      elZoomValor.textContent = Math.round(escala * 100) + "%";
 
       if (ui.recorteActivo) {
         actualizarOverlayRecorteDOM();
@@ -861,8 +862,11 @@
         selectFuenteTexto.value = sel ? sel.fuente : ui.fuenteTexto;
         var tam = sel ? sel.tamano : ui.tamanoTexto;
         inputTamanoTexto.value = tam;
-        valorTamanoTexto.textContent = tam + " px";
+        if (comboTamano) comboTamano.sincronizar(tam);
         checkTextoContorno.checked = sel ? !!sel.conFondo : ui.textoContorno;
+        var desenfoque = sel ? (Number(sel.desenfoque) || 0) : ui.textoDesenfoque;
+        inputDesenfoqueTexto.value = desenfoque;
+        if (comboDesenfoque) comboDesenfoque.sincronizar(desenfoque);
       }
     }
 
@@ -994,24 +998,139 @@
       }
     });
 
-    inputTamanoTexto.addEventListener("pointerdown", function () { historialDeslizadorGuardado = false; });
-    inputTamanoTexto.addEventListener("input", function () {
-      var val = parseInt(this.value, 10) || 28;
-      ui.tamanoTexto = val;
-      valorTamanoTexto.textContent = val + " px";
+    function cerrarMenusCombo(exceptoMenu) {
+      var menus = propTexto.querySelectorAll(".ei-combo-menu");
+      for (var i = 0; i < menus.length; i++) {
+        if (menus[i] === exceptoMenu) continue;
+        menus[i].classList.add("oculto");
+        var toggle = menus[i].parentNode && menus[i].parentNode.querySelector(".ei-combo-toggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+      }
+    }
 
+    function inicializarComboNumerico(cfg) {
+      var input = cfg.input;
+      var caja = input ? input.closest(".ei-combo-caja") : null;
+      var toggle = caja ? caja.querySelector(".ei-combo-toggle") : null;
+      var menu = caja ? caja.querySelector(".ei-combo-menu") : null;
+      var opciones = menu ? menu.querySelectorAll(".ei-combo-opcion") : [];
+
+      function sincronizar(val) {
+        for (var i = 0; i < opciones.length; i++) {
+          var v = Number(opciones[i].getAttribute("data-valor"));
+          opciones[i].classList.toggle("activo", v === val);
+        }
+      }
+
+      function confirmarManual() {
+        var texto = String(input.value || "").trim();
+        var raw = Number(texto);
+        var val = (texto === "" || !isFinite(raw))
+          ? cfg.obtenerActual()
+          : Math.max(cfg.min, Math.min(cfg.max, Math.round(raw)));
+        input.value = val;
+        cfg.aplicar(val);
+        sincronizar(val);
+      }
+
+      if (input) {
+        input.addEventListener("pointerdown", function () { historialDeslizadorGuardado = false; });
+        input.addEventListener("input", function () {
+          var texto = String(this.value || "").trim();
+          if (texto === "") return;
+          var raw = Number(texto);
+          if (!isFinite(raw)) return;
+          var val = Math.round(raw);
+          if (val < cfg.min) return;
+          if (val > cfg.max) {
+            val = cfg.max;
+            this.value = val;
+          }
+          cfg.aplicar(val);
+          sincronizar(val);
+        });
+        input.addEventListener("change", confirmarManual);
+        input.addEventListener("blur", confirmarManual);
+      }
+
+      if (toggle && menu) {
+        toggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var abrir = menu.classList.contains("oculto");
+          cerrarMenusCombo(abrir ? menu : null);
+          menu.classList.toggle("oculto", !abrir);
+          toggle.setAttribute("aria-expanded", abrir ? "true" : "false");
+          if (abrir) {
+            sincronizar(cfg.obtenerActual());
+          }
+          sonido("click");
+        });
+      }
+
+      for (var i = 0; i < opciones.length; i++) {
+        opciones[i].addEventListener("click", function (e) {
+          e.stopPropagation();
+          var val = Math.max(cfg.min, Math.min(cfg.max, Number(this.getAttribute("data-valor")) || 0));
+          historialDeslizadorGuardado = false;
+          input.value = val;
+          cfg.aplicar(val);
+          sincronizar(val);
+          cerrarMenusCombo(null);
+          sonido("click");
+        });
+      }
+
+      return { sincronizar: sincronizar };
+    }
+
+    function aplicarPropiedadTexto(propUi, propAnot, val) {
+      ui[propUi] = val;
       var sel = obtenerAnotacionSeleccionada();
-      if (sel && sel.tipo === "texto") {
+      if (sel && sel.tipo === "texto" && sel[propAnot] !== val) {
         if (!historialDeslizadorGuardado) {
           Motor.guardarEstadoEnHistorial(false);
           historialDeslizadorGuardado = true;
         }
-        sel.tamano = val;
+        sel[propAnot] = val;
         actualizarCabeceraYControles();
         renderizarVisor();
       }
       if (ui.editandoTexto) {
         posicionarTextareaFlotante();
+      }
+    }
+
+    var comboTamano = inicializarComboNumerico({
+      input: inputTamanoTexto,
+      min: 8,
+      max: 240,
+      obtenerActual: function () {
+        var sel = obtenerAnotacionSeleccionada();
+        return (sel && sel.tipo === "texto") ? sel.tamano : ui.tamanoTexto;
+      },
+      aplicar: function (val) { aplicarPropiedadTexto("tamanoTexto", "tamano", val); }
+    });
+
+    var comboDesenfoque = inicializarComboNumerico({
+      input: inputDesenfoqueTexto,
+      min: 0,
+      max: 48,
+      obtenerActual: function () {
+        var sel = obtenerAnotacionSeleccionada();
+        return (sel && sel.tipo === "texto") ? (Number(sel.desenfoque) || 0) : ui.textoDesenfoque;
+      },
+      aplicar: function (val) { aplicarPropiedadTexto("textoDesenfoque", "desenfoque", val); }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!propTexto.contains(e.target)) {
+        cerrarMenusCombo(null);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        cerrarMenusCombo(null);
       }
     });
 
@@ -1069,6 +1188,9 @@
       inputTextoFlotante.style.fontSize = Math.max(12, Math.round(ui.tamanoTexto * esc)) + "px";
       inputTextoFlotante.style.fontWeight = "700";
       inputTextoFlotante.style.color = ui.color;
+      var blurCss = ui.textoDesenfoque > 0 ? "blur(" + Math.max(1, Math.round(ui.textoDesenfoque * esc)) + "px)" : "";
+      inputTextoFlotante.style.backdropFilter = blurCss;
+      inputTextoFlotante.style.webkitBackdropFilter = blurCss;
       autoajustarTextareaFlotante();
     }
 
@@ -1087,6 +1209,7 @@
         ui.fuenteTexto = anotacionExistente.fuente;
         ui.tamanoTexto = anotacionExistente.tamano;
         ui.textoContorno = !!anotacionExistente.conFondo;
+        ui.textoDesenfoque = Number(anotacionExistente.desenfoque) || 0;
         actualizarColorUI(ui.color, false);
         actualizarPanelPropiedadesAnotar();
       }
@@ -1131,6 +1254,7 @@
               Motor.estado.anotaciones[i].fuente = ui.fuenteTexto;
               Motor.estado.anotaciones[i].tamano = ui.tamanoTexto;
               Motor.estado.anotaciones[i].conFondo = ui.textoContorno;
+              Motor.estado.anotaciones[i].desenfoque = ui.textoDesenfoque;
               ui.idSeleccionada = ed.idExistente;
             }
             break;
@@ -1147,7 +1271,8 @@
           color: ui.color,
           fuente: ui.fuenteTexto,
           tamano: ui.tamanoTexto,
-          conFondo: ui.textoContorno
+          conFondo: ui.textoContorno,
+          desenfoque: ui.textoDesenfoque
         };
         Motor.estado.anotaciones.push(nueva);
         ui.idSeleccionada = nueva.id;
@@ -1172,7 +1297,7 @@
       global.setTimeout(function () {
         if (!ui.editandoTexto) return;
         var activo = document.activeElement;
-        if (activo && (activo === selectFuenteTexto || activo === inputTamanoTexto || activo === inputColorLibre)) {
+        if (activo && (propTexto.contains(activo) || activo === inputColorLibre)) {
           return;
         }
         confirmarEdicionTexto();

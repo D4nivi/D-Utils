@@ -250,15 +250,15 @@
     "sr-cangrejo": {
       id: "sr-cangrejo",
       nombre: "Sr. Cangrejo",
-      archivo: "sr-cangrejo-dia.png",
+      archivo: "sr-cangrejo-dia.webp",
       estadosSprite: {
         idle: {
-          dia: "sr-cangrejo-dia.png",
-          noche: "sr-cangrejo-noche.png"
+          dia: "sr-cangrejo-dia.webp",
+          noche: "sr-cangrejo-noche.webp"
         },
         adornoCerca: {
-          dia: "sr-cangrejo-ceno-fruncido-dia.png",
-          noche: "sr-cangrejo-ceno-fruncido-noche.png",
+          dia: "sr-cangrejo-ceno-fruncido-dia.webp",
+          noche: "sr-cangrejo-ceno-fruncido-noche.webp",
           clipOjos: {
             izquierdo: "polygon(0% 52%, 100% 62%, 100% 100%, 0% 100%)",
             derecho: "polygon(0% 62%, 100% 52%, 100% 100%, 0% 100%)"
@@ -266,8 +266,8 @@
           limitesOjos: { minY: 16, maxY: 34 }
         },
         adornoRepelido: {
-          dia: "sr-cangrejo-enfadado-dia.png",
-          noche: "sr-cangrejo-enfadado-noche.png",
+          dia: "sr-cangrejo-enfadado-dia.webp",
+          noche: "sr-cangrejo-enfadado-noche.webp",
           temblar: true,
           clipOjos: {
             izquierdo: "polygon(0% 52%, 100% 62%, 100% 76.5%, 0% 72%)",
@@ -276,8 +276,8 @@
           limitesOjos: { minY: 12, maxY: 20 }
         },
         adornoCapturado: {
-          dia: "sr-cangrejo-triste.webp",
-          noche: "sr-cangrejo-triste.webp",
+          dia: "sr-cangrejo-triste-dia.webp",
+          noche: "sr-cangrejo-triste-noche.webp",
           ocultarOjos: true
         }
       },
@@ -295,7 +295,11 @@
         efecto: "bobbing",
         proximidadRadioPx: 230,
         repelerAlHover: true,
-        capturable: true
+        capturable: true,
+        audio: {
+          normales: ["billete.mp3"],
+          volumenNormal: 0.42
+        }
       },
       ojos: [
         {
@@ -314,7 +318,7 @@
           maxDespY: 28,
           limites: { minX: -12, maxX: 12, minY: -24, maxY: 34 },
           reposo: { x: 0, y: 0.08 },
-          irisArchivo: "sr-cangrejo-iris-izquierdo.png"
+          irisArchivo: "sr-cangrejo-iris-izquierdo.webp"
         },
         {
           id: "derecho",
@@ -332,7 +336,7 @@
           maxDespY: 28,
           limites: { minX: -12, maxX: 12, minY: -24, maxY: 34 },
           reposo: { x: 0, y: 0.08 },
-          irisArchivo: "sr-cangrejo-iris-derecho.png"
+          irisArchivo: "sr-cangrejo-iris-derecho.webp"
         }
       ]
     }
@@ -1410,6 +1414,7 @@
     adornoHostActual.classList.add("adorno-capturado");
     sincronizarDebugAdorno();
     actualizarMomentoVisual();
+    reproducirAudioAdorno(cfg, false);
   }
 
   function montarAdorno(contenedorId, personajeId) {

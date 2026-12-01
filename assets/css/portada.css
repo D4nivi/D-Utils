@@ -223,6 +223,37 @@
   transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
+.escenario-adorno.adorno-capturado {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+  transform: translate(-50%, -50%) scale(0.35);
+  transition: opacity 0.22s ease, transform 0.22s ease-in, visibility 0.22s step-end;
+}
+
+.adorno-debug-proximidad {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2.5px dashed #ff9800;
+  background: rgba(255, 152, 0, 0.12);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.escenario-adorno.depurar-adorno .adorno-debug-proximidad {
+  display: block;
+}
+
+.escenario-adorno.depurar-adorno.en-zona-proximidad .adorno-debug-proximidad {
+  border-color: #ff2e63;
+  background: rgba(255, 46, 99, 0.18);
+}
+
 .escenario-adorno:hover:not(:disabled),
 .escenario-adorno:active:not(:disabled) {
   border: none;

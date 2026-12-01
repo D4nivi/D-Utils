@@ -142,6 +142,18 @@
   opacity: 0;
 }
 
+.personaje-escena.ojos-ocultos .personaje-capa-ojos,
+.personaje-escena.ojos-ocultos .personaje-capa-debug {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.personaje-escena.ojos-ocultos .personaje-sprite {
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
 /* Zonas interactivas del personaje (ej. nariz clicable de Calamardo) */
 .personaje-capa-interaccion {
   position: absolute;
@@ -184,11 +196,22 @@
   animation: personaje-sacudida-cuerpo 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
+.personaje-escena.temblar-cuerpo {
+  animation: personaje-temblor 0.14s linear infinite;
+}
+
 @keyframes personaje-sacudida-cuerpo {
   0%, 100% { transform: translateX(0); }
   22% { transform: translateX(-5px) rotate(-1.2deg); }
   48% { transform: translateX(5px) rotate(1.2deg); }
   74% { transform: translateX(-3px) rotate(-0.6deg); }
+}
+
+@keyframes personaje-temblor {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -1px); }
+  75% { transform: translate(-2px, -1.5px); }
 }
 
 /* Capa superpuesta de depuración (?debugOjos=1) para calibrar coordenadas sobre el sprite */

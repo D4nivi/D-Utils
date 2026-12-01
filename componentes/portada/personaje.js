@@ -251,6 +251,37 @@
       id: "sr-cangrejo",
       nombre: "Sr. Cangrejo",
       archivo: "sr-cangrejo-dia.png",
+      estadosSprite: {
+        idle: {
+          dia: "sr-cangrejo-dia.png",
+          noche: "sr-cangrejo-noche.png"
+        },
+        adornoCerca: {
+          dia: "sr-cangrejo-ceno-fruncido-dia.png",
+          noche: "sr-cangrejo-ceno-fruncido-noche.png",
+          clipOjos: {
+            izquierdo: "polygon(0% 52%, 100% 62%, 100% 100%, 0% 100%)",
+            derecho: "polygon(0% 62%, 100% 52%, 100% 100%, 0% 100%)"
+          },
+          limitesOjos: { minY: 16, maxY: 34 }
+        },
+        adornoRepelido: {
+          dia: "sr-cangrejo-enfadado-dia.png",
+          noche: "sr-cangrejo-enfadado-noche.png",
+          temblar: true,
+          clipOjos: {
+            izquierdo: "polygon(0% 52%, 100% 62%, 100% 76.5%, 0% 72%)",
+            derecho: "polygon(0% 62%, 100% 52%, 100% 72%, 0% 76.5%)"
+          },
+          limitesOjos: { minY: 12, maxY: 20 }
+        },
+        adornoCapturado: {
+          dia: "sr-cangrejo-triste.webp",
+          noche: "sr-cangrejo-triste.webp",
+          ocultarOjos: true
+        }
+      },
+      duracionAdornoRepelidoMs: 900,
       anchoBase: 1913,
       altoBase: 1422,
       escalaAncho: 1.68,
@@ -261,7 +292,10 @@
         archivo: "billete.webp",
         escala: 1.3,
         etiqueta: "Primer dolar del Sr. Cangrejo",
-        efecto: "bobbing"
+        efecto: "bobbing",
+        proximidadRadioPx: 230,
+        repelerAlHover: true,
+        capturable: true
       },
       ojos: [
         {
@@ -298,7 +332,7 @@
           maxDespY: 28,
           limites: { minX: -12, maxX: 12, minY: -24, maxY: 34 },
           reposo: { x: 0, y: 0.08 },
-          irisArchivo: "sr-cangrejo-iris-izquierdo.png"
+          irisArchivo: "sr-cangrejo-iris-derecho.png"
         }
       ]
     }
@@ -327,9 +361,11 @@
   var timerEstadoAdorno = null;
   var timerEstadoCuerpo = null;
   var enIdleAdorno = false;
+  var enProximidadAdorno = false;
   var idleAnimInicioMs = 0;
   var idleAnimOrigen = [];
   var estadoSpriteTemporal = null;
+  var limitesEstadoActual = null;
   var miradaForzadaReposo = false;
   var audioAdornoActual = null;
   var audioCuerpoActual = null;
@@ -339,7 +375,8 @@
     clics: 0,
     metaSecreta: 10 + Math.floor(Math.random() * 11), // Entre 10 y 20 clics
     enSecretoVisual: false,
-    secretoActual: null
+    secretoActual: null,
+    capturado: false
   };
 
   function rutaPersonajeImg(personajeId) {
@@ -351,8 +388,24 @@
     return document.documentElement.getAttribute("data-bob-momento") === "dia" ? "dia" : "noche";
   }
 
+  function obtenerEstadoSpriteActivo(cfg) {
+    if (estadoAdorno.capturado && cfg && cfg.estadosSprite && cfg.estadosSprite.adornoCapturado) {
+      return "adornoCapturado";
+    }
+    if (estadoSpriteTemporal) {
+      return estadoSpriteTemporal;
+    }
+    if (estadoAdorno.enSecretoVisual) {
+      return "adornoSecreto";
+    }
+    if (enProximidadAdorno && cfg && cfg.estadosSprite && cfg.estadosSprite.adornoCerca) {
+      return "adornoCerca";
+    }
+    return "idle";
+  }
+
   function resolverArchivoSprite(cfg, momento) {
-    var estado = estadoSpriteTemporal || (estadoAdorno.enSecretoVisual ? "adornoSecreto" : "idle");
+    var estado = obtenerEstadoSpriteActivo(cfg);
     if (cfg.estadosSprite && cfg.estadosSprite[estado]) {
       var entradaEstado = cfg.estadosSprite[estado];
       if (typeof entradaEstado === "string") {
@@ -390,6 +443,8 @@
       timerEstadoCuerpo = null;
     }
     estadoSpriteTemporal = null;
+    enProximidadAdorno = false;
+    limitesEstadoActual = null;
     miradaForzadaReposo = false;
     detenerAudioElemento(audioAdornoActual);
     audioAdornoActual = null;
@@ -511,6 +566,7 @@
     return {
       cfg: ojoCfg,
       cuenca: cuenca,
+      esclera: esclera,
       iris: iris,
       imgIris: imgIris,
       debugEl: debugEl
@@ -523,6 +579,14 @@
     var maxX = (lim && typeof lim.maxX === "number") ? lim.maxX : cfg.maxDespX;
     var minY = (lim && typeof lim.minY === "number") ? lim.minY : -cfg.maxDespY;
     var maxY = (lim && typeof lim.maxY === "number") ? lim.maxY : cfg.maxDespY;
+
+    if (limitesEstadoActual) {
+      if (typeof limitesEstadoActual.minX === "number") minX = Math.max(minX, limitesEstadoActual.minX);
+      if (typeof limitesEstadoActual.maxX === "number") maxX = Math.min(maxX, limitesEstadoActual.maxX);
+      if (typeof limitesEstadoActual.minY === "number") minY = Math.max(minY, limitesEstadoActual.minY);
+      if (typeof limitesEstadoActual.maxY === "number") maxY = Math.min(maxY, limitesEstadoActual.maxY);
+    }
+
     return {
       x: Math.max(minX, Math.min(maxX, x)),
       y: Math.max(minY, Math.min(maxY, y))
@@ -735,10 +799,40 @@
     }
   }
 
+  function aplicarEstadoOjos(cfg, estado) {
+    var entradaEstado = (cfg && cfg.estadosSprite && cfg.estadosSprite[estado]) || null;
+    if (escenaEl) {
+      escenaEl.classList.toggle("ojos-ocultos", !!(entradaEstado && entradaEstado.ocultarOjos));
+      escenaEl.classList.toggle("temblar-cuerpo", !!(entradaEstado && entradaEstado.temblar) && !reducirMovimientoActivo());
+    }
+
+    var nuevosLimites = (entradaEstado && entradaEstado.limitesOjos) || null;
+    var limitesCambiaron = limitesEstadoActual !== nuevosLimites;
+    limitesEstadoActual = nuevosLimites;
+
+    var clipOjos = (entradaEstado && entradaEstado.clipOjos) || null;
+    for (var i = 0; i < ojosDOM.length; i++) {
+      var item = ojosDOM[i];
+      if (item.esclera) {
+        item.esclera.style.clipPath = (clipOjos && clipOjos[item.cfg.id]) ? clipOjos[item.cfg.id] : "";
+      }
+    }
+
+    if (limitesCambiaron && ojosDOM.length) {
+      if (miradaForzadaReposo || !objetivoPuntero || reducirMovimientoActivo()) {
+        calcularObjetivoReposo();
+      } else {
+        actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
+      }
+      programarActualizacion();
+    }
+  }
+
   function actualizarMomentoVisual() {
     if (!personajeActual || !spriteEl) return;
     var momento = obtenerMomentoActual();
     var baseRuta = rutaPersonajeImg(personajeActual.id);
+    var estado = obtenerEstadoSpriteActivo(personajeActual);
     var nuevoSprite = baseRuta + resolverArchivoSprite(personajeActual, momento);
     if (spriteEl.getAttribute("data-src-actual") !== nuevoSprite) {
       spriteEl.setAttribute("data-src-actual", nuevoSprite);
@@ -747,6 +841,8 @@
       }
       spriteEl.src = nuevoSprite;
     }
+
+    aplicarEstadoOjos(personajeActual, estado);
 
     for (var i = 0; i < ojosDOM.length; i++) {
       var item = ojosDOM[i];
@@ -762,10 +858,62 @@
     }
   }
 
+  function sincronizarDebugAdorno() {
+    if (!adornoHostActual) return;
+    var adornoCfg = personajeActual && personajeActual.adorno;
+    var radio = (adornoCfg && typeof adornoCfg.proximidadRadioPx === "number")
+      ? adornoCfg.proximidadRadioPx
+      : 0;
+    var activo = !!(modoDepuracion && radio > 0 && !estadoAdorno.capturado && !adornoHostActual.hidden);
+    adornoHostActual.classList.toggle("depurar-adorno", activo);
+    adornoHostActual.classList.toggle("en-zona-proximidad", activo && enProximidadAdorno);
+    if (!activo) return;
+
+    var debugEl = adornoHostActual.querySelector(".adorno-debug-proximidad");
+    if (!debugEl) {
+      debugEl = document.createElement("span");
+      debugEl.className = "adorno-debug-proximidad";
+      debugEl.setAttribute("aria-hidden", "true");
+      adornoHostActual.appendChild(debugEl);
+    }
+    debugEl.style.width = (radio * 2) + "px";
+    debugEl.style.height = (radio * 2) + "px";
+  }
+
+  function actualizarProximidadAdorno(px, py) {
+    var adornoCfg = personajeActual && personajeActual.adorno;
+    var radio = (adornoCfg && typeof adornoCfg.proximidadRadioPx === "number")
+      ? adornoCfg.proximidadRadioPx
+      : 0;
+
+    var nuevoEstado = false;
+    if (
+      radio > 0 &&
+      !estadoAdorno.capturado &&
+      typeof px === "number" &&
+      typeof py === "number" &&
+      adornoEstaVisible()
+    ) {
+      var rect = adornoHostActual.getBoundingClientRect();
+      if (rect.width || rect.height) {
+        var cx = rect.left + rect.width * 0.5;
+        var cy = rect.top + rect.height * 0.5;
+        nuevoEstado = Math.hypot(px - cx, py - cy) <= radio;
+      }
+    }
+
+    if (nuevoEstado !== enProximidadAdorno) {
+      enProximidadAdorno = nuevoEstado;
+      actualizarMomentoVisual();
+      sincronizarDebugAdorno();
+    }
+  }
+
   function onPointerMove(e) {
     if (pausado) return;
     enIdleAdorno = false;
     objetivoPuntero = { x: e.clientX, y: e.clientY };
+    actualizarProximidadAdorno(e.clientX, e.clientY);
     programarActualizacion();
     programarInactividadAdorno();
   }
@@ -775,6 +923,11 @@
     limpiarTemporizadorInactividad();
     enIdleAdorno = false;
     objetivoPuntero = null;
+    if (enProximidadAdorno) {
+      enProximidadAdorno = false;
+      actualizarMomentoVisual();
+      sincronizarDebugAdorno();
+    }
     calcularObjetivoReposo();
     programarActualizacion();
   }
@@ -830,6 +983,7 @@
   function limpiarPersonajeActual() {
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
+    reiniciarEstadoAdorno();
     enIdleAdorno = false;
 
     if (animId) {
@@ -849,6 +1003,7 @@
     if (adornoHostActual) {
       adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
       adornoHostActual.style.removeProperty("--adorno-escala");
+      resetearEstadoVisualAdorno();
       adornoHostActual.hidden = true;
       adornoHostActual.innerHTML = "";
     }
@@ -954,6 +1109,7 @@
     personajeActual = cfg;
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
+    reiniciarEstadoAdorno();
     enIdleAdorno = false;
 
     if (animId) {
@@ -1071,6 +1227,9 @@
     }
     aplicarTransformacionesOjos(true);
     actualizarAdornoPersonaje(cfg);
+    if (objetivoPuntero) {
+      actualizarProximidadAdorno(objetivoPuntero.x, objetivoPuntero.y);
+    }
     return escena;
   }
 
@@ -1092,12 +1251,24 @@
     }
   }
 
-  function actualizarAdornoPersonaje(cfg) {
-    if (!adornoHostActual) return;
+  function reiniciarEstadoAdorno() {
     estadoAdorno.clics = 0;
     estadoAdorno.enSecretoVisual = false;
     estadoAdorno.secretoActual = null;
+    estadoAdorno.capturado = false;
     estadoAdorno.metaSecreta = 10 + Math.floor(Math.random() * 11);
+  }
+
+  function resetearEstadoVisualAdorno() {
+    if (adornoHostActual) {
+      adornoHostActual.classList.remove("adorno-capturado", "depurar-adorno", "en-zona-proximidad");
+    }
+  }
+
+  function actualizarAdornoPersonaje(cfg) {
+    if (!adornoHostActual) return;
+    reiniciarEstadoAdorno();
+    resetearEstadoVisualAdorno();
 
     var adornoCfg = cfg && cfg.adorno;
     if (!adornoCfg) {
@@ -1117,6 +1288,7 @@
       adornoHostActual.style.setProperty("--adorno-escala", String(typeof adornoCfg.escala === "number" ? adornoCfg.escala : 1));
       adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
     }
+    sincronizarDebugAdorno();
   }
 
   function elegirIndiceSinRepetir(longitud, ultimoIndice) {
@@ -1184,8 +1356,8 @@
     }
   }
 
-  function activarFrownTemporalAdorno(cfg) {
-    if (!cfg || !cfg.estadosSprite || !cfg.estadosSprite.adornoTocado) return;
+  function activarEstadoTemporalAdorno(cfg, estadoNombre, duracionMs) {
+    if (!cfg || !cfg.estadosSprite || !cfg.estadosSprite[estadoNombre]) return;
     if (timerEstadoCuerpo) {
       window.clearTimeout(timerEstadoCuerpo);
       timerEstadoCuerpo = null;
@@ -1197,17 +1369,47 @@
       timerEstadoAdorno = null;
     }
 
-    estadoSpriteTemporal = "adornoTocado";
+    estadoSpriteTemporal = estadoNombre;
     actualizarMomentoVisual();
 
-    var duracion = typeof cfg.duracionAdornoTocadoMs === "number" ? cfg.duracionAdornoTocadoMs : 1100;
     timerEstadoAdorno = window.setTimeout(function () {
       timerEstadoAdorno = null;
-      if (estadoSpriteTemporal === "adornoTocado") {
+      if (estadoSpriteTemporal === estadoNombre) {
         estadoSpriteTemporal = null;
       }
       actualizarMomentoVisual();
-    }, duracion);
+    }, duracionMs);
+  }
+
+  function activarFrownTemporalAdorno(cfg) {
+    var duracion = typeof cfg.duracionAdornoTocadoMs === "number" ? cfg.duracionAdornoTocadoMs : 1100;
+    activarEstadoTemporalAdorno(cfg, "adornoTocado", duracion);
+  }
+
+  function activarReaccionHoverAdorno(cfg) {
+    if (!adornoHostActual || !cfg || !cfg.adorno || estadoAdorno.capturado) return;
+    var duracion = typeof cfg.duracionAdornoRepelidoMs === "number" ? cfg.duracionAdornoRepelidoMs : 900;
+    activarEstadoTemporalAdorno(cfg, "adornoRepelido", duracion);
+  }
+
+  function capturarAdorno(cfg) {
+    if (!adornoHostActual || !cfg || estadoAdorno.capturado) return;
+    if (timerEstadoAdorno) {
+      window.clearTimeout(timerEstadoAdorno);
+      timerEstadoAdorno = null;
+    }
+    if (timerEstadoCuerpo) {
+      window.clearTimeout(timerEstadoCuerpo);
+      timerEstadoCuerpo = null;
+      miradaForzadaReposo = false;
+      if (escenaEl) escenaEl.classList.remove("reaccion-cuerpo");
+    }
+    estadoSpriteTemporal = null;
+    enProximidadAdorno = false;
+    estadoAdorno.capturado = true;
+    adornoHostActual.classList.add("adorno-capturado");
+    sincronizarDebugAdorno();
+    actualizarMomentoVisual();
   }
 
   function montarAdorno(contenedorId, personajeId) {
@@ -1226,9 +1428,22 @@
       el.setAttribute("data-adorno-vinculado", "1");
       var timerTocado = null;
 
+      el.addEventListener("pointerenter", function (e) {
+        var cfgActivo = personajeActual || cfgInicial;
+        var adornoCfg = cfgActivo && cfgActivo.adorno;
+        if (!adornoCfg || !adornoCfg.repelerAlHover || estadoAdorno.capturado) return;
+        if (e && e.pointerType === "touch") return;
+        activarReaccionHoverAdorno(cfgActivo);
+      });
+
       el.addEventListener("click", function () {
         var cfgActivo = personajeActual || cfgInicial;
         var adornoCfg = cfgActivo && cfgActivo.adorno;
+        if (adornoCfg && adornoCfg.capturable) {
+          enIdleAdorno = false;
+          capturarAdorno(cfgActivo);
+          return;
+        }
         var secretosEmparejados = (adornoCfg && Array.isArray(adornoCfg.secretos)) ? adornoCfg.secretos : [];
         var imagenesSecretas = (adornoCfg && Array.isArray(adornoCfg.imagenesSecretas)) ? adornoCfg.imagenesSecretas : [];
         var tieneSecretosVisuales = secretosEmparejados.length > 0 || imagenesSecretas.length > 0;
@@ -1331,7 +1546,10 @@
     if (!contenedor) return null;
 
     hostActual = contenedor;
-    if (typeof location !== "undefined" && location.search.indexOf("debugOjos=1") !== -1) {
+    if (
+      typeof location !== "undefined" &&
+      (location.search.indexOf("debugOjos=1") !== -1 || location.hash.indexOf("debugOjos=1") !== -1)
+    ) {
       modoDepuracion = true;
     }
 
@@ -1378,6 +1596,12 @@
 
     var destinoId = PERSONAJES[personajeId] ? personajeId : "bob-esponja";
     if (personajeActual && personajeActual.id === destinoId) {
+      if (escenaEl && escenaEl.classList.contains("cambiando-salida")) {
+        if (adornoHostActual) {
+          adornoHostActual.classList.remove("saliendo-adorno");
+        }
+        return renderizarPersonaje(destinoId, !reducirMovimientoActivo());
+      }
       return escenaEl;
     }
 
@@ -1442,6 +1666,7 @@
     pausado = true;
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
+    sincronizarDebugAdorno();
     enIdleAdorno = false;
     objetivoPuntero = null;
     if (animId) {
@@ -1455,6 +1680,7 @@
     pausado = false;
     if (personajeActual) {
       actualizarMomentoVisual();
+      sincronizarDebugAdorno();
       calcularObjetivoReposo();
       aplicarTransformacionesOjos(true);
     }
@@ -1470,6 +1696,7 @@
     if (escenaEl) {
       escenaEl.classList.toggle("depurar-ojos", modoDepuracion);
     }
+    sincronizarDebugAdorno();
   }
 
   window.DUtilsPersonaje = {

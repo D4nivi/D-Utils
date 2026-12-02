@@ -162,6 +162,10 @@
   pointer-events: none;
 }
 
+.personaje-escena.interaccion-oculta .personaje-capa-interaccion {
+  display: none;
+}
+
 .personaje-zona-clic {
   position: absolute;
   transform: translate(-50%, -50%);

@@ -339,6 +339,138 @@
           irisArchivo: "sr-cangrejo-iris-derecho.webp"
         }
       ]
+    },
+    "arenita": {
+      id: "arenita",
+      nombre: "Arenita",
+      archivo: "arenita-dia.webp",
+      estadosSprite: {
+        idle: {
+          dia: "arenita-dia.webp",
+          noche: "arenita-noche.webp"
+        },
+        bikini: {
+          dia: "arenita-bikini-dia.webp",
+          noche: "arenita-bikini-noche.webp",
+          anchoBase: 1191,
+          altoBase: 1140,
+          escalaAncho: 1.0924,
+          desplazamientoX: -13.6,
+          ocultarInteraccion: true,
+          ojos: {
+            izquierdo: {
+              cx: 57.26,
+              cy: 17.19,
+              ancho: 10.7,
+              alto: 11.2,
+              tamanoIris: 34,
+              maxDespX: 24,
+              maxDespY: 24
+            },
+            derecho: {
+              cx: 68.09,
+              cy: 17.19,
+              ancho: 10.7,
+              alto: 11.2,
+              tamanoIris: 34,
+              maxDespX: 24,
+              maxDespY: 24
+            }
+          }
+        }
+      },
+      anchoBase: 894,
+      altoBase: 1451,
+      escalaAncho: 0.82,
+      modoOjos: "detras",
+      colorEsclera: "#ffffff",
+      miradaReposo: { x: 0, y: 0.06 },
+      adorno: {
+        archivo: "gusanito.webp",
+        escala: 1.05,
+        etiqueta: "Gusanito de Arenita",
+        efecto: "bobbing",
+        // Alterna entre gusanito y mariposa cada 10-20 clics
+        alternar: [
+          {
+            archivo: "gusanito.webp",
+            escala: 1.05,
+            etiqueta: "Gusanito de Arenita",
+            // Pendiente de añadir en assets/personajes/arenita/audio/
+            audioCambio: null,
+            volumenCambio: 0.46,
+            audiosTocar: []
+          },
+          {
+            archivo: "mariposa.webp",
+            escala: 1.0,
+            etiqueta: "Mariposa de Arenita",
+            // Pendiente de añadir en assets/personajes/arenita/audio/
+            audioCambio: null,
+            volumenCambio: 0.46,
+            audiosTocar: []
+          }
+        ],
+        audio: {
+          normales: [],
+          volumenNormal: 0.34,
+          volumenSecreto: 0.46
+        }
+      },
+      reaccionCuerpo: {
+        etiqueta: "Cremallera del traje de Arenita",
+        estadoSprite: "bikini",
+        persistente: true,
+        sinSacudida: true,
+        audio: null,
+        volumen: 0.45,
+        areas: [
+          {
+            // Tirador de la cremallera
+            left: 50.0,
+            top: 69.8,
+            width: 11.0,
+            height: 13.0,
+            radio: "10px"
+          },
+          {
+            // Costura inferior de la cremallera
+            left: 50.3,
+            top: 87.5,
+            width: 9.0,
+            height: 24.0,
+            radio: "10px"
+          }
+        ]
+      },
+      ojos: [
+        {
+          id: "izquierdo",
+          cx: 43.06,
+          cy: 34.98,
+          ancho: 14.3,
+          alto: 8.8,
+          radioEsclera: "50%",
+          tamanoIris: 34,
+          maxDespX: 24,
+          maxDespY: 24,
+          reposo: { x: 0.12, y: 0.06 },
+          irisArchivo: "iris-arenita.webp"
+        },
+        {
+          id: "derecho",
+          cx: 57.49,
+          cy: 34.98,
+          ancho: 14.3,
+          alto: 8.8,
+          radioEsclera: "50%",
+          tamanoIris: 34,
+          maxDespX: 24,
+          maxDespY: 24,
+          reposo: { x: -0.12, y: 0.06 },
+          irisArchivo: "iris-arenita.webp"
+        }
+      ]
     }
   };
 
@@ -369,10 +501,14 @@
   var idleAnimInicioMs = 0;
   var idleAnimOrigen = [];
   var estadoSpriteTemporal = null;
+  var estadoSpritePersistente = null;
+  var estadoGeometriaOjos = null;
   var limitesEstadoActual = null;
   var miradaForzadaReposo = false;
   var audioAdornoActual = null;
   var audioCuerpoActual = null;
+  var cacheSpritesPrecargados = {};
+  var tokenActualizacionSprite = 0;
 
   // Estado compartido del adorno interactivo (se reinicia al cambiar de personaje)
   var estadoAdorno = {
@@ -380,6 +516,7 @@
     metaSecreta: 10 + Math.floor(Math.random() * 11), // Entre 10 y 20 clics
     enSecretoVisual: false,
     secretoActual: null,
+    indiceAlternante: 0,
     capturado: false
   };
 
@@ -398,6 +535,9 @@
     }
     if (estadoSpriteTemporal) {
       return estadoSpriteTemporal;
+    }
+    if (estadoSpritePersistente && cfg && cfg.estadosSprite && cfg.estadosSprite[estadoSpritePersistente]) {
+      return estadoSpritePersistente;
     }
     if (estadoAdorno.enSecretoVisual) {
       return "adornoSecreto";
@@ -447,6 +587,7 @@
       timerEstadoCuerpo = null;
     }
     estadoSpriteTemporal = null;
+    estadoSpritePersistente = null;
     enProximidadAdorno = false;
     limitesEstadoActual = null;
     miradaForzadaReposo = false;
@@ -463,8 +604,17 @@
     var agregar = function (archivo) {
       if (!archivo || vistos[archivo]) return;
       vistos[archivo] = true;
-      var img = new Image();
-      img.src = baseRuta + archivo;
+      var ruta = baseRuta + archivo;
+      var img = cacheSpritesPrecargados[ruta];
+      if (!img) {
+        img = new Image();
+        img.decoding = "sync";
+        img.src = ruta;
+        cacheSpritesPrecargados[ruta] = img;
+      }
+      if (typeof img.decode === "function") {
+        img.decode().catch(function () { /* ignorar error de decodificación anticipada */ });
+      }
     };
 
     if (cfg.estadosSprite) {
@@ -478,10 +628,23 @@
         }
       });
     }
-    if (cfg.adorno && Array.isArray(cfg.adorno.secretos)) {
-      cfg.adorno.secretos.forEach(function (sec) {
-        if (sec && sec.archivo) agregar(sec.archivo);
-      });
+    if (cfg.adorno) {
+      if (cfg.adorno.archivo) agregar(cfg.adorno.archivo);
+      if (Array.isArray(cfg.adorno.alternar)) {
+        cfg.adorno.alternar.forEach(function (alt) {
+          if (alt && alt.archivo) agregar(alt.archivo);
+        });
+      }
+      if (Array.isArray(cfg.adorno.imagenesSecretas)) {
+        cfg.adorno.imagenesSecretas.forEach(function (imgSec) {
+          if (imgSec) agregar(imgSec);
+        });
+      }
+      if (Array.isArray(cfg.adorno.secretos)) {
+        cfg.adorno.secretos.forEach(function (sec) {
+          if (sec && sec.archivo) agregar(sec.archivo);
+        });
+      }
     }
   }
 
@@ -496,31 +659,77 @@
     return !!(mediaReducirMovimiento && mediaReducirMovimiento.matches);
   }
 
+  function combinarObjetos(base, extra) {
+    var res = {};
+    var k;
+    if (base) {
+      for (k in base) {
+        if (Object.prototype.hasOwnProperty.call(base, k)) {
+          res[k] = base[k];
+        }
+      }
+    }
+    if (extra) {
+      for (k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) {
+          res[k] = extra[k];
+        }
+      }
+    }
+    return res;
+  }
+
+  function aplicarGeometriaOjoDOM(item, ojoCfg) {
+    if (!item || !ojoCfg) return;
+    item.cuenca.style.left = ojoCfg.cx + "%";
+    item.cuenca.style.top = ojoCfg.cy + "%";
+    item.cuenca.style.width = ojoCfg.ancho + "%";
+    item.cuenca.style.height = ojoCfg.alto + "%";
+    item.cuenca.style.borderRadius = ojoCfg.radioCuenca || "";
+
+    item.esclera.style.borderRadius = ojoCfg.radioEsclera || "";
+
+    item.iris.style.width = ojoCfg.tamanoIris + "%";
+    if (ojoCfg.tamanoIrisAlto) {
+      item.iris.style.height = ojoCfg.tamanoIrisAlto + "%";
+      item.iris.style.aspectRatio = "auto";
+    } else {
+      item.iris.style.removeProperty("height");
+      item.iris.style.removeProperty("aspect-ratio");
+    }
+
+    if (item.debugEl) {
+      item.debugEl.style.left = ojoCfg.cx + "%";
+      item.debugEl.style.top = ojoCfg.cy + "%";
+      item.debugEl.style.width = ojoCfg.ancho + "%";
+      item.debugEl.style.height = ojoCfg.alto + "%";
+      item.debugEl.style.borderRadius = ojoCfg.radioCuenca || "";
+      item.debugEl.setAttribute("data-label", ojoCfg.id + " (" + ojoCfg.cx + "%, " + ojoCfg.cy + "%)");
+
+      var debugRango = item.debugEl.querySelector(".personaje-debug-rango");
+      if (debugRango) {
+        var rMinX = (ojoCfg.limites && typeof ojoCfg.limites.minX === "number") ? ojoCfg.limites.minX : -ojoCfg.maxDespX;
+        var rMaxX = (ojoCfg.limites && typeof ojoCfg.limites.maxX === "number") ? ojoCfg.limites.maxX : ojoCfg.maxDespX;
+        var rMinY = (ojoCfg.limites && typeof ojoCfg.limites.minY === "number") ? ojoCfg.limites.minY : -ojoCfg.maxDespY;
+        var rMaxY = (ojoCfg.limites && typeof ojoCfg.limites.maxY === "number") ? ojoCfg.limites.maxY : ojoCfg.maxDespY;
+        debugRango.style.left = (50 + (rMinX + rMaxX) * 0.5) + "%";
+        debugRango.style.top = (50 + (rMinY + rMaxY) * 0.5) + "%";
+        debugRango.style.width = (rMaxX - rMinX) + "%";
+        debugRango.style.height = (rMaxY - rMinY) + "%";
+      }
+    }
+  }
+
   function crearCapaOjo(ojoCfg, baseRuta, momento) {
     var cuenca = document.createElement("div");
     cuenca.className = "personaje-cuenca";
     cuenca.setAttribute("data-ojo", ojoCfg.id);
-    cuenca.style.left = ojoCfg.cx + "%";
-    cuenca.style.top = ojoCfg.cy + "%";
-    cuenca.style.width = ojoCfg.ancho + "%";
-    cuenca.style.height = ojoCfg.alto + "%";
-    if (ojoCfg.radioCuenca) {
-      cuenca.style.borderRadius = ojoCfg.radioCuenca;
-    }
 
     var esclera = document.createElement("div");
     esclera.className = "personaje-esclera";
-    if (ojoCfg.radioEsclera) {
-      esclera.style.borderRadius = ojoCfg.radioEsclera;
-    }
 
     var iris = document.createElement("div");
     iris.className = "personaje-iris";
-    iris.style.width = ojoCfg.tamanoIris + "%";
-    if (ojoCfg.tamanoIrisAlto) {
-      iris.style.height = ojoCfg.tamanoIrisAlto + "%";
-      iris.style.aspectRatio = "auto";
-    }
 
     var archivoIris = resolverArchivoIris(ojoCfg, momento);
     var imgIris = null;
@@ -546,28 +755,13 @@
 
     var debugEl = document.createElement("div");
     debugEl.className = "personaje-debug-cuenca";
-    debugEl.style.left = ojoCfg.cx + "%";
-    debugEl.style.top = ojoCfg.cy + "%";
-    debugEl.style.width = ojoCfg.ancho + "%";
-    debugEl.style.height = ojoCfg.alto + "%";
-    if (ojoCfg.radioCuenca) {
-      debugEl.style.borderRadius = ojoCfg.radioCuenca;
-    }
-    debugEl.setAttribute("data-label", ojoCfg.id + " (" + ojoCfg.cx + "%, " + ojoCfg.cy + "%)");
 
     var debugRango = document.createElement("div");
     debugRango.className = "personaje-debug-rango";
-    var rMinX = (ojoCfg.limites && typeof ojoCfg.limites.minX === "number") ? ojoCfg.limites.minX : -ojoCfg.maxDespX;
-    var rMaxX = (ojoCfg.limites && typeof ojoCfg.limites.maxX === "number") ? ojoCfg.limites.maxX : ojoCfg.maxDespX;
-    var rMinY = (ojoCfg.limites && typeof ojoCfg.limites.minY === "number") ? ojoCfg.limites.minY : -ojoCfg.maxDespY;
-    var rMaxY = (ojoCfg.limites && typeof ojoCfg.limites.maxY === "number") ? ojoCfg.limites.maxY : ojoCfg.maxDespY;
-    debugRango.style.left = (50 + (rMinX + rMaxX) * 0.5) + "%";
-    debugRango.style.top = (50 + (rMinY + rMaxY) * 0.5) + "%";
-    debugRango.style.width = (rMaxX - rMinX) + "%";
-    debugRango.style.height = (rMaxY - rMinY) + "%";
     debugEl.appendChild(debugRango);
 
-    return {
+    var item = {
+      cfgBase: ojoCfg,
       cfg: ojoCfg,
       cuenca: cuenca,
       esclera: esclera,
@@ -575,6 +769,8 @@
       imgIris: imgIris,
       debugEl: debugEl
     };
+    aplicarGeometriaOjoDOM(item, ojoCfg);
+    return item;
   }
 
   function limitarDesplazamientoOjo(cfg, x, y) {
@@ -808,7 +1004,31 @@
     if (escenaEl) {
       escenaEl.classList.toggle("ojos-ocultos", !!(entradaEstado && entradaEstado.ocultarOjos));
       escenaEl.classList.toggle("temblar-cuerpo", !!(entradaEstado && entradaEstado.temblar) && !reducirMovimientoActivo());
+      escenaEl.classList.toggle("interaccion-oculta", !!(entradaEstado && entradaEstado.ocultarInteraccion));
+
+      var anchoEstado = (entradaEstado && entradaEstado.anchoBase) || cfg.anchoBase;
+      var altoEstado = (entradaEstado && entradaEstado.altoBase) || cfg.altoBase;
+      escenaEl.style.aspectRatio = anchoEstado + " / " + altoEstado;
+
+      var escalaEstado = (entradaEstado && typeof entradaEstado.escalaAncho === "number")
+        ? entradaEstado.escalaAncho
+        : cfg.escalaAncho;
+      if (typeof escalaEstado === "number") {
+        escenaEl.style.width = (escalaEstado * 100) + "%";
+      } else {
+        escenaEl.style.removeProperty("width");
+      }
+
+      if (entradaEstado && typeof entradaEstado.desplazamientoX === "number") {
+        escenaEl.style.left = entradaEstado.desplazamientoX + "%";
+      } else {
+        escenaEl.style.removeProperty("left");
+      }
     }
+
+    var nuevaGeometria = (entradaEstado && entradaEstado.ojos) || null;
+    var geometriaCambio = estadoGeometriaOjos !== nuevaGeometria;
+    estadoGeometriaOjos = nuevaGeometria;
 
     var nuevosLimites = (entradaEstado && entradaEstado.limitesOjos) || null;
     var limitesCambiaron = limitesEstadoActual !== nuevosLimites;
@@ -817,36 +1037,37 @@
     var clipOjos = (entradaEstado && entradaEstado.clipOjos) || null;
     for (var i = 0; i < ojosDOM.length; i++) {
       var item = ojosDOM[i];
+      if (geometriaCambio) {
+        var overrideOjo = nuevaGeometria ? nuevaGeometria[item.cfgBase.id] : null;
+        item.cfg = overrideOjo ? combinarObjetos(item.cfgBase, overrideOjo) : item.cfgBase;
+        aplicarGeometriaOjoDOM(item, item.cfg);
+      }
       if (item.esclera) {
         item.esclera.style.clipPath = (clipOjos && clipOjos[item.cfg.id]) ? clipOjos[item.cfg.id] : "";
       }
     }
 
-    if (limitesCambiaron && ojosDOM.length) {
+    if ((limitesCambiaron || geometriaCambio) && ojosDOM.length) {
       if (miradaForzadaReposo || !objetivoPuntero || reducirMovimientoActivo()) {
         calcularObjetivoReposo();
       } else {
         actualizarObjetivosDesdePuntero(objetivoPuntero.x, objetivoPuntero.y);
       }
-      programarActualizacion();
+      if (geometriaCambio) {
+        aplicarTransformacionesOjos(true);
+      } else {
+        programarActualizacion();
+      }
     }
   }
 
   function actualizarMomentoVisual() {
     if (!personajeActual || !spriteEl) return;
+    var cfg = personajeActual;
     var momento = obtenerMomentoActual();
-    var baseRuta = rutaPersonajeImg(personajeActual.id);
-    var estado = obtenerEstadoSpriteActivo(personajeActual);
-    var nuevoSprite = baseRuta + resolverArchivoSprite(personajeActual, momento);
-    if (spriteEl.getAttribute("data-src-actual") !== nuevoSprite) {
-      spriteEl.setAttribute("data-src-actual", nuevoSprite);
-      if (escenaEl) {
-        escenaEl.classList.remove("sin-sprite");
-      }
-      spriteEl.src = nuevoSprite;
-    }
-
-    aplicarEstadoOjos(personajeActual, estado);
+    var baseRuta = rutaPersonajeImg(cfg.id);
+    var estado = obtenerEstadoSpriteActivo(cfg);
+    var nuevoSprite = baseRuta + resolverArchivoSprite(cfg, momento);
 
     for (var i = 0; i < ojosDOM.length; i++) {
       var item = ojosDOM[i];
@@ -859,6 +1080,62 @@
           item.imgIris.src = nuevoIris;
         }
       }
+    }
+
+    if (spriteEl.getAttribute("data-src-actual") === nuevoSprite) {
+      aplicarEstadoOjos(cfg, estado);
+      return;
+    }
+
+    tokenActualizacionSprite += 1;
+    var token = tokenActualizacionSprite;
+
+    function aplicarCambioAtomico(imgLista) {
+      if (token !== tokenActualizacionSprite || !escenaEl || !personajeActual || personajeActual.id !== cfg.id || !spriteEl) {
+        return;
+      }
+      if (imgLista && imgLista !== spriteEl && spriteEl.parentNode === escenaEl) {
+        imgLista.className = "personaje-sprite";
+        imgLista.setAttribute("data-src-actual", nuevoSprite);
+        imgLista.alt = cfg.nombre;
+        imgLista.draggable = false;
+        imgLista.loading = "eager";
+        imgLista.setAttribute("aria-hidden", "true");
+        escenaEl.replaceChild(imgLista, spriteEl);
+        spriteEl = imgLista;
+      } else {
+        spriteEl.setAttribute("data-src-actual", nuevoSprite);
+      }
+      escenaEl.classList.remove("sin-sprite", "cargando-sprite");
+      aplicarEstadoOjos(cfg, estado);
+    }
+
+    var imgNueva = document.createElement("img");
+    imgNueva.decoding = "sync";
+    imgNueva.src = nuevoSprite;
+
+    if (typeof imgNueva.decode === "function") {
+      imgNueva.decode().then(function () {
+        aplicarCambioAtomico(imgNueva);
+      }, function () {
+        if (token !== tokenActualizacionSprite || !escenaEl) return;
+        if (imgNueva.complete && imgNueva.naturalWidth > 0) {
+          aplicarCambioAtomico(imgNueva);
+        } else {
+          escenaEl.classList.add("sin-sprite");
+        }
+      });
+    } else if (imgNueva.complete && imgNueva.naturalWidth > 0) {
+      aplicarCambioAtomico(imgNueva);
+    } else {
+      imgNueva.addEventListener("load", function () {
+        aplicarCambioAtomico(imgNueva);
+      });
+      imgNueva.addEventListener("error", function () {
+        if (token === tokenActualizacionSprite && escenaEl) {
+          escenaEl.classList.add("sin-sprite");
+        }
+      });
     }
   }
 
@@ -985,6 +1262,7 @@
   }
 
   function limpiarPersonajeActual() {
+    tokenActualizacionSprite += 1;
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
     reiniciarEstadoAdorno();
@@ -1003,6 +1281,7 @@
     spriteEl = null;
     ojosDOM = [];
     estadoOjos = [];
+    estadoGeometriaOjos = null;
 
     if (adornoHostActual) {
       adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
@@ -1026,7 +1305,12 @@
       timerEstadoCuerpo = null;
     }
 
-    estadoSpriteTemporal = rCfg.estadoSprite || "cuerpoTocado";
+    if (rCfg.persistente) {
+      estadoSpriteTemporal = null;
+      estadoSpritePersistente = rCfg.estadoSprite || "cuerpoTocado";
+    } else {
+      estadoSpriteTemporal = rCfg.estadoSprite || "cuerpoTocado";
+    }
     actualizarMomentoVisual();
 
     if (rCfg.fijarMiradaReposo) {
@@ -1036,10 +1320,15 @@
       programarActualizacion();
     }
 
-    if (escenaEl && !reducirMovimientoActivo()) {
+    if (escenaEl && !reducirMovimientoActivo() && !rCfg.sinSacudida) {
       escenaEl.classList.remove("reaccion-cuerpo");
       void escenaEl.offsetWidth;
       escenaEl.classList.add("reaccion-cuerpo");
+      if (rCfg.persistente) {
+        window.setTimeout(function () {
+          if (escenaEl) escenaEl.classList.remove("reaccion-cuerpo");
+        }, 400);
+      }
     }
 
     var audioApi = window.DUtils && window.DUtils.audio;
@@ -1049,6 +1338,10 @@
         "personajes/" + cfg.id + "/audio/" + rCfg.audio,
         typeof rCfg.volumen === "number" ? rCfg.volumen : 0.45
       );
+    }
+
+    if (rCfg.persistente) {
+      return;
     }
 
     var duracion = typeof rCfg.duracionMs === "number" ? rCfg.duracionMs : 2000;
@@ -1110,6 +1403,7 @@
       return null;
     }
     var cfg = PERSONAJES[id] || PERSONAJES["bob-esponja"];
+    tokenActualizacionSprite += 1;
     personajeActual = cfg;
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
@@ -1124,6 +1418,7 @@
     hostActual.innerHTML = "";
     ojosDOM = [];
     estadoOjos = [];
+    estadoGeometriaOjos = null;
 
     var momento = obtenerMomentoActual();
     var baseRuta = rutaPersonajeImg(cfg.id);
@@ -1259,6 +1554,7 @@
     estadoAdorno.clics = 0;
     estadoAdorno.enSecretoVisual = false;
     estadoAdorno.secretoActual = null;
+    estadoAdorno.indiceAlternante = 0;
     estadoAdorno.capturado = false;
     estadoAdorno.metaSecreta = 10 + Math.floor(Math.random() * 11);
   }
@@ -1284,12 +1580,18 @@
 
     adornoHostActual.hidden = false;
     adornoHostActual.setAttribute("data-efecto", adornoCfg.efecto || "bobbing");
-    adornoHostActual.setAttribute("aria-label", adornoCfg.etiqueta || cfg.nombre);
-    if (adornoCfg.archivo) {
+    var alternantes = Array.isArray(adornoCfg.alternar) ? adornoCfg.alternar : [];
+    var inicialAlt = alternantes.length ? alternantes[0] : null;
+    var archivoInicial = (inicialAlt && inicialAlt.archivo) || adornoCfg.archivo;
+    var escalaInicial = (inicialAlt && typeof inicialAlt.escala === "number") ? inicialAlt.escala : adornoCfg.escala;
+    var etiquetaInicial = (inicialAlt && inicialAlt.etiqueta) || adornoCfg.etiqueta || cfg.nombre;
+
+    adornoHostActual.setAttribute("aria-label", etiquetaInicial);
+    if (archivoInicial) {
       adornoHostActual.innerHTML = "";
-      fijarImagenAdorno(cfg, adornoCfg.archivo, adornoCfg.escala);
+      fijarImagenAdorno(cfg, archivoInicial, escalaInicial);
     } else if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
-      adornoHostActual.style.setProperty("--adorno-escala", String(typeof adornoCfg.escala === "number" ? adornoCfg.escala : 1));
+      adornoHostActual.style.setProperty("--adorno-escala", String(typeof escalaInicial === "number" ? escalaInicial : 1));
       adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
     }
     sincronizarDebugAdorno();
@@ -1303,19 +1605,19 @@
     return indice;
   }
 
-  function reproducirAudioAdorno(cfg, esSecreto, archivoSecretoExplicito, volumenSecretoExplicito) {
+  function reproducirAudioAdorno(cfg, esSecreto, archivoSecretoExplicito, volumenSecretoExplicito, listaNormalesExplicita) {
     var audioApi = window.DUtils && window.DUtils.audio;
     if (!audioApi) return;
 
     var audioCfg = cfg && cfg.adorno && cfg.adorno.audio;
-    if (audioCfg && typeof audioApi.reproducirArchivo === "function") {
+    if (typeof audioApi.reproducirArchivo === "function" && (audioCfg || archivoSecretoExplicito || (Array.isArray(listaNormalesExplicita) && listaNormalesExplicita.length > 0))) {
       if (esSecreto) {
         detenerAudioElemento(audioAdornoActual);
         audioAdornoActual = null;
 
         var volSecreto = typeof volumenSecretoExplicito === "number"
           ? volumenSecretoExplicito
-          : (typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46);
+          : (audioCfg && typeof audioCfg.volumenSecreto === "number" ? audioCfg.volumenSecreto : 0.46);
 
         if (archivoSecretoExplicito) {
           audioAdornoActual = audioApi.reproducirArchivo(
@@ -1324,7 +1626,7 @@
           );
           return;
         }
-        var listaSecretos = Array.isArray(audioCfg.secretos) ? audioCfg.secretos : [];
+        var listaSecretos = (audioCfg && Array.isArray(audioCfg.secretos)) ? audioCfg.secretos : [];
         if (listaSecretos.length > 0) {
           var idxSec = elegirIndiceSinRepetir(listaSecretos.length, ultimoIndiceAudioSecreto);
           ultimoIndiceAudioSecreto = idxSec;
@@ -1334,7 +1636,7 @@
           );
           return;
         }
-        if (audioCfg.secreto) {
+        if (audioCfg && audioCfg.secreto) {
           audioAdornoActual = audioApi.reproducirArchivo(
             "personajes/" + cfg.id + "/audio/" + audioCfg.secreto,
             volSecreto
@@ -1343,17 +1645,19 @@
         }
       }
 
-      if (audioCfg.esperarFinNormal && audioEnReproduccion(audioAdornoActual)) {
+      if (audioCfg && audioCfg.esperarFinNormal && audioEnReproduccion(audioAdornoActual)) {
         return;
       }
 
-      var listaNormales = Array.isArray(audioCfg.normales) ? audioCfg.normales : [];
+      var listaNormales = (Array.isArray(listaNormalesExplicita) && listaNormalesExplicita.length > 0)
+        ? listaNormalesExplicita
+        : ((audioCfg && Array.isArray(audioCfg.normales)) ? audioCfg.normales : []);
       if (listaNormales.length > 0) {
         var indice = elegirIndiceSinRepetir(listaNormales.length, ultimoIndiceAudioAdorno);
         ultimoIndiceAudioAdorno = indice;
         audioAdornoActual = audioApi.reproducirArchivo(
           "personajes/" + cfg.id + "/audio/" + listaNormales[indice],
-          typeof audioCfg.volumenNormal === "number" ? audioCfg.volumenNormal : 0.32
+          (audioCfg && typeof audioCfg.volumenNormal === "number") ? audioCfg.volumenNormal : 0.32
         );
         return;
       }
@@ -1409,6 +1713,7 @@
       if (escenaEl) escenaEl.classList.remove("reaccion-cuerpo");
     }
     estadoSpriteTemporal = null;
+    estadoSpritePersistente = null;
     enProximidadAdorno = false;
     estadoAdorno.capturado = true;
     adornoHostActual.classList.add("adorno-capturado");
@@ -1449,6 +1754,48 @@
           capturarAdorno(cfgActivo);
           return;
         }
+        var alternantes = (adornoCfg && Array.isArray(adornoCfg.alternar)) ? adornoCfg.alternar : [];
+        if (alternantes.length > 1) {
+          enIdleAdorno = false;
+          mirarHaciaElemento(el);
+          programarInactividadAdorno();
+
+          estadoAdorno.clics++;
+          var cambiaAlternante = estadoAdorno.clics >= estadoAdorno.metaSecreta;
+
+          el.classList.remove("adorno-tocado", "adorno-secreto");
+          void el.offsetWidth;
+          el.classList.add(cambiaAlternante ? "adorno-secreto" : "adorno-tocado");
+
+          if (cambiaAlternante) {
+            estadoAdorno.indiceAlternante = (estadoAdorno.indiceAlternante + 1) % alternantes.length;
+            estadoAdorno.clics = 0;
+            estadoAdorno.metaSecreta = 10 + Math.floor(Math.random() * 11);
+
+            var nuevoAlt = alternantes[estadoAdorno.indiceAlternante];
+            fijarImagenAdorno(
+              cfgActivo,
+              nuevoAlt.archivo,
+              typeof nuevoAlt.escala === "number" ? nuevoAlt.escala : adornoCfg.escala
+            );
+            if (nuevoAlt.etiqueta) {
+              el.setAttribute("aria-label", nuevoAlt.etiqueta);
+            }
+            if (nuevoAlt.audioCambio) {
+              reproducirAudioAdorno(cfgActivo, true, nuevoAlt.audioCambio, nuevoAlt.volumenCambio);
+            }
+          } else {
+            var altActual = alternantes[estadoAdorno.indiceAlternante] || {};
+            reproducirAudioAdorno(cfgActivo, false, null, null, altActual.audiosTocar);
+          }
+
+          if (timerTocado) window.clearTimeout(timerTocado);
+          timerTocado = window.setTimeout(function () {
+            el.classList.remove("adorno-tocado", "adorno-secreto");
+          }, 540);
+          return;
+        }
+
         var secretosEmparejados = (adornoCfg && Array.isArray(adornoCfg.secretos)) ? adornoCfg.secretos : [];
         var imagenesSecretas = (adornoCfg && Array.isArray(adornoCfg.imagenesSecretas)) ? adornoCfg.imagenesSecretas : [];
         var tieneSecretosVisuales = secretosEmparejados.length > 0 || imagenesSecretas.length > 0;

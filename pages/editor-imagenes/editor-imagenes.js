@@ -79,11 +79,13 @@
     // Anotaciones
     var btnsHerramienta = document.querySelectorAll(".ei-tool-btn");
     var btnsSwatch = document.querySelectorAll(".ei-swatch");
+    var btnSwatchTransparente = document.getElementById("btn-swatch-transparente");
     var inputColorLibre = document.getElementById("input-color-libre");
     var elColorHexLabel = document.getElementById("color-hex-label");
 
-    var propModoForma = document.getElementById("prop-modo-forma");
+    var propForma = document.getElementById("prop-forma");
     var btnsRelleno = document.querySelectorAll("[data-relleno]");
+    var checkFormaDifuminado = document.getElementById("check-forma-difuminado");
     var propGrosor = document.getElementById("prop-grosor");
     var labelGrosor = document.getElementById("label-grosor");
     var inputGrosor = document.getElementById("input-grosor");
@@ -126,7 +128,9 @@
       // Anotación
       herramienta: "rectangulo",
       color: "#e62020",
+      ultimoColorSolido: "#e62020",
       modoRelleno: "borde",
+      formaFondoDifuminado: false,
       grosor: 5,
       radioNumero: 22,
       fuenteTexto: "Rubik, sans-serif",
@@ -804,6 +808,12 @@
     overlayRecorte.addEventListener("pointercancel", finalizarArrastreRecorte);
 
     // ---------- Controles de Anotación ----------
+    var esForma = Anot.esForma;
+    var esTransparente = Anot.esColorTransparente;
+    function esTexto(tipo) {
+      return tipo === "texto";
+    }
+
     function obtenerAnotacionSeleccionada() {
       if (!ui.idSeleccionada) return null;
       for (var i = 0; i < Motor.estado.anotaciones.length; i++) {
@@ -818,16 +828,23 @@
       var sel = obtenerAnotacionSeleccionada();
       var tipoActivo = sel ? sel.tipo : ui.herramienta;
 
-      var muestraForma = tipoActivo === "rectangulo" || tipoActivo === "circulo";
-      var muestraGrosor = tipoActivo === "rectangulo" || tipoActivo === "circulo" || tipoActivo === "flecha" || tipoActivo === "lapiz" || tipoActivo === "numero";
+      var muestraForma = esForma(tipoActivo);
+      var muestraGrosor = tipoActivo === "flecha" || tipoActivo === "lapiz" || tipoActivo === "numero";
       var muestraNumero = tipoActivo === "numero";
-      var muestraTexto = tipoActivo === "texto";
+      var muestraTexto = esTexto(tipoActivo);
 
-      propModoForma.classList.toggle("oculto", !muestraForma);
+      propForma.classList.toggle("oculto", !muestraForma);
       propGrosor.classList.toggle("oculto", !muestraGrosor);
       propNumero.classList.toggle("oculto", !muestraNumero);
       propTexto.classList.toggle("oculto", !muestraTexto);
       btnEliminarSeleccion.classList.toggle("oculto", !sel);
+
+      if (btnSwatchTransparente) {
+        btnSwatchTransparente.classList.toggle("oculto", !muestraForma);
+      }
+      if (!muestraForma && !sel && esTransparente(ui.color)) {
+        ui.color = ui.ultimoColorSolido;
+      }
 
       // Sincronizar valores mostrados con la selección o con el estado por defecto
       var colorMostrar = sel ? sel.color : ui.color;
@@ -838,6 +855,9 @@
         for (var i = 0; i < btnsRelleno.length; i++) {
           btnsRelleno[i].classList.toggle("activo", btnsRelleno[i].getAttribute("data-relleno") === modo);
         }
+        var grosorForma = sel ? sel.grosor : ui.grosor;
+        if (comboGrosorForma) comboGrosorForma.sincronizar(grosorForma);
+        checkFormaDifuminado.checked = sel ? !!sel.fondoDifuminado : ui.formaFondoDifuminado;
       }
 
       if (tipoActivo === "numero") {
@@ -889,8 +909,11 @@
 
     function actualizarColorUI(hex, aplicarASeleccion) {
       var limpio = String(hex || "#e62020").toLowerCase();
-      elColorHexLabel.textContent = limpio.toUpperCase();
-      inputColorLibre.value = limpio;
+      var transparente = esTransparente(limpio);
+      elColorHexLabel.textContent = transparente ? "Transparente" : limpio.toUpperCase();
+      if (!transparente && /^#[0-9a-f]{6}$/.test(limpio)) {
+        inputColorLibre.value = limpio;
+      }
 
       for (var i = 0; i < btnsSwatch.length; i++) {
         var c = (btnsSwatch[i].getAttribute("data-color") || "").toLowerCase();
@@ -898,8 +921,12 @@
       }
 
       if (aplicarASeleccion) {
-        ui.color = limpio;
         var sel = obtenerAnotacionSeleccionada();
+        if (transparente && sel && !esForma(sel.tipo)) return;
+        ui.color = limpio;
+        if (!transparente) {
+          ui.ultimoColorSolido = limpio;
+        }
         if (sel && sel.color !== limpio) {
           Motor.guardarEstadoEnHistorial(false);
           sel.color = limpio;
@@ -923,22 +950,80 @@
       actualizarColorUI(this.value, true);
     });
 
+    var historialDeslizadorGuardado = false;
+
+    function aplicarPropiedadAnotacion(coincideTipo, propUi, propAnot, val, agruparHistorial) {
+      ui[propUi] = val;
+      var sel = obtenerAnotacionSeleccionada();
+      if (sel && coincideTipo(sel.tipo) && sel[propAnot] !== val) {
+        if (!agruparHistorial || !historialDeslizadorGuardado) {
+          Motor.guardarEstadoEnHistorial(false);
+          if (agruparHistorial) historialDeslizadorGuardado = true;
+        }
+        sel[propAnot] = val;
+        actualizarCabeceraYControles();
+        renderizarVisor();
+      }
+    }
+
+    function crearComboPropiedad(cfg) {
+      if (!global.DUtilsComboNumerico) return null;
+      return global.DUtilsComboNumerico.crear({
+        contenedor: cfg.contenedor,
+        idInput: cfg.idInput,
+        etiqueta: cfg.etiqueta,
+        min: cfg.min,
+        max: cfg.max,
+        step: cfg.step || 1,
+        valorInicial: ui[cfg.propUi],
+        unidad: cfg.unidad !== undefined ? cfg.unidad : "px",
+        presets: cfg.presets,
+        ariaLabelToggle: cfg.ariaLabelToggle,
+        ariaLabelMenu: cfg.ariaLabelMenu,
+        obtenerValorActual: function () {
+          var sel = obtenerAnotacionSeleccionada();
+          if (sel && cfg.coincideTipo(sel.tipo) && sel[cfg.propAnot] !== undefined) {
+            return Number(sel[cfg.propAnot]) || 0;
+          }
+          return ui[cfg.propUi];
+        },
+        onPointerDown: function () { historialDeslizadorGuardado = false; },
+        onInput: function (val, meta) {
+          var esPreset = !!(meta && meta.origen === "preset");
+          if (esPreset) historialDeslizadorGuardado = false;
+          aplicarPropiedadAnotacion(cfg.coincideTipo, cfg.propUi, cfg.propAnot, val, !esPreset);
+          if (typeof cfg.onDespues === "function") cfg.onDespues(val);
+        }
+      });
+    }
+
     for (var irf = 0; irf < btnsRelleno.length; irf++) {
       btnsRelleno[irf].addEventListener("click", function () {
         var modo = this.getAttribute("data-relleno");
-        ui.modoRelleno = modo;
-        var sel = obtenerAnotacionSeleccionada();
-        if (sel && (sel.tipo === "rectangulo" || sel.tipo === "circulo") && sel.modoRelleno !== modo) {
-          Motor.guardarEstadoEnHistorial(false);
-          sel.modoRelleno = modo;
-          renderizarVisor();
-        }
+        aplicarPropiedadAnotacion(esForma, "modoRelleno", "modoRelleno", modo, false);
         actualizarPanelPropiedadesAnotar();
         sonido("click");
       });
     }
 
-    var historialDeslizadorGuardado = false;
+    var comboGrosorForma = crearComboPropiedad({
+      contenedor: "#combo-grosor-forma",
+      idInput: "input-grosor-forma",
+      etiqueta: "Grosor de trazo",
+      min: 1,
+      max: 50,
+      presets: [1, 2, 4, 6, 8, 12, 16, 24],
+      ariaLabelToggle: "Grosores predefinidos",
+      ariaLabelMenu: "Grosores de trazo predefinidos",
+      coincideTipo: esForma,
+      propUi: "grosor",
+      propAnot: "grosor"
+    });
+
+    checkFormaDifuminado.addEventListener("change", function () {
+      aplicarPropiedadAnotacion(esForma, "formaFondoDifuminado", "fondoDifuminado", !!this.checked, false);
+    });
+
     inputGrosor.addEventListener("pointerdown", function () { historialDeslizadorGuardado = false; });
     inputGrosor.addEventListener("input", function () {
       var val = parseInt(this.value, 10) || 4;
@@ -980,96 +1065,51 @@
     });
 
     selectFuenteTexto.addEventListener("change", function () {
-      ui.fuenteTexto = this.value;
-      var sel = obtenerAnotacionSeleccionada();
-      if (sel && sel.tipo === "texto") {
-        Motor.guardarEstadoEnHistorial(false);
-        sel.fuente = this.value;
-        actualizarCabeceraYControles();
-        renderizarVisor();
-      }
+      aplicarPropiedadAnotacion(esTexto, "fuenteTexto", "fuente", this.value, false);
       if (ui.editandoTexto) {
         inputTextoFlotante.style.fontFamily = this.value;
         autoajustarTextareaFlotante();
       }
     });
 
-    function aplicarPropiedadTexto(propUi, propAnot, val) {
-      ui[propUi] = val;
-      var sel = obtenerAnotacionSeleccionada();
-      if (sel && sel.tipo === "texto" && sel[propAnot] !== val) {
-        if (!historialDeslizadorGuardado) {
-          Motor.guardarEstadoEnHistorial(false);
-          historialDeslizadorGuardado = true;
-        }
-        sel[propAnot] = val;
-        actualizarCabeceraYControles();
-        renderizarVisor();
-      }
+    function refrescarTextareaSiActiva() {
       if (ui.editandoTexto) {
         posicionarTextareaFlotante();
       }
     }
 
-    var comboTamano = global.DUtilsComboNumerico ? global.DUtilsComboNumerico.crear({
+    var comboTamano = crearComboPropiedad({
       contenedor: "#combo-tamano-texto",
       idInput: "input-tamano-texto",
       etiqueta: "Tamaño (px)",
       min: 8,
       max: 240,
-      step: 1,
-      valorInicial: ui.tamanoTexto,
-      unidad: "px",
       presets: [16, 24, 32, 48, 64, 96, 128],
       ariaLabelToggle: "Tamaños predefinidos",
       ariaLabelMenu: "Tamaños de texto predefinidos",
-      obtenerValorActual: function () {
-        var sel = obtenerAnotacionSeleccionada();
-        return (sel && sel.tipo === "texto") ? sel.tamano : ui.tamanoTexto;
-      },
-      onPointerDown: function () { historialDeslizadorGuardado = false; },
-      onInput: function (val, meta) {
-        if (meta && meta.origen === "preset") {
-          historialDeslizadorGuardado = false;
-        }
-        aplicarPropiedadTexto("tamanoTexto", "tamano", val);
-      }
-    }) : null;
+      coincideTipo: esTexto,
+      propUi: "tamanoTexto",
+      propAnot: "tamano",
+      onDespues: refrescarTextareaSiActiva
+    });
 
-    var comboDesenfoque = global.DUtilsComboNumerico ? global.DUtilsComboNumerico.crear({
+    var comboDesenfoque = crearComboPropiedad({
       contenedor: "#combo-desenfoque-texto",
       idInput: "input-desenfoque-texto",
       etiqueta: "Desenfoque fondo",
       min: 0,
       max: 48,
-      step: 1,
-      valorInicial: ui.textoDesenfoque,
-      unidad: "px",
       presets: [0, 4, 8, 12, 16, 24],
       ariaLabelToggle: "Desenfoques predefinidos",
       ariaLabelMenu: "Desenfoques de fondo predefinidos",
-      obtenerValorActual: function () {
-        var sel = obtenerAnotacionSeleccionada();
-        return (sel && sel.tipo === "texto") ? (Number(sel.desenfoque) || 0) : ui.textoDesenfoque;
-      },
-      onPointerDown: function () { historialDeslizadorGuardado = false; },
-      onInput: function (val, meta) {
-        if (meta && meta.origen === "preset") {
-          historialDeslizadorGuardado = false;
-        }
-        aplicarPropiedadTexto("textoDesenfoque", "desenfoque", val);
-      }
-    }) : null;
+      coincideTipo: esTexto,
+      propUi: "textoDesenfoque",
+      propAnot: "desenfoque",
+      onDespues: refrescarTextareaSiActiva
+    });
 
     checkTextoContorno.addEventListener("change", function () {
-      ui.textoContorno = !!this.checked;
-      var sel = obtenerAnotacionSeleccionada();
-      if (sel && sel.tipo === "texto") {
-        Motor.guardarEstadoEnHistorial(false);
-        sel.conFondo = ui.textoContorno;
-        actualizarCabeceraYControles();
-        renderizarVisor();
-      }
+      aplicarPropiedadAnotacion(esTexto, "textoContorno", "conFondo", !!this.checked, false);
     });
 
     function eliminarAnotacionSeleccionada() {
@@ -1361,7 +1401,7 @@
       e.preventDefault();
       elCanvas.setPointerCapture(e.pointerId);
 
-      if (ui.herramienta === "rectangulo" || ui.herramienta === "circulo") {
+      if (esForma(ui.herramienta)) {
         ui.borrador = {
           id: Anot.generarId(),
           tipo: ui.herramienta,
@@ -1371,7 +1411,8 @@
           h: 0,
           color: ui.color,
           grosor: ui.grosor,
-          modoRelleno: ui.modoRelleno
+          modoRelleno: ui.modoRelleno,
+          fondoDifuminado: ui.formaFondoDifuminado
         };
       } else if (ui.herramienta === "flecha") {
         ui.borrador = {
@@ -1438,7 +1479,7 @@
       }
 
       if (inter.tipo === "dibujar" && ui.borrador) {
-        if (ui.borrador.tipo === "rectangulo" || ui.borrador.tipo === "circulo") {
+        if (esForma(ui.borrador.tipo)) {
           var rect = Anot.normalizarRect(inter.inicioX, inter.inicioY, pt.x, pt.y, e.shiftKey);
           ui.borrador.x = rect.x;
           ui.borrador.y = rect.y;
@@ -1478,7 +1519,7 @@
         ui.borrador = null;
 
         var valido = false;
-        if (b.tipo === "rectangulo" || b.tipo === "circulo") {
+        if (esForma(b.tipo)) {
           valido = b.w >= 4 && b.h >= 4;
         } else if (b.tipo === "flecha") {
           valido = Math.hypot(b.x2 - b.x1, b.y2 - b.y1) >= 6;

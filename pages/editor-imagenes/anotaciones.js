@@ -20,6 +20,9 @@
     radioEsquinaEscala: 0.2
   };
 
+  // Radio de desenfoque (px) para formas (rectángulo y círculo) con fondo difuminado activo
+  var DESENFOQUE_FORMA = 12;
+
   var contadorId = 1;
   var canvasBlurSrc = null;
   var canvasBlurDst = null;
@@ -28,7 +31,18 @@
     return "anot_" + (contadorId++) + "_" + Date.now();
   }
 
+  function esColorTransparente(color) {
+    return String(color || "").toLowerCase() === "transparent";
+  }
+
+  function esForma(tipo) {
+    return tipo === "rectangulo" || tipo === "circulo";
+  }
+
   function hexARgba(hex, alfa) {
+    if (esColorTransparente(hex)) {
+      return "rgba(0, 0, 0, 0)";
+    }
     var limpio = String(hex || "#e62020").replace("#", "");
     if (limpio.length === 3) {
       limpio = limpio[0] + limpio[0] + limpio[1] + limpio[1] + limpio[2] + limpio[2];
@@ -191,10 +205,23 @@
     ctx.closePath();
   }
 
-  function dibujarRectanguloDesenfocado(ctx, rect, blur, radioEsquina) {
+  function trazarForma(ctx, a) {
+    ctx.beginPath();
+    if (a.tipo === "circulo") {
+      var cx = a.x + a.w / 2;
+      var cy = a.y + a.h / 2;
+      var rx = Math.max(0.5, Math.abs(a.w) / 2);
+      var ry = Math.max(0.5, Math.abs(a.h) / 2);
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    } else {
+      ctx.rect(a.x, a.y, a.w, a.h);
+    }
+  }
+
+  function dibujarRegionDesenfocada(ctx, rect, blur, trazarClipFn) {
     var cw = ctx.canvas ? ctx.canvas.width : 0;
     var ch = ctx.canvas ? ctx.canvas.height : 0;
-    if (!cw || !ch || blur <= 0) return;
+    if (!cw || !ch || blur <= 0 || !rect || rect.w <= 0 || rect.h <= 0) return;
 
     var bx = Math.floor(rect.x);
     var by = Math.floor(rect.y);
@@ -226,7 +253,7 @@
       var dh = ey - sy;
       sctx.drawImage(ctx.canvas, sx, sy, dw, dh, dx, dy, dw, dh);
 
-      // Extender bordes cuando el rectángulo toca los límites del lienzo para evitar halos oscuros/transparentes
+      // Extender bordes cuando el área toca los límites del lienzo para evitar halos oscuros/transparentes
       if (dx > 0) {
         sctx.drawImage(canvasBlurSrc, dx, dy, 1, dh, 0, dy, dx, dh);
       }
@@ -262,10 +289,44 @@
     bctx.restore();
 
     ctx.save();
-    trazarRectRedondeado(ctx, rect.x, rect.y, rect.w, rect.h, radioEsquina);
+    if (typeof trazarClipFn === "function") {
+      trazarClipFn(ctx);
+    } else {
+      ctx.beginPath();
+      ctx.rect(rect.x, rect.y, rect.w, rect.h);
+    }
     ctx.clip();
     ctx.drawImage(canvasBlurDst, bx, by);
     ctx.restore();
+  }
+
+  function dibujarForma(ctx, a) {
+    var transparente = esColorTransparente(a.color);
+    if (a.fondoDifuminado && (a.modoRelleno !== "relleno" || transparente)) {
+      dibujarRegionDesenfocada(
+        ctx,
+        { x: a.x, y: a.y, w: a.w, h: a.h },
+        DESENFOQUE_FORMA,
+        function (c) { trazarForma(c, a); }
+      );
+    }
+    if (transparente) return;
+
+    trazarForma(ctx, a);
+    if (a.modoRelleno === "relleno") {
+      ctx.fillStyle = a.color;
+      ctx.fill();
+    } else if (a.modoRelleno === "suave") {
+      ctx.fillStyle = hexARgba(a.color, 0.25);
+      ctx.fill();
+      ctx.strokeStyle = a.color;
+      ctx.lineWidth = a.grosor;
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = a.color;
+      ctx.lineWidth = a.grosor;
+      ctx.stroke();
+    }
   }
 
   function dibujarUna(ctx, a) {
@@ -273,46 +334,8 @@
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    if (a.tipo === "rectangulo") {
-      var x = a.x;
-      var y = a.y;
-      var w = a.w;
-      var h = a.h;
-      if (a.modoRelleno === "relleno") {
-        ctx.fillStyle = a.color;
-        ctx.fillRect(x, y, w, h);
-      } else if (a.modoRelleno === "suave") {
-        ctx.fillStyle = hexARgba(a.color, 0.25);
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = a.grosor;
-        ctx.strokeRect(x, y, w, h);
-      } else {
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = a.grosor;
-        ctx.strokeRect(x, y, w, h);
-      }
-    } else if (a.tipo === "circulo") {
-      var cx = a.x + a.w / 2;
-      var cy = a.y + a.h / 2;
-      var rx = Math.max(0.5, Math.abs(a.w) / 2);
-      var ry = Math.max(0.5, Math.abs(a.h) / 2);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      if (a.modoRelleno === "relleno") {
-        ctx.fillStyle = a.color;
-        ctx.fill();
-      } else if (a.modoRelleno === "suave") {
-        ctx.fillStyle = hexARgba(a.color, 0.25);
-        ctx.fill();
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = a.grosor;
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = a.grosor;
-        ctx.stroke();
-      }
+    if (esForma(a.tipo)) {
+      dibujarForma(ctx, a);
     } else if (a.tipo === "flecha") {
       var dx = a.x2 - a.x1;
       var dy = a.y2 - a.y1;
@@ -405,7 +428,9 @@
           DESENFOQUE_TEXTO.radioEsquinaMax,
           Math.round(tam * DESENFOQUE_TEXTO.radioEsquinaEscala)
         );
-        dibujarRectanguloDesenfocado(ctx, rectFondo, desenfoque, radioEsquina);
+        dibujarRegionDesenfocada(ctx, rectFondo, desenfoque, function (c) {
+          trazarRectRedondeado(c, rectFondo.x, rectFondo.y, rectFondo.w, rectFondo.h, radioEsquina);
+        });
       }
 
       ctx.font = "700 " + tam + "px " + fuente;
@@ -433,7 +458,7 @@
 
   function obtenerCaja(a, ctx) {
     if (!a) return { x: 0, y: 0, w: 0, h: 0 };
-    if (a.tipo === "rectangulo" || a.tipo === "circulo") {
+    if (esForma(a.tipo)) {
       return { x: a.x, y: a.y, w: a.w, h: a.h };
     }
     if (a.tipo === "flecha") {
@@ -480,7 +505,7 @@
 
   function obtenerTiradores(a) {
     if (!a) return [];
-    if (a.tipo === "rectangulo" || a.tipo === "circulo") {
+    if (esForma(a.tipo)) {
       return [
         { id: "nw", x: a.x, y: a.y },
         { id: "ne", x: a.x + a.w, y: a.y },
@@ -560,7 +585,7 @@
     if (a.tipo === "rectangulo") {
       var dentroRect = px >= a.x - tol && px <= a.x + a.w + tol && py >= a.y - tol && py <= a.y + a.h + tol;
       if (!dentroRect) return false;
-      if (a.modoRelleno && a.modoRelleno !== "borde") return true;
+      if ((a.modoRelleno && a.modoRelleno !== "borde") || a.fondoDifuminado) return true;
       var tolBorde = tol + (a.grosor || 4) / 2;
       var enIzq = Math.abs(px - a.x) <= tolBorde;
       var enDer = Math.abs(px - (a.x + a.w)) <= tolBorde;
@@ -575,7 +600,7 @@
       var rx = Math.max(4, a.w / 2);
       var ry = Math.max(4, a.h / 2);
       var norm = ((px - cx) * (px - cx)) / (rx * rx) + ((py - cy) * (py - cy)) / (ry * ry);
-      if (a.modoRelleno && a.modoRelleno !== "borde") {
+      if ((a.modoRelleno && a.modoRelleno !== "borde") || a.fondoDifuminado) {
         return norm <= 1.15;
       }
       var margen = (tol + (a.grosor || 4) / 2) / Math.min(rx, ry);
@@ -625,7 +650,7 @@
 
   function moverAnotacion(a, dx, dy) {
     if (!a) return;
-    if (a.tipo === "rectangulo" || a.tipo === "circulo" || a.tipo === "numero" || a.tipo === "texto") {
+    if (esForma(a.tipo) || a.tipo === "numero" || a.tipo === "texto") {
       a.x += dx;
       a.y += dy;
     } else if (a.tipo === "flecha") {
@@ -666,7 +691,7 @@
       return;
     }
 
-    if (a.tipo === "rectangulo" || a.tipo === "circulo") {
+    if (esForma(a.tipo)) {
       var anclaX = (tiradorId === "nw" || tiradorId === "sw") ? (a.x + a.w) : a.x;
       var anclaY = (tiradorId === "nw" || tiradorId === "ne") ? (a.y + a.h) : a.y;
       var rect = normalizarRect(anclaX, anclaY, px, py, forzarProporcion);
@@ -679,6 +704,8 @@
 
   global.DUtilsEditorAnotaciones = {
     generarId: generarId,
+    esForma: esForma,
+    esColorTransparente: esColorTransparente,
     normalizarRect: normalizarRect,
     alinearFlecha45: alinearFlecha45,
     renderizarLista: renderizarLista,

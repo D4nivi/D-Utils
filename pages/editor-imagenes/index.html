@@ -319,6 +319,7 @@
             <button type="button" class="ei-swatch" data-color="#9333ea" style="background:#9333ea" title="Morado" aria-label="Morado"></button>
             <button type="button" class="ei-swatch" data-color="#ffffff" style="background:#ffffff" title="Blanco" aria-label="Blanco"></button>
             <button type="button" class="ei-swatch" data-color="#111827" style="background:#111827" title="Negro" aria-label="Negro"></button>
+            <button type="button" id="btn-swatch-transparente" class="ei-swatch ei-swatch-transparente" data-color="transparent" title="Transparente" aria-label="Transparente"></button>
             <label class="ei-color-picker-wrap" title="Elegir cualquier color">
               <input type="color" id="input-color-libre" value="#e62020" aria-label="Color personalizado">
               <span>+</span>
@@ -328,18 +329,27 @@
 
         <!-- Propiedades contextuales de forma / trazo / número / texto -->
         <div class="ei-grupo ei-propiedades-grupo">
-          <!-- Modo de relleno (Rectángulo / Círculo) -->
-          <div id="prop-modo-forma" class="ei-prop-bloque">
+          <!-- Propiedades de forma (Rectángulo / Círculo) -->
+          <div id="prop-forma" class="ei-prop-bloque">
             <span class="ei-prop-label">Estilo de forma</span>
             <div class="selector-segmentado ei-segmento-compacto" role="radiogroup" aria-label="Estilo de relleno">
               <button type="button" class="btn-segmento activo" data-relleno="borde">Solo borde</button>
               <button type="button" class="btn-segmento" data-relleno="relleno">Relleno</button>
               <button type="button" class="btn-segmento" data-relleno="suave">Suave</button>
             </div>
+
+            <div class="ei-forma-opciones-fila">
+              <div id="combo-grosor-forma"></div>
+              <label class="switch-contenedor ei-switch-forma-difuminado">
+                <input type="checkbox" id="check-forma-difuminado" class="switch-input">
+                <span class="switch-cuerpo"></span>
+                <span>Fondo difuminado</span>
+              </label>
+            </div>
           </div>
 
           <!-- Grosor de trazo / tamaño de círculo numerado -->
-          <div id="prop-grosor" class="ei-prop-bloque">
+          <div id="prop-grosor" class="ei-prop-bloque oculto">
             <div class="ei-grupo-cabecera">
               <label for="input-grosor" id="label-grosor" class="ei-prop-label">Grosor de trazo</label>
               <span id="valor-grosor" class="meta-code">5 px</span>

@@ -1,0 +1,120 @@
+/* =========================================================
+   D-Utils · Componente UI: Barra de Progreso
+   - Unifica las barras de progreso de conversores, OCR, vídeo y YT
+   - Incluye variante indeterminada (.dutils-progreso-indeterminado)
+   ========================================================= */
+
+.dutils-progreso-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--card-bg);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-card, 18px);
+  box-shadow: var(--sombra-card);
+}
+
+.dutils-progreso-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  color: var(--fg);
+}
+
+.dutils-progreso-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.dutils-progreso-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dutils-progreso-pista {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.14);
+}
+
+.dutils-progreso-relleno {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.24) 0 10px,
+      transparent 10px 20px
+    ),
+    linear-gradient(180deg, var(--bob-esponja-1), var(--bob-pina-1));
+  background-size: 28px 100%, 100% 100%;
+  border-right: 2px solid var(--bob-tinta);
+  transition: width 0.2s ease;
+  animation: dutils-progreso-franjas 0.9s linear infinite;
+}
+
+.dutils-progreso-relleno[data-completo="1"] {
+  border-right: none;
+}
+
+.dutils-progreso-indeterminado .dutils-progreso-relleno {
+  width: 38%;
+  border-left: 2px solid var(--bob-tinta);
+  animation:
+    dutils-progreso-franjas 0.9s linear infinite,
+    dutils-progreso-ida-vuelta 1.4s ease-in-out infinite;
+}
+
+@keyframes dutils-progreso-franjas {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 28px 0, 0 0;
+  }
+}
+
+@keyframes dutils-progreso-ida-vuelta {
+  0% {
+    transform: translateX(-15%);
+  }
+  50% {
+    transform: translateX(175%);
+  }
+  100% {
+    transform: translateX(-15%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dutils-progreso-relleno,
+  .dutils-progreso-indeterminado .dutils-progreso-relleno {
+    animation: none;
+  }
+}
+
+/* Contraste nocturno de la caja y pista */
+:root[data-bob-momento="noche"] .dutils-progreso-caja {
+  border-color: var(--line);
+}
+
+:root[data-bob-momento="noche"] .dutils-progreso-pista {
+  background: var(--bg);
+  border-color: var(--line);
+}
+

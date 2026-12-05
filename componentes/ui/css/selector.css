@@ -1,0 +1,138 @@
+/* =========================================================
+   D-Utils · Componente UI: Selectores y Parte Derecha de Combobox
+   - CSS puro para <select class="dutils-select"> (sin wrappers extra)
+   - Unificación estética para la parte derecha de DUtilsComboNumerico
+   ========================================================= */
+
+/* ---------- 1. Desplegable <select> en CSS puro ---------- */
+.dutils-select {
+  --sel-chev-size: 15px;
+  --sel-chev-right: 9px;
+  --sel-ancho-der: 33px;
+  --sel-der-1: var(--bob-pina-1);
+  --sel-der-2: var(--bob-pina-2);
+
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 8px 42px 8px 14px;
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  color: var(--fg);
+  font-family: var(--fuente-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  /* Parte derecha integrada con chevron SVG, separador vertical y pestaña Piña */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f1204' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") right var(--sel-chev-right) center / var(--sel-chev-size) var(--sel-chev-size) no-repeat,
+    linear-gradient(var(--bob-tinta), var(--bob-tinta)) right var(--sel-ancho-der) top 0 / 2px 100% no-repeat,
+    linear-gradient(180deg, var(--sel-der-1), var(--sel-der-2)) right 0 top 0 / var(--sel-ancho-der) 100% no-repeat,
+    var(--bob-patron-arena);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.dutils-select:hover:not(:disabled) {
+  --sel-der-1: #ffeb52;
+  --sel-der-2: #ffd000;
+  box-shadow: 0 0 10px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
+}
+
+.dutils-select:focus-visible,
+.dutils-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
+}
+
+.dutils-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.dutils-select option {
+  background: var(--card);
+  color: var(--fg);
+}
+
+/* Variante compacta (filas de playlist, tablas o ruleta) */
+.dutils-select-sm {
+  --sel-chev-size: 13px;
+  --sel-chev-right: 7px;
+  --sel-ancho-der: 28px;
+  padding: 5px 36px 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* ---------- 2. Parte derecha unificada para DUtilsComboNumerico ---------- */
+.dutils-combo-nuevo .dutils-combo-caja {
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+}
+
+.dutils-combo-nuevo .dutils-combo-input {
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-right: none;
+  border-radius: var(--radio-borde, 16px) 0 0 var(--radio-borde, 16px);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.dutils-combo-nuevo .dutils-combo-input::-webkit-inner-spin-button,
+.dutils-combo-nuevo .dutils-combo-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+:root[data-bob-momento="noche"] .dutils-combo-nuevo .dutils-combo-input {
+  background: var(--bg);
+}
+
+.dutils-combo-nuevo .dutils-combo-input:focus {
+  box-shadow: inset 0 0 0 2px var(--accent-glow);
+}
+
+.dutils-combo-nuevo .dutils-num-pasos {
+  width: 22px;
+  border-top: 2px solid var(--bob-tinta);
+  border-bottom: 2px solid var(--bob-tinta);
+  border-left: 2px solid var(--bob-tinta);
+}
+
+.dutils-combo-nuevo .dutils-combo-toggle {
+  width: 32px;
+  background: var(--bob-patron-pina);
+  color: #1f1204;
+  border: 2px solid var(--bob-tinta);
+  border-radius: 0 var(--radio-borde, 16px) var(--radio-borde, 16px) 0;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.dutils-combo-nuevo .dutils-combo-toggle svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  transition: transform 0.18s ease;
+}
+
+.dutils-combo-nuevo .dutils-combo-toggle:hover,
+.dutils-combo-nuevo .dutils-combo-toggle[aria-expanded="true"] {
+  background: var(--bob-patron-esponja);
+  color: #1f1204;
+  border-color: var(--bob-tinta);
+  transform: none;
+  box-shadow: none;
+}
+
+.dutils-combo-nuevo .dutils-combo-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.dutils-combo-nuevo .dutils-combo-menu {
+  border: 2px solid var(--bob-tinta);
+  box-shadow: var(--sombra-card);
+}

@@ -1,0 +1,155 @@
+/* =========================================================
+   D-Utils · Componente UI: Checkboxes Cartoon
+   - Reemplaza los input[type="checkbox"] nativos sin requerir JS
+   - Incluye variante compacta y formato pill (ej. Solo tramo)
+   ========================================================= */
+
+.dutils-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.35;
+}
+
+.dutils-check-label:has(.dutils-checkbox:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Pill interactiva (ej. checkbox "Solo tramo" en Recortar vídeo) */
+.dutils-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  background: var(--card-bg);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  font-family: var(--fuente-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dutils-check-pill:hover:not(:has(.dutils-checkbox:disabled)) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.dutils-check-pill:has(.dutils-checkbox:checked) {
+  background: var(--bob-patron-arena);
+}
+
+/* Casilla base */
+.dutils-checkbox {
+  --dutils-check-size: 19px;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--dutils-check-size);
+  height: var(--dutils-check-size);
+  margin: 0;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--bob-tinta);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.15s ease;
+}
+
+.dutils-checkbox:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 2px 2px 0 var(--bob-tinta);
+  transform: translateY(-1px);
+}
+
+.dutils-checkbox:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.dutils-checkbox:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.dutils-checkbox:checked,
+.dutils-checkbox:indeterminate {
+  background: var(--bob-patron-esponja);
+  border-color: var(--bob-tinta);
+}
+
+/* Marca de verificación (tick) */
+.dutils-checkbox::after {
+  content: "";
+  width: 5.5px;
+  height: 10px;
+  border-right: 2.75px solid #1f1204;
+  border-bottom: 2.75px solid #1f1204;
+  transform: translateY(-1px) rotate(42deg) scale(0);
+  opacity: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.12s ease;
+}
+
+.dutils-checkbox:checked::after {
+  transform: translateY(-1px) rotate(42deg) scale(1);
+  opacity: 1;
+}
+
+/* Estado indeterminado (guion horizontal) */
+.dutils-checkbox:indeterminate::after {
+  width: 9px;
+  height: 0;
+  border-right: none;
+  border-bottom: 2.75px solid #1f1204;
+  border-radius: 2px;
+  transform: scale(1);
+  opacity: 1;
+}
+
+.dutils-checkbox:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Variante compacta (para barras densas o tablas) */
+.dutils-checkbox-sm {
+  --dutils-check-size: 17px;
+  border-radius: 5px;
+  box-shadow: 1.5px 1.5px 0 var(--bob-tinta);
+}
+
+.dutils-checkbox-sm::after {
+  width: 5px;
+  height: 9px;
+  border-width: 2.5px;
+}
+
+.dutils-checkbox-sm:indeterminate::after {
+  width: 8px;
+  border-bottom-width: 2.5px;
+}
+
+/* Contraste nocturno para casillas sin marcar sobre fondos oscuros */
+:root[data-bob-momento="noche"] .dutils-checkbox:not(:checked):not(:indeterminate) {
+  background: var(--bg);
+  border-color: var(--line);
+}
+

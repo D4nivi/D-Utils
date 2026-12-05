@@ -1,0 +1,204 @@
+/* =========================================================
+   D-Utils · Componente UI: Deslizadores (input[type="range"])
+   - Estética cartoon con relleno dinámico mediante --rango-pct
+   - Variante estándar (.dutils-range) y compacta (.dutils-range-sm)
+   - Combo reutilizable slider + badge/input numérico
+   ========================================================= */
+
+.dutils-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  --rango-pct: 50%;
+}
+
+.dutils-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.dutils-range:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Pista WebKit */
+.dutils-range::-webkit-slider-runnable-track {
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid var(--bob-tinta);
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0 var(--rango-pct),
+    var(--card) var(--rango-pct) 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+/* Pista Firefox */
+.dutils-range::-moz-range-track {
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid var(--bob-tinta);
+  background: var(--card);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.dutils-range::-moz-range-progress {
+  height: 9px;
+  border-radius: 999px 0 0 999px;
+  background: var(--accent);
+}
+
+/* Tirador WebKit */
+.dutils-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: var(--bob-patron-esponja);
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 1.5px 2px 0 var(--bob-tinta);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+/* Tirador Firefox */
+.dutils-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bob-patron-esponja);
+  border: 2px solid var(--bob-tinta);
+  box-shadow: 1.5px 2px 0 var(--bob-tinta);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.dutils-range:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--accent-glow), 1.5px 2px 0 var(--bob-tinta);
+}
+
+.dutils-range:hover:not(:disabled)::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px var(--accent-glow), 1.5px 2px 0 var(--bob-tinta);
+}
+
+.dutils-range:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.04);
+}
+
+.dutils-range:active:not(:disabled)::-moz-range-thumb {
+  transform: scale(1.04);
+}
+
+/* Variante compacta (ej. volumen en barra de transporte de Recortar vídeo) */
+.dutils-range-sm {
+  height: 18px;
+}
+
+.dutils-range-sm::-webkit-slider-runnable-track {
+  height: 6px;
+  border-width: 1.5px;
+}
+
+.dutils-range-sm::-moz-range-track,
+.dutils-range-sm::-moz-range-progress {
+  height: 6px;
+}
+
+.dutils-range-sm::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+  border-width: 2px;
+  box-shadow: 1px 1.5px 0 var(--bob-tinta);
+}
+
+.dutils-range-sm::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-width: 2px;
+  box-shadow: 1px 1.5px 0 var(--bob-tinta);
+}
+
+/* ---------- Widget compuesto: Slider + Valor / Input Numérico ---------- */
+.dutils-rango-combo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dutils-rango-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dutils-rango-etiqueta {
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dutils-rango-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bob-tinta);
+  background: var(--hud-tag-bg);
+  color: var(--fg);
+  font-family: var(--fuente-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.dutils-rango-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dutils-rango-fila .dutils-range {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dutils-rango-fila .dutils-input-num {
+  width: 74px;
+  flex-shrink: 0;
+}
+
+.dutils-rango-fila .dutils-num-wrap {
+  width: 92px;
+  flex-shrink: 0;
+}
+
+.dutils-rango-fila .dutils-num-wrap .dutils-input-num {
+  width: 100%;
+}
+
+/* Contraste nocturno de la pista */
+:root[data-bob-momento="noche"] .dutils-range::-webkit-slider-runnable-track {
+  border-color: var(--line);
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0 var(--rango-pct),
+    var(--bg) var(--rango-pct) 100%
+  );
+}
+
+:root[data-bob-momento="noche"] .dutils-range::-moz-range-track {
+  border-color: var(--line);
+  background: var(--bg);
+}
+

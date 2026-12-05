@@ -1,0 +1,162 @@
+/* =========================================================
+   D-Utils · Componente UI: Campos Numéricos con Flechas Cartoon
+   - Oculta los spinners nativos del navegador
+   - Contenedor .dutils-num-wrap con flechas ▲ / ▼ estilizadas
+   - Incluye variante compacta (.dutils-input-num-sm)
+   ========================================================= */
+
+.dutils-input-num {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  color: var(--fg);
+  font-family: var(--fuente-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-sizing: border-box;
+  -moz-appearance: textfield;
+  appearance: textfield;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dutils-input-num::-webkit-inner-spin-button,
+.dutils-input-num::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.dutils-input-num:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.dutils-input-num:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
+}
+
+.dutils-input-num:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.dutils-input-num-sm {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+
+/* ---------- Contenedor con flechas ▲ / ▼ estilizadas ---------- */
+.dutils-num-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-radius: var(--radio-borde, 16px);
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dutils-num-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
+}
+
+.dutils-num-wrap:has(input:disabled) {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.dutils-num-wrap .dutils-input-num {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.dutils-num-wrap .dutils-input-num:focus {
+  box-shadow: none;
+}
+
+/* Columna vertical de flechas ▲ / ▼ */
+.dutils-num-pasos {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 26px;
+  border-left: 2px solid var(--bob-tinta);
+}
+
+.dutils-num-wrap-sm .dutils-num-pasos {
+  width: 22px;
+}
+
+.dutils-num-paso {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bob-patron-arena);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.dutils-num-paso-subir {
+  border-bottom: 1.5px solid var(--bob-tinta);
+}
+
+.dutils-num-paso svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+  pointer-events: none;
+}
+
+.dutils-num-paso-subir svg {
+  transform: rotate(180deg);
+}
+
+.dutils-num-paso:hover:not(:disabled) {
+  background: var(--bob-patron-esponja);
+  color: #1f1204;
+  border-color: var(--bob-tinta);
+  box-shadow: none;
+  transform: none;
+}
+
+.dutils-num-paso:active:not(:disabled) {
+  background: var(--bob-patron-pina);
+  color: #1f1204;
+  transform: none;
+}
+
+.dutils-num-paso:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Contraste nocturno */
+:root[data-bob-momento="noche"] .dutils-input-num,
+:root[data-bob-momento="noche"] .dutils-num-wrap {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+:root[data-bob-momento="noche"] .dutils-num-wrap .dutils-input-num {
+  background: transparent;
+}

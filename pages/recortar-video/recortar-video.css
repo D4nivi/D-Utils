@@ -468,16 +468,6 @@
   width: 100%;
 }
 
-.rv-selector-formato .btn-segmento {
-  justify-content: center;
-  box-shadow: none;
-}
-
-.rv-selector-formato .btn-segmento.activo,
-.rv-selector-formato .btn-segmento:hover {
-  box-shadow: none;
-}
-
 .rv-opciones-mp3 {
   display: flex;
   flex-direction: column;

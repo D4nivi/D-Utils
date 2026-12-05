@@ -421,7 +421,13 @@
 .btn-segmento.activo {
   background: var(--accent);
   color: var(--on-accent, #050b14);
-  box-shadow: 0 0 10px var(--accent-glow);
+  box-shadow: none;
+}
+
+.selector-segmentado button,
+.selector-segmentado .btn-segmento,
+.selector-segmentado button:hover:not(:disabled) {
+  box-shadow: none;
 }
 
 /* ---------- Avisos y Banners ---------- */

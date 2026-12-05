@@ -17,7 +17,7 @@ body::before {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-color: var(--bg);
+  background-color: var(--bg-escena, var(--bg));
   background-image:
     linear-gradient(180deg, var(--bob-velo) 0%, transparent 32%, transparent 72%, var(--bob-velo) 100%),
     url("../../../assets/img/conch-street-day.webp");
@@ -334,6 +334,13 @@ button.sec:hover:not(:disabled),
   background: var(--card);
   border: 2px solid var(--bob-tinta);
   box-shadow: 2px 3px 0 var(--bob-tinta);
+}
+
+.selector-segmentado button,
+.selector-segmentado .btn-segmento,
+.selector-segmentado .btn-segmento.activo,
+.selector-segmentado button:hover:not(:disabled) {
+  box-shadow: none;
 }
 
 .select-ui {

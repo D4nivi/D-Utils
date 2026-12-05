@@ -56,7 +56,7 @@
 }
 
 html {
-  background-color: var(--bg);
+  background-color: var(--bg-escena, var(--bg));
   min-height: 100vh;
 }
 

@@ -8,7 +8,8 @@
   --fuente-legible: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fuente-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
 
-  --bg: #36b5e5;
+  --bg: #f3e6b8;
+  --bg-escena: #36b5e5;
   --fg: #1f160a;
   --muted: #5b4523;
   --line: #2b1d0e;
@@ -56,6 +57,7 @@
 :root[data-bob-momento="noche"] {
   /* Variante Nocturna (19:00-6:59): Conch Street de noche */
   --bg: #071430;
+  --bg-escena: #071430;
   --fg: #fff7d6;
   --muted: #a6d6ee;
   --line: #3ad1f2;

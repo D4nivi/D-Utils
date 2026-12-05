@@ -16,13 +16,6 @@
   color: var(--fg);
 }
 
-/* Sin sombra en los botones Vídeos / Playlist del selector principal */
-#selector-modo .btn-segmento,
-#selector-modo .btn-segmento.activo,
-#selector-modo .btn-segmento:hover {
-  box-shadow: none;
-}
-
 /* ---------- Panel de entrada ---------- */
 .yt-panel-entrada {
   display: flex;

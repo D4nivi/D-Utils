@@ -265,6 +265,21 @@
           },
           limitesOjos: { minY: 16, maxY: 34 }
         },
+        adornoCercaProlongado: {
+          dia: "sr-cangrejo-ceno-fruncido-dia-2.webp",
+          noche: "sr-cangrejo-ceno-fruncido-noche-2.webp",
+          anchoBase: 1913,
+          altoBase: 1414,
+          ojos: {
+            izquierdo: { cy: 26.52, alto: 32.53 },
+            derecho: { cy: 26.52, alto: 32.53 }
+          },
+          clipOjos: {
+            izquierdo: "polygon(0% 52%, 100% 62%, 100% 100%, 0% 100%)",
+            derecho: "polygon(0% 62%, 100% 52%, 100% 100%, 0% 100%)"
+          },
+          limitesOjos: { minY: 16, maxY: 34 }
+        },
         adornoRepelido: {
           dia: "sr-cangrejo-enfadado-dia.webp",
           noche: "sr-cangrejo-enfadado-noche.webp",
@@ -294,6 +309,9 @@
         etiqueta: "Primer dolar del Sr. Cangrejo",
         efecto: "bobbing",
         proximidadRadioPx: 230,
+        proximidadProlongadaMs: 2200,
+        audioProximidadProlongada: "que significa esto bob esponja.mp3",
+        volumenProximidadProlongada: 0.45,
         repelerAlHover: true,
         capturable: true,
         audio: {
@@ -396,19 +414,17 @@
             archivo: "gusanito.webp",
             escala: 1.05,
             etiqueta: "Gusanito de Arenita",
-            // Pendiente de añadir en assets/personajes/arenita/audio/
-            audioCambio: null,
+            audioCambio: "metamorfosis-2.mp3",
             volumenCambio: 0.46,
-            audiosTocar: []
+            audiosTocar: ["gusanito-1.mp3", "gusanito-2.mp3", "gusanito-3.mp3"]
           },
           {
             archivo: "mariposa.webp",
             escala: 1.0,
             etiqueta: "Mariposa de Arenita",
-            // Pendiente de añadir en assets/personajes/arenita/audio/
-            audioCambio: null,
+            audioCambio: "metamorfosis-1.mp3",
             volumenCambio: 0.46,
-            audiosTocar: []
+            audiosTocar: ["mariposa-1.mp3", "mariposa-2.mp3", "mariposa-3.mp3"]
           }
         ],
         audio: {
@@ -422,7 +438,7 @@
         estadoSprite: "bikini",
         persistente: true,
         sinSacudida: true,
-        audio: null,
+        audio: "cremallera (zipper).mp3",
         volumen: 0.45,
         areas: [
           {
@@ -496,8 +512,13 @@
   var timerCambioAdorno = null;
   var timerEstadoAdorno = null;
   var timerEstadoCuerpo = null;
+  var timerProximidadProlongada = null;
+  var timerFinProximidadProlongada = null;
   var enIdleAdorno = false;
   var enProximidadAdorno = false;
+  var sobreAdorno = false;
+  var enProximidadProlongada = false;
+  var proximidadProlongadaYaSono = false;
   var idleAnimInicioMs = 0;
   var idleAnimOrigen = [];
   var estadoSpriteTemporal = null;
@@ -507,8 +528,10 @@
   var miradaForzadaReposo = false;
   var audioAdornoActual = null;
   var audioCuerpoActual = null;
+  var audioProximidadActual = null;
   var cacheSpritesPrecargados = {};
   var tokenActualizacionSprite = 0;
+  var tokenActualizacionAdorno = 0;
 
   // Estado compartido del adorno interactivo (se reinicia al cambiar de personaje)
   var estadoAdorno = {
@@ -541,6 +564,9 @@
     }
     if (estadoAdorno.enSecretoVisual) {
       return "adornoSecreto";
+    }
+    if (enProximidadProlongada && cfg && cfg.estadosSprite && cfg.estadosSprite.adornoCercaProlongado) {
+      return "adornoCercaProlongado";
     }
     if (enProximidadAdorno && cfg && cfg.estadosSprite && cfg.estadosSprite.adornoCerca) {
       return "adornoCerca";
@@ -577,6 +603,26 @@
     } catch (e) { /* ignorar */ }
   }
 
+  function cancelarTimerProximidadProlongada() {
+    if (timerProximidadProlongada) {
+      window.clearTimeout(timerProximidadProlongada);
+      timerProximidadProlongada = null;
+    }
+  }
+
+  function cancelarEstadoProximidadProlongada(detenerAudio) {
+    cancelarTimerProximidadProlongada();
+    if (timerFinProximidadProlongada) {
+      window.clearTimeout(timerFinProximidadProlongada);
+      timerFinProximidadProlongada = null;
+    }
+    enProximidadProlongada = false;
+    if (detenerAudio) {
+      detenerAudioElemento(audioProximidadActual);
+      audioProximidadActual = null;
+    }
+  }
+
   function limpiarTimersYAudiosInteraccion() {
     if (timerEstadoAdorno) {
       window.clearTimeout(timerEstadoAdorno);
@@ -586,9 +632,12 @@
       window.clearTimeout(timerEstadoCuerpo);
       timerEstadoCuerpo = null;
     }
+    cancelarEstadoProximidadProlongada(true);
     estadoSpriteTemporal = null;
     estadoSpritePersistente = null;
     enProximidadAdorno = false;
+    sobreAdorno = false;
+    proximidadProlongadaYaSono = false;
     limitesEstadoActual = null;
     miradaForzadaReposo = false;
     detenerAudioElemento(audioAdornoActual);
@@ -1161,6 +1210,75 @@
     debugEl.style.height = (radio * 2) + "px";
   }
 
+  function activarProximidadProlongada(cfg) {
+    if (pausado || !cfg || !personajeActual || personajeActual.id !== cfg.id) return;
+    var adornoCfg = cfg.adorno;
+    if (!adornoCfg || !enProximidadAdorno || sobreAdorno || estadoAdorno.capturado || proximidadProlongadaYaSono) {
+      return;
+    }
+
+    proximidadProlongadaYaSono = true;
+    enProximidadProlongada = true;
+    actualizarMomentoVisual();
+
+    var audioApi = window.DUtils && window.DUtils.audio;
+    var audio = null;
+    if (adornoCfg.audioProximidadProlongada && audioApi && typeof audioApi.reproducirArchivo === "function") {
+      detenerAudioElemento(audioProximidadActual);
+      audio = audioApi.reproducirArchivo(
+        "personajes/" + cfg.id + "/audio/" + adornoCfg.audioProximidadProlongada,
+        typeof adornoCfg.volumenProximidadProlongada === "number" ? adornoCfg.volumenProximidadProlongada : 0.45
+      );
+      audioProximidadActual = audio;
+    }
+
+    if (timerFinProximidadProlongada) {
+      window.clearTimeout(timerFinProximidadProlongada);
+      timerFinProximidadProlongada = null;
+    }
+
+    function finalizarImagenProlongada() {
+      if (timerFinProximidadProlongada) {
+        window.clearTimeout(timerFinProximidadProlongada);
+        timerFinProximidadProlongada = null;
+      }
+      if (audioProximidadActual === audio) {
+        audioProximidadActual = null;
+      }
+      if (enProximidadProlongada) {
+        enProximidadProlongada = false;
+        actualizarMomentoVisual();
+      }
+    }
+
+    if (audio && typeof audio.addEventListener === "function") {
+      audio.addEventListener("ended", finalizarImagenProlongada, { once: true });
+      audio.addEventListener("error", finalizarImagenProlongada, { once: true });
+      timerFinProximidadProlongada = window.setTimeout(function () {
+        if (!audioEnReproduccion(audio)) {
+          finalizarImagenProlongada();
+        }
+      }, 2400);
+    } else {
+      timerFinProximidadProlongada = window.setTimeout(finalizarImagenProlongada, 2200);
+    }
+  }
+
+  function programarProximidadProlongada(cfg) {
+    var adornoCfg = cfg && cfg.adorno;
+    var esperaMs = adornoCfg && typeof adornoCfg.proximidadProlongadaMs === "number"
+      ? adornoCfg.proximidadProlongadaMs
+      : 0;
+    if (!esperaMs || !adornoCfg.audioProximidadProlongada) return;
+    if (pausado || !enProximidadAdorno || sobreAdorno || estadoAdorno.capturado || proximidadProlongadaYaSono) return;
+    if (timerProximidadProlongada) return;
+
+    timerProximidadProlongada = window.setTimeout(function () {
+      timerProximidadProlongada = null;
+      activarProximidadProlongada(cfg);
+    }, esperaMs);
+  }
+
   function actualizarProximidadAdorno(px, py) {
     var adornoCfg = personajeActual && personajeActual.adorno;
     var radio = (adornoCfg && typeof adornoCfg.proximidadRadioPx === "number")
@@ -1185,8 +1303,16 @@
 
     if (nuevoEstado !== enProximidadAdorno) {
       enProximidadAdorno = nuevoEstado;
+      if (!nuevoEstado) {
+        cancelarEstadoProximidadProlongada(false);
+        proximidadProlongadaYaSono = false;
+      } else if (!sobreAdorno) {
+        programarProximidadProlongada(personajeActual);
+      }
       actualizarMomentoVisual();
       sincronizarDebugAdorno();
+    } else if (nuevoEstado && !sobreAdorno && !proximidadProlongadaYaSono) {
+      programarProximidadProlongada(personajeActual);
     }
   }
 
@@ -1204,7 +1330,11 @@
     limpiarTemporizadorInactividad();
     enIdleAdorno = false;
     objetivoPuntero = null;
-    if (enProximidadAdorno) {
+    sobreAdorno = false;
+    proximidadProlongadaYaSono = false;
+    var teniaEstadoProximidad = enProximidadAdorno || enProximidadProlongada;
+    cancelarEstadoProximidadProlongada(false);
+    if (teniaEstadoProximidad) {
       enProximidadAdorno = false;
       actualizarMomentoVisual();
       sincronizarDebugAdorno();
@@ -1263,6 +1393,7 @@
 
   function limpiarPersonajeActual() {
     tokenActualizacionSprite += 1;
+    tokenActualizacionAdorno += 1;
     limpiarTemporizadorInactividad();
     limpiarTimersYAudiosInteraccion();
     reiniciarEstadoAdorno();
@@ -1525,28 +1656,47 @@
       calcularObjetivoReposo();
     }
     aplicarTransformacionesOjos(true);
-    actualizarAdornoPersonaje(cfg);
+    actualizarAdornoPersonaje(cfg, animarEntrada);
     if (objetivoPuntero) {
       actualizarProximidadAdorno(objetivoPuntero.x, objetivoPuntero.y);
     }
     return escena;
   }
 
-  function fijarImagenAdorno(cfg, archivo, escala) {
+  function fijarImagenAdorno(cfg, archivo, escala, alListo) {
     if (!adornoHostActual || !cfg || !archivo) return;
-    adornoHostActual.style.setProperty("--adorno-escala", String(typeof escala === "number" ? escala : 1));
-    var img = adornoHostActual.querySelector(".adorno-img");
+    tokenActualizacionAdorno += 1;
+    var token = tokenActualizacionAdorno;
     var src = rutaPersonajeImg(cfg.id) + archivo;
-    if (img) {
-      img.src = src;
-    } else {
-      var nuevaImg = document.createElement("img");
-      nuevaImg.className = "adorno-img";
-      nuevaImg.src = src;
-      nuevaImg.alt = "";
-      nuevaImg.draggable = false;
+    var escalaValor = String(typeof escala === "number" ? escala : 1);
+
+    var nuevaImg = document.createElement("img");
+    nuevaImg.className = "adorno-img";
+    nuevaImg.decoding = "sync";
+    nuevaImg.alt = "";
+    nuevaImg.draggable = false;
+    nuevaImg.src = src;
+
+    function aplicarImagenAdorno() {
+      if (token !== tokenActualizacionAdorno || !adornoHostActual) return;
+      adornoHostActual.style.setProperty("--adorno-escala", escalaValor);
       adornoHostActual.innerHTML = "";
       adornoHostActual.appendChild(nuevaImg);
+      if (typeof alListo === "function") {
+        alListo();
+      }
+    }
+
+    if (typeof nuevaImg.decode === "function") {
+      nuevaImg.decode().then(aplicarImagenAdorno, function () {
+        if (token !== tokenActualizacionAdorno || !adornoHostActual) return;
+        aplicarImagenAdorno();
+      });
+    } else if (nuevaImg.complete && nuevaImg.naturalWidth > 0) {
+      aplicarImagenAdorno();
+    } else {
+      nuevaImg.addEventListener("load", aplicarImagenAdorno, { once: true });
+      nuevaImg.addEventListener("error", aplicarImagenAdorno, { once: true });
     }
   }
 
@@ -1565,19 +1715,42 @@
     }
   }
 
-  function actualizarAdornoPersonaje(cfg) {
+  function precargarAdornosCatalogo() {
+    if (typeof Image === "undefined") return;
+    Object.keys(PERSONAJES).forEach(function (id) {
+      var p = PERSONAJES[id];
+      var adorno = p && p.adorno;
+      if (!adorno || !adorno.archivo) return;
+      var ruta = rutaPersonajeImg(p.id) + adorno.archivo;
+      if (!cacheSpritesPrecargados[ruta]) {
+        var img = new Image();
+        img.decoding = "sync";
+        img.src = ruta;
+        cacheSpritesPrecargados[ruta] = img;
+        if (typeof img.decode === "function") {
+          img.decode().catch(function () { /* ignorar */ });
+        }
+      }
+    });
+  }
+
+  function actualizarAdornoPersonaje(cfg, animarEntrada) {
     if (!adornoHostActual) return;
+    tokenActualizacionAdorno += 1;
     reiniciarEstadoAdorno();
     resetearEstadoVisualAdorno();
 
     var adornoCfg = cfg && cfg.adorno;
     if (!adornoCfg) {
       adornoHostActual.style.removeProperty("--adorno-escala");
+      adornoHostActual.style.removeProperty("opacity");
+      adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
       adornoHostActual.hidden = true;
       adornoHostActual.innerHTML = "";
       return;
     }
 
+    var estabaOculto = !!adornoHostActual.hidden;
     adornoHostActual.hidden = false;
     adornoHostActual.setAttribute("data-efecto", adornoCfg.efecto || "bobbing");
     var alternantes = Array.isArray(adornoCfg.alternar) ? adornoCfg.alternar : [];
@@ -1586,15 +1759,39 @@
     var escalaInicial = (inicialAlt && typeof inicialAlt.escala === "number") ? inicialAlt.escala : adornoCfg.escala;
     var etiquetaInicial = (inicialAlt && inicialAlt.etiqueta) || adornoCfg.etiqueta || cfg.nombre;
 
+    function completarEntradaAdorno() {
+      if (!adornoHostActual) return;
+      adornoHostActual.style.removeProperty("opacity");
+      if (animarEntrada && !reducirMovimientoActivo()) {
+        adornoHostActual.classList.remove("cambiando-adorno", "saliendo-adorno", "entrando-adorno");
+        void adornoHostActual.offsetWidth;
+        adornoHostActual.classList.add("entrando-adorno");
+        if (timerCambioAdorno) {
+          window.clearTimeout(timerCambioAdorno);
+        }
+        timerCambioAdorno = window.setTimeout(function () {
+          timerCambioAdorno = null;
+          if (adornoHostActual) adornoHostActual.classList.remove("entrando-adorno");
+        }, 360);
+      } else {
+        adornoHostActual.classList.remove("cambiando-adorno", "saliendo-adorno", "entrando-adorno");
+      }
+      sincronizarDebugAdorno();
+    }
+
     adornoHostActual.setAttribute("aria-label", etiquetaInicial);
     if (archivoInicial) {
-      adornoHostActual.innerHTML = "";
-      fijarImagenAdorno(cfg, archivoInicial, escalaInicial);
+      if (estabaOculto && animarEntrada && !reducirMovimientoActivo()) {
+        adornoHostActual.style.opacity = "0";
+      }
+      fijarImagenAdorno(cfg, archivoInicial, escalaInicial, completarEntradaAdorno);
     } else if (window.DUtilsIconos && typeof window.DUtilsIconos.obtener === "function") {
       adornoHostActual.style.setProperty("--adorno-escala", String(typeof escalaInicial === "number" ? escalaInicial : 1));
       adornoHostActual.innerHTML = window.DUtilsIconos.obtener(adornoCfg.icono);
+      completarEntradaAdorno();
+    } else {
+      completarEntradaAdorno();
     }
-    sincronizarDebugAdorno();
   }
 
   function elegirIndiceSinRepetir(longitud, ultimoIndice) {
@@ -1712,6 +1909,9 @@
       miradaForzadaReposo = false;
       if (escenaEl) escenaEl.classList.remove("reaccion-cuerpo");
     }
+    cancelarEstadoProximidadProlongada(true);
+    proximidadProlongadaYaSono = false;
+    sobreAdorno = false;
     estadoSpriteTemporal = null;
     estadoSpritePersistente = null;
     enProximidadAdorno = false;
@@ -1729,21 +1929,33 @@
     if (!el) return null;
 
     adornoHostActual = el;
+    precargarAdornosCatalogo();
     var cfgInicial = (personajeId === null || personajeId === "")
       ? null
       : PERSONAJES[personajeId || (personajeActual && personajeActual.id) || "bob-esponja"];
-    actualizarAdornoPersonaje(cfgInicial);
+    actualizarAdornoPersonaje(cfgInicial, false);
 
     if (!el.getAttribute("data-adorno-vinculado")) {
       el.setAttribute("data-adorno-vinculado", "1");
       var timerTocado = null;
 
       el.addEventListener("pointerenter", function (e) {
+        if (e && e.pointerType === "touch") return;
+        sobreAdorno = true;
+        cancelarEstadoProximidadProlongada(true);
         var cfgActivo = personajeActual || cfgInicial;
         var adornoCfg = cfgActivo && cfgActivo.adorno;
         if (!adornoCfg || !adornoCfg.repelerAlHover || estadoAdorno.capturado) return;
-        if (e && e.pointerType === "touch") return;
         activarReaccionHoverAdorno(cfgActivo);
+      });
+
+      el.addEventListener("pointerleave", function (e) {
+        if (e && e.pointerType === "touch") return;
+        sobreAdorno = false;
+        var cfgActivo = personajeActual || cfgInicial;
+        if (cfgActivo && enProximidadAdorno && !estadoAdorno.capturado) {
+          programarProximidadProlongada(cfgActivo);
+        }
       });
 
       el.addEventListener("click", function () {
@@ -1933,8 +2145,8 @@
       escenaEl.classList.remove("cambiando-entrada", "reaccion-cuerpo");
       escenaEl.classList.add("cambiando-salida");
 
-      if (adornoHostActual && !adornoHostActual.hidden) {
-        adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
+      if (adornoHostActual && !adornoHostActual.hidden && !adornoHostActual.classList.contains("saliendo-adorno")) {
+        adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno");
         void adornoHostActual.offsetWidth;
         adornoHostActual.classList.add("saliendo-adorno");
       }
@@ -1949,9 +2161,6 @@
     var destinoId = PERSONAJES[personajeId] ? personajeId : "bob-esponja";
     if (personajeActual && personajeActual.id === destinoId) {
       if (escenaEl && escenaEl.classList.contains("cambiando-salida")) {
-        if (adornoHostActual) {
-          adornoHostActual.classList.remove("saliendo-adorno");
-        }
         return renderizarPersonaje(destinoId, !reducirMovimientoActivo());
       }
       return escenaEl;
@@ -1959,16 +2168,7 @@
 
     if (!escenaEl) {
       var animar = !reducirMovimientoActivo();
-      var nuevaEscena = renderizarPersonaje(destinoId, animar);
-      if (animar && adornoHostActual && !adornoHostActual.hidden) {
-        adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
-        void adornoHostActual.offsetWidth;
-        adornoHostActual.classList.add("entrando-adorno");
-        timerCambioAdorno = window.setTimeout(function () {
-          if (adornoHostActual) adornoHostActual.classList.remove("entrando-adorno");
-        }, 360);
-      }
-      return nuevaEscena;
+      return renderizarPersonaje(destinoId, animar);
     }
 
     if (reducirMovimientoActivo()) {
@@ -1978,13 +2178,10 @@
     escenaEl.classList.remove("cambiando-entrada", "reaccion-cuerpo");
     escenaEl.classList.add("cambiando-salida");
 
-    if (adornoHostActual && !adornoHostActual.hidden) {
-      adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno", "saliendo-adorno");
+    if (adornoHostActual && !adornoHostActual.hidden && !adornoHostActual.classList.contains("saliendo-adorno")) {
+      adornoHostActual.classList.remove("cambiando-adorno", "entrando-adorno");
       void adornoHostActual.offsetWidth;
-      adornoHostActual.classList.add("cambiando-adorno");
-      timerCambioAdorno = window.setTimeout(function () {
-        if (adornoHostActual) adornoHostActual.classList.remove("cambiando-adorno");
-      }, 360);
+      adornoHostActual.classList.add("saliendo-adorno");
     }
 
     timerCambioPersonaje = window.setTimeout(function () {

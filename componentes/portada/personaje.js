@@ -1497,6 +1497,12 @@
     }, duracion);
   }
 
+  function desenfocarSiEsPuntero(elemento, evento) {
+    if (evento && evento.detail > 0 && elemento && typeof elemento.blur === "function") {
+      elemento.blur();
+    }
+  }
+
   function crearCapaInteraccion(cfg) {
     var rCfg = cfg && cfg.reaccionCuerpo;
     if (!rCfg || !Array.isArray(rCfg.areas) || !rCfg.areas.length) return null;
@@ -1519,6 +1525,7 @@
       }
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
+        desenfocarSiEsPuntero(btn, e);
         activarReaccionCuerpo(cfg);
       });
       capa.appendChild(btn);
@@ -1958,7 +1965,8 @@
         }
       });
 
-      el.addEventListener("click", function () {
+      el.addEventListener("click", function (e) {
+        desenfocarSiEsPuntero(el, e);
         var cfgActivo = personajeActual || cfgInicial;
         var adornoCfg = cfgActivo && cfgActivo.adorno;
         if (adornoCfg && adornoCfg.capturable) {

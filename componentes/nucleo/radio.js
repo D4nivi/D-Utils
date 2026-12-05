@@ -3,7 +3,7 @@
    - Componente modular de audio para toda la interfaz
    - 3 Playlists locales con cola, aleatorio y repetir canción
    - Popup de exploración y control estilo reproductor moderno
-   - Sin almacenamiento en localStorage: arranca según Día/Noche
+   - Sin almacenamiento en localStorage: arranca en Música ambiental
    - Compatible 100% estático con GitHub Pages y file://
    ========================================================= */
 (function () {
@@ -34,7 +34,12 @@
     {
       id: "musica-ambiental",
       nombre: "Música ambiental",
-      tracks: []
+      tracks: [
+        { title: "Hawaiian Dreams", artist: "Música ambiental", tag: "Ambient", src: "audio/musica/musica-ambiental/Hawaiian Dreams.mp3" },
+        { title: "Hawaiian Lullaby", artist: "Música ambiental", tag: "Ambient", src: "audio/musica/musica-ambiental/Hawaiian Lullaby.mp3" },
+        { title: "Hula Dreams", artist: "Música ambiental", tag: "Ambient", src: "audio/musica/musica-ambiental/Hula Dreams.mp3" },
+        { title: "Welcome to Bikini Bottom", artist: "Música ambiental", tag: "Ambient", src: "audio/musica/musica-ambiental/Welcome to bikini bottom.mp3" }
+      ]
     },
     {
       id: "bikini-horrors",
@@ -49,9 +54,8 @@
   var VOLUMEN_PREDETERMINADO = 0.2;
 
   function obtenerPlaylistInicialIdx() {
-    if (typeof document !== "undefined" && document.documentElement) {
-      var momento = document.documentElement.getAttribute("data-bob-momento");
-      if (momento === "noche") return 2;
+    for (var i = 0; i < PLAYLISTS.length; i++) {
+      if (PLAYLISTS[i].id === "musica-ambiental") return i;
     }
     return 0;
   }

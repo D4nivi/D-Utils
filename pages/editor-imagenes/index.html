@@ -14,6 +14,8 @@
 <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
 <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
 <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+<script src="../../componentes/ui/input-numero.js?v=3.0"></script>
+<script src="../../componentes/ui/rango.js?v=3.0"></script>
 <script src="../../componentes/ui/combo-numerico.js?v=3.0"></script>
 <script src="../../componentes/ui/toast.js?v=3.0"></script>
 <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
@@ -83,7 +85,7 @@
         </div>
 
         <!-- Escenario del canvas con damero para transparencias -->
-        <div id="escenario-visor" class="ei-escenario">
+        <div id="escenario-visor" class="ei-escenario dutils-scroll">
           <div class="ei-escenario-pista">
           <div id="canvas-wrap" class="ei-canvas-wrap">
             <canvas id="canvas-editor" class="ei-canvas" aria-label="Lienzo de edición de imagen"></canvas>
@@ -189,11 +191,11 @@
           <div class="ei-resize-inputs">
             <label class="ei-campo-num">
               <span>Ancho (px)</span>
-              <input type="number" id="input-resize-w" min="1" max="12000" step="1">
+              <input type="number" id="input-resize-w" class="dutils-input-num dutils-input-num-sm" min="1" max="12000" step="1">
             </label>
             <label class="ei-campo-num">
               <span>Alto (px)</span>
-              <input type="number" id="input-resize-h" min="1" max="12000" step="1">
+              <input type="number" id="input-resize-h" class="dutils-input-num dutils-input-num-sm" min="1" max="12000" step="1">
             </label>
           </div>
 
@@ -234,19 +236,19 @@
             <div class="ei-recorte-coords">
               <label class="ei-campo-num">
                 <span>X</span>
-                <input type="number" id="input-crop-x" min="0" step="1">
+                <input type="number" id="input-crop-x" class="dutils-input-num dutils-input-num-sm" min="0" step="1">
               </label>
               <label class="ei-campo-num">
                 <span>Y</span>
-                <input type="number" id="input-crop-y" min="0" step="1">
+                <input type="number" id="input-crop-y" class="dutils-input-num dutils-input-num-sm" min="0" step="1">
               </label>
               <label class="ei-campo-num">
                 <span>Ancho</span>
-                <input type="number" id="input-crop-w" min="1" step="1">
+                <input type="number" id="input-crop-w" class="dutils-input-num dutils-input-num-sm" min="1" step="1">
               </label>
               <label class="ei-campo-num">
                 <span>Alto</span>
-                <input type="number" id="input-crop-h" min="1" step="1">
+                <input type="number" id="input-crop-h" class="dutils-input-num dutils-input-num-sm" min="1" step="1">
               </label>
             </div>
 
@@ -352,9 +354,9 @@
           <div id="prop-grosor" class="ei-prop-bloque oculto">
             <div class="ei-grupo-cabecera">
               <label for="input-grosor" id="label-grosor" class="ei-prop-label">Grosor de trazo</label>
-              <span id="valor-grosor" class="meta-code">5 px</span>
+              <span id="valor-grosor" class="dutils-rango-badge">5 px</span>
             </div>
-            <input type="range" id="input-grosor" class="ei-range" min="1" max="50" step="1" value="5">
+            <input type="range" id="input-grosor" class="dutils-range" min="1" max="50" step="1" value="5">
           </div>
 
           <!-- Opciones específicas de círculos numerados -->
@@ -362,7 +364,7 @@
             <div class="ei-numero-fila">
               <label class="ei-campo-num">
                 <span>Siguiente nº</span>
-                <input type="number" id="input-siguiente-numero" min="1" max="999" value="1">
+                <input type="number" id="input-siguiente-numero" class="dutils-input-num dutils-input-num-sm" min="1" max="999" value="1">
               </label>
               <button type="button" id="btn-reiniciar-numero" class="btn btn-sm">
                 <span>Reiniciar a 1</span>
@@ -414,7 +416,7 @@
       <div class="ei-exportar-bloque">
         <div class="ei-grupo-cabecera">
           <span class="seccion-titulo">Exportar resultado</span>
-          <span id="calidad-valor" class="meta-code oculto">92%</span>
+          <span id="calidad-valor" class="dutils-rango-badge oculto">92%</span>
         </div>
 
         <div class="selector-segmentado ei-segmento-compacto" role="radiogroup" aria-label="Formato de descarga">
@@ -424,7 +426,7 @@
         </div>
 
         <div id="caja-calidad-exportar" class="ei-calidad-wrap oculto">
-          <input type="range" id="input-calidad-exportar" class="ei-range" min="50" max="100" step="1" value="92" aria-label="Calidad de exportación">
+          <input type="range" id="input-calidad-exportar" class="dutils-range" min="50" max="100" step="1" value="92" aria-label="Calidad de exportación">
         </div>
 
         <div class="ei-grid-2">

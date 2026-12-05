@@ -145,4 +145,12 @@
     vincularTodos: vincularTodos,
     vincularCombo: vincularCombo
   };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      vincularTodos(document);
+    });
+  } else {
+    vincularTodos(document);
+  }
 })(window);

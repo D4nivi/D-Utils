@@ -39,13 +39,13 @@
     <!-- Barra de opciones y controles superiores -->
     <section class="barra-opciones-diff" aria-label="Opciones de comparación">
       <div class="grupo-checkboxes">
-        <label class="opcion-check" for="chk-mayusculas">
-          <input type="checkbox" id="chk-mayusculas">
+        <label class="opcion-check dutils-check-label" for="chk-mayusculas">
+          <input type="checkbox" id="chk-mayusculas" class="dutils-checkbox dutils-checkbox-sm">
           <span>Ignorar mayúsculas/minúsculas</span>
         </label>
 
-        <label class="opcion-check" for="chk-espacios-finales">
-          <input type="checkbox" id="chk-espacios-finales">
+        <label class="opcion-check dutils-check-label" for="chk-espacios-finales">
+          <input type="checkbox" id="chk-espacios-finales" class="dutils-checkbox dutils-checkbox-sm">
           <span>Ignorar espacios en blanco al final de línea</span>
         </label>
       </div>
@@ -95,7 +95,7 @@
               <span>Diferencias en origen (Rojo = Eliminado / Modificado)</span>
             </div>
           </div>
-          <div id="resultado-original" class="panel-resultado-scroll" tabindex="0"
+          <div id="resultado-original" class="panel-resultado-scroll dutils-scroll" tabindex="0"
             aria-label="Texto original con eliminaciones resaltadas"></div>
         </div>
 
@@ -106,7 +106,7 @@
               <span>Diferencias en destino (Verde = Añadido / Modificado)</span>
             </div>
           </div>
-          <div id="resultado-modificado" class="panel-resultado-scroll" tabindex="0"
+          <div id="resultado-modificado" class="panel-resultado-scroll dutils-scroll" tabindex="0"
             aria-label="Texto modificado con adiciones resaltadas"></div>
         </div>
       </section>
@@ -177,7 +177,7 @@
             <p>Calculado sobre el texto original sin alterar, desglosado mediante propiedades y categorías Unicode
               oficiales.</p>
           </div>
-          <div class="tabla-composicion-scroll">
+          <div class="tabla-composicion-scroll dutils-scroll">
             <table class="tabla-composicion" aria-label="Tabla de composición métrica de ambos textos">
               <thead>
                 <tr>

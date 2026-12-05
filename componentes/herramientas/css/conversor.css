@@ -197,21 +197,8 @@
   color: var(--muted);
 }
 
-.campo-control input[type="number"] {
+.campo-control .dutils-num-wrap {
   width: 100%;
-  padding: 8px 10px;
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--line);
-  border-radius: var(--radio-borde, 16px);
-  font-family: var(--fuente-mono);
-  font-size: 0.86rem;
-}
-
-.campo-control input[type="number"]:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
 .campo-control .select-ui {
@@ -221,22 +208,9 @@
 
 .check-normalizar,
 .check-transparencia {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  gap: 10px;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--fg);
-  cursor: pointer;
-  user-select: none;
-}
-
-.check-normalizar input[type="checkbox"],
-.check-transparencia input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
 .pista-control {
@@ -250,43 +224,6 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-/* ---------- Barra de progreso ---------- */
-.progreso-caja {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.progreso-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8rem;
-  color: var(--fg);
-  gap: 8px;
-}
-
-.progreso-cabecera span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.progreso-pista {
-  height: 9px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.progreso-relleno {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-ok));
-  transition: width 0.16s ease-out;
 }
 
 /* ---------- Panel de resultados ---------- */

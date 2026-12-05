@@ -14,6 +14,8 @@
   <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
   <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
   <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+  <script src="../../componentes/ui/rango.js?v=3.0"></script>
+  <script src="../../componentes/ui/input-numero.js?v=3.0"></script>
   <script src="../../componentes/herramientas/conversor-registro.js?v=3.0"></script>
   <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
   <script src="converters/codificador-gif.js"></script>
@@ -95,11 +97,11 @@
             <div class="fila-dos">
               <label class="campo-control">
                 <span>Inicio (s)</span>
-                <input type="number" id="input-inicio" min="0" step="0.1" placeholder="0.0">
+                <input type="number" id="input-inicio" class="dutils-input-num" min="0" step="0.1" placeholder="0.0">
               </label>
               <label class="campo-control">
                 <span>Fin (s)</span>
-                <input type="number" id="input-fin" min="0.1" step="0.1" placeholder="5.0">
+                <input type="number" id="input-fin" class="dutils-input-num" min="0.1" step="0.1" placeholder="5.0">
               </label>
             </div>
             <p class="pista-control" id="pista-tiempo">Si no seleccionas nada, se convertirán los primeros 5 segundos
@@ -119,7 +121,7 @@
             <div id="caja-valor-dim" class="fila-dim oculto">
               <label class="campo-control">
                 <span id="label-valor-dim">Ancho máximo (px)</span>
-                <input type="number" id="input-valor-dim" min="16" step="1" value="480">
+                <input type="number" id="input-valor-dim" class="dutils-input-num" min="16" step="1" value="480">
               </label>
             </div>
             <p class="pista-control" id="pista-dimensiones">Resolución de salida: —</p>
@@ -131,20 +133,20 @@
               <div class="campo-control">
                 <span>FPS (1 – 25)</span>
                 <div class="fps-combo">
-                  <input type="range" id="rango-fps" min="1" max="25" value="10" aria-label="Fotogramas por segundo">
-                  <input type="number" id="input-fps" min="1" max="25" value="10" aria-label="Valor numérico de FPS">
+                  <input type="range" id="rango-fps" class="dutils-range" min="1" max="25" value="10" aria-label="Fotogramas por segundo">
+                  <input type="number" id="input-fps" class="dutils-input-num dutils-input-num-sm" min="1" max="25" value="10" aria-label="Valor numérico de FPS">
                 </div>
               </div>
               <label class="campo-control">
                 <span>Repeticiones (0 = infinito)</span>
-                <input type="number" id="input-repeticiones" min="0" max="9999" step="1" value="0">
+                <input type="number" id="input-repeticiones" class="dutils-input-num" min="0" max="9999" step="1" value="0">
               </label>
             </div>
           </div>
 
           <div class="grupo-control">
-            <label class="check-transparencia">
-              <input type="checkbox" id="check-transparencia">
+            <label class="check-transparencia dutils-check-label">
+              <input type="checkbox" id="check-transparencia" class="dutils-checkbox">
               <span>Preservar transparencia (canal alfa → GIF transparente)</span>
             </label>
             <p class="pista-control" id="pista-transparencia">Disponible para vídeos con canal alfa (WebM VP8/VP9 o MOV
@@ -160,13 +162,13 @@
             </button>
           </div>
 
-          <div id="barra-progreso-caja" class="progreso-caja oculto" aria-live="polite">
-            <div class="progreso-cabecera">
-              <span id="progreso-texto">Preparando conversión...</span>
+          <div id="barra-progreso-caja" class="dutils-progreso-caja oculto" aria-live="polite">
+            <div class="dutils-progreso-cabecera">
+              <span id="progreso-texto" class="dutils-progreso-estado">Preparando conversión...</span>
               <span id="progreso-porcentaje" class="meta-code">0%</span>
             </div>
-            <div class="progreso-pista">
-              <div id="progreso-relleno" class="progreso-relleno"></div>
+            <div class="dutils-progreso-pista">
+              <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
             </div>
           </div>
         </div>

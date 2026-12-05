@@ -907,7 +907,7 @@
 
     var chk = document.createElement("input");
     chk.type = "checkbox";
-    chk.className = "yt-fila-checkbox";
+    chk.className = "dutils-checkbox yt-fila-checkbox";
     chk.checked = !!item.seleccionado;
     chk.setAttribute("aria-label", "Incluir " + item.titulo + " en el ZIP");
     chk.addEventListener("change", function () {
@@ -975,7 +975,7 @@
     colCtrl.className = "yt-fila-controles";
 
     var selFmt = document.createElement("select");
-    selFmt.className = "select-ui yt-select-fmt-mini";
+    selFmt.className = "select-ui dutils-select-sm yt-select-fmt-mini";
     selFmt.setAttribute("aria-label", "Formato para " + item.titulo);
     [
       { v: "", t: "Global (" + estado.formatoLote.toUpperCase() + ")" },
@@ -990,7 +990,7 @@
     });
 
     var selCal = document.createElement("select");
-    selCal.className = "select-ui yt-select-mini";
+    selCal.className = "select-ui dutils-select-sm yt-select-mini";
     selCal.setAttribute("aria-label", "Calidad para " + item.titulo);
 
     function poblarSelectCalidadFila() {

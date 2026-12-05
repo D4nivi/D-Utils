@@ -52,25 +52,6 @@ main {
   margin-top: 2px;
 }
 
-.input-numero {
-  width: 100%;
-  padding: 7px 10px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radio-borde, 6px);
-  color: var(--fg);
-  font-family: var(--fuente-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  outline: none;
-  transition: border-color .15s ease;
-}
-
-.input-numero:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 8px var(--accent-glow);
-}
-
 /* =========================================================
    Layout de dos bloques de texto grandes
    ========================================================= */

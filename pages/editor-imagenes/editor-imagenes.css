@@ -435,23 +435,8 @@
   color: var(--muted);
 }
 
-.ei-campo-num input {
+.ei-campo-num .dutils-num-wrap {
   width: 100%;
-  padding: 7px 10px;
-  background: var(--bg);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radio-borde);
-  color: var(--fg);
-  font-family: var(--fuente-mono);
-  font-size: 0.84rem;
-  font-weight: 700;
-  box-sizing: border-box;
-}
-
-.ei-campo-num input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
 .ei-btn-candado.activo {
@@ -628,12 +613,6 @@
 .ei-segmento-compacto .btn-segmento {
   padding: 5px 8px;
   font-size: 0.74rem;
-}
-
-.ei-range {
-  width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
 .ei-numero-fila {

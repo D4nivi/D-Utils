@@ -157,4 +157,12 @@
     vincularTodos: vincularTodos,
     crearColumnaPasos: crearColumnaPasos
   };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      vincularTodos(document);
+    });
+  } else {
+    vincularTodos(document);
+  }
 })(window);

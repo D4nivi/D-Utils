@@ -617,6 +617,7 @@
     $("input-calidad").addEventListener("input", function () {
       var v = Math.min(100, Math.max(1, Math.round(Number(this.value) || 85)));
       $("rango-calidad").value = v;
+      if (window.DUtilsRango) window.DUtilsRango.actualizarProgreso($("rango-calidad"));
       actualizarControlesCalidad(estado.modoCalidad);
     });
 
@@ -624,6 +625,7 @@
       var v = Math.min(100, Math.max(1, Math.round(Number(this.value) || 85)));
       this.value = v;
       $("rango-calidad").value = v;
+      if (window.DUtilsRango) window.DUtilsRango.actualizarProgreso($("rango-calidad"));
       actualizarControlesCalidad(estado.modoCalidad);
     });
 

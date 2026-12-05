@@ -1123,6 +1123,7 @@
           if (rangoVol) rangoVol.value = "0";
         }
         actualizarIconoVolumen();
+        if (rangoVol && window.DUtilsRango) window.DUtilsRango.actualizarProgreso(rangoVol);
       });
     }
     if (rangoVol && video) {
@@ -1133,6 +1134,7 @@
         video.muted = video.volume === 0;
         if (video.volume > 0) estado.ultimoVolumen = video.volume;
         actualizarIconoVolumen();
+        if (rangoVol && window.DUtilsRango) window.DUtilsRango.actualizarProgreso(rangoVol);
       });
     }
 

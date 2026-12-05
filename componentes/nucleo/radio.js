@@ -773,7 +773,7 @@
 
     // Lista de canciones
     modalListaEl = document.createElement("div");
-    modalListaEl.className = "radio-modal-lista";
+    modalListaEl.className = "radio-modal-lista dutils-scroll-sm";
     modalListaEl.setAttribute("role", "listbox");
     modalListaEl.setAttribute("aria-label", "Canciones de la playlist");
 

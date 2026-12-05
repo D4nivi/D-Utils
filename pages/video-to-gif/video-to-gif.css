@@ -82,13 +82,12 @@
   gap: 8px;
 }
 
-.fps-combo input[type="range"] {
-  flex: 1;
-  accent-color: var(--accent);
+.fps-combo .dutils-range {
+  flex: 1 1 auto;
 }
 
-.fps-combo input[type="number"] {
-  width: 68px;
+.fps-combo .dutils-num-wrap {
+  width: 84px;
   flex-shrink: 0;
 }
 

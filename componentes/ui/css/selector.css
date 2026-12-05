@@ -1,10 +1,11 @@
 /* =========================================================
    D-Utils · Componente UI: Selectores y Parte Derecha de Combobox
-   - CSS puro para <select class="dutils-select"> (sin wrappers extra)
+   - CSS puro para select.select-ui y .dutils-select (sin wrappers extra)
    - Unificación estética para la parte derecha de DUtilsComboNumerico
    ========================================================= */
 
 /* ---------- 1. Desplegable <select> en CSS puro ---------- */
+select.select-ui,
 .dutils-select {
   --sel-chev-size: 15px;
   --sel-chev-right: 9px;
@@ -33,31 +34,37 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
+select.select-ui:hover:not(:disabled),
 .dutils-select:hover:not(:disabled) {
   --sel-der-1: #ffeb52;
   --sel-der-2: #ffd000;
   box-shadow: 0 0 10px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
 }
 
+select.select-ui:focus-visible,
+select.select-ui:focus,
 .dutils-select:focus-visible,
 .dutils-select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow), 2px 3px 0 var(--bob-tinta);
 }
 
+select.select-ui:disabled,
 .dutils-select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
 }
 
+select.select-ui option,
 .dutils-select option {
   background: var(--card);
   color: var(--fg);
 }
 
 /* Variante compacta (filas de playlist, tablas o ruleta) */
-.dutils-select-sm {
+.dutils-select-sm,
+select.select-ui.dutils-select-sm {
   --sel-chev-size: 13px;
   --sel-chev-right: 7px;
   --sel-ancho-der: 28px;

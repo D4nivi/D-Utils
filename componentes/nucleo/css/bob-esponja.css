@@ -281,7 +281,7 @@ button.sec:hover:not(:disabled),
 
 /* 2. Botones Primarios -> Estampado de Piña (orden posterior para ganar a .btn) */
 .btn-primario,
-:where(button:not(.sec):not(.sound-btn):not(.cursor-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):not(.cartel-paginacion):not(.ei-swatch):not(.dutils-combo-toggle):not(.dutils-combo-opcion)) {
+:where(button:not(.sec):not(.sound-btn):not(.cursor-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):not(.cartel-paginacion):not(.ei-swatch):not(.dutils-combo-toggle):not(.dutils-combo-opcion):not(.dutils-num-paso)) {
   background: var(--bob-patron-pina);
   color: #1f1204;
   border: 2.5px solid var(--bob-tinta);
@@ -293,7 +293,7 @@ button.sec:hover:not(:disabled),
 }
 
 .btn-primario:hover:not(:disabled),
-:where(button:not(.sec):not(.sound-btn):not(.cursor-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):not(.cartel-paginacion):not(.ei-swatch):not(.dutils-combo-toggle):not(.dutils-combo-opcion):hover:not(:disabled)) {
+:where(button:not(.sec):not(.sound-btn):not(.cursor-btn):not(.radio-btn):not(.radio-vol-btn):not(.radio-modal-nav):not(.radio-modal-ctrl):not(.radio-modal-toggle):not(.radio-modal-track):not(.btn-cerrar-modal):not(.btn-limpiar-busqueda):not(.btn-segmento):not(.bob-momento-btn):not(.sym-btn):not(.filter-chip):not(.btn):not(.btn-funcion):not(.btn-opcion):not(.escenario-adorno):not(.personaje-zona-clic):not(.cartel-paginacion):not(.ei-swatch):not(.dutils-combo-toggle):not(.dutils-combo-opcion):not(.dutils-num-paso):hover:not(:disabled)) {
   background: var(--bob-patron-esponja);
   color: #1f1204;
   border-color: var(--bob-tinta);

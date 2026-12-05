@@ -13,6 +13,8 @@
   <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
   <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
   <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+  <script src="../../componentes/ui/rango.js?v=3.0"></script>
+  <script src="../../componentes/ui/input-numero.js?v=3.0"></script>
   <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
   <script src="motor-ffmpeg.js"></script>
   <script src="recortar-video.js"></script>
@@ -110,8 +112,8 @@
             </div>
 
             <div class="rv-transporte-der">
-              <label class="rv-check-bucle" title="Repetir automáticamente el tramo seleccionado al reproducir">
-                <input type="checkbox" id="check-bucle-tramo" checked>
+              <label class="dutils-check-pill" title="Repetir automáticamente el tramo seleccionado al reproducir">
+                <input type="checkbox" id="check-bucle-tramo" class="dutils-checkbox dutils-checkbox-sm" checked>
                 <span class="btn-icono" id="ico-bucle"></span>
                 <span>Solo tramo</span>
               </label>
@@ -119,7 +121,7 @@
                 title="Silenciar o activar sonido" aria-label="Silenciar o activar sonido">
                 <span class="btn-icono" id="ico-volumen"></span>
               </button>
-              <input type="range" id="rango-volumen" class="rv-rango-volumen" min="0" max="1" step="0.05" value="1"
+              <input type="range" id="rango-volumen" class="dutils-range dutils-range-sm rv-rango-volumen" min="0" max="1" step="0.05" value="1"
                 aria-label="Volumen del vídeo">
             </div>
           </div>
@@ -200,7 +202,7 @@
                     <input type="text" id="input-inicio-texto" class="rv-input-tiempo" value="00:00:00.000"
                       autocomplete="off" spellcheck="false" aria-label="Inicio en formato HH:MM:SS.mmm">
                     <label class="rv-input-seg-wrap" title="Segundos decimales">
-                      <input type="number" id="input-inicio-seg" class="rv-input-seg" min="0" step="0.001" value="0.000"
+                      <input type="number" id="input-inicio-seg" class="dutils-input-num dutils-input-num-sm rv-input-seg" min="0" step="0.001" value="0.000"
                         aria-label="Inicio en segundos">
                       <span>s</span>
                     </label>
@@ -226,7 +228,7 @@
                     <input type="text" id="input-fin-texto" class="rv-input-tiempo" value="00:00:00.000"
                       autocomplete="off" spellcheck="false" aria-label="Fin en formato HH:MM:SS.mmm">
                     <label class="rv-input-seg-wrap" title="Segundos decimales">
-                      <input type="number" id="input-fin-seg" class="rv-input-seg" min="0" step="0.001" value="0.000"
+                      <input type="number" id="input-fin-seg" class="dutils-input-num dutils-input-num-sm rv-input-seg" min="0" step="0.001" value="0.000"
                         aria-label="Fin en segundos">
                       <span>s</span>
                     </label>
@@ -326,16 +328,16 @@
             </div>
 
             <!-- Progreso de carga WASM y procesamiento -->
-            <div id="caja-progreso" class="rv-progreso-caja oculto" aria-live="polite">
-              <div class="rv-progreso-head">
-                <span id="progreso-texto">Preparando exportación...</span>
-                <span class="rv-progreso-nums">
+            <div id="caja-progreso" class="dutils-progreso-caja oculto" aria-live="polite">
+              <div class="dutils-progreso-cabecera">
+                <span id="progreso-texto" class="dutils-progreso-estado">Preparando exportación...</span>
+                <span class="dutils-progreso-nums">
                   <span id="progreso-tiempo" class="meta-code">0.0 s</span>
                   <strong id="progreso-pct" class="meta-code">0%</strong>
                 </span>
               </div>
-              <div class="rv-progreso-pista">
-                <div id="progreso-relleno" class="rv-progreso-relleno"></div>
+              <div class="dutils-progreso-pista">
+                <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
               </div>
             </div>
           </div>

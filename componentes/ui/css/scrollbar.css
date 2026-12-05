@@ -2,40 +2,62 @@
    D-Utils · Componente UI: Scrollbars (Día / Noche)
    - Estilo coherente con la paleta Bob Esponja
    - Margen en los extremos del track para no sobresalir de bordes redondeados
-   - Compatible con navegadores Chromium/WebKit y estándar CSS
+   - @supports (-moz-appearance: none) aísla Firefox para no anular ::-webkit-scrollbar en Chromium
    ========================================================= */
 
-/* Estándar W3C (Firefox y navegadores compatibles) */
-.dutils-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) transparent;
+/* Estándar solo para Firefox (en Chromium desactivaría ::-webkit-scrollbar) */
+@supports (-moz-appearance: none) {
+  html,
+  textarea,
+  .dutils-scroll,
+  .dutils-scroll-sm {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+  }
+
+  :root[data-bob-momento="noche"] html,
+  :root[data-bob-momento="noche"] textarea,
+  :root[data-bob-momento="noche"] .dutils-scroll,
+  :root[data-bob-momento="noche"] .dutils-scroll-sm {
+    scrollbar-color: var(--accent) rgba(6, 15, 32, 0.5);
+  }
 }
 
-/* Chromium / Edge / Safari */
+/* Chromium / Edge / Safari: Estándar y global */
+html::-webkit-scrollbar,
+textarea::-webkit-scrollbar,
 .dutils-scroll::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
+html::-webkit-scrollbar-button,
+textarea::-webkit-scrollbar-button,
 .dutils-scroll::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 
+html::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track,
 .dutils-scroll::-webkit-scrollbar-track {
   background: rgba(var(--accent-rgb), 0.10);
   border-radius: 999px;
 }
 
+textarea::-webkit-scrollbar-track:vertical,
 .dutils-scroll::-webkit-scrollbar-track:vertical {
   margin: 12px 0;
 }
 
+textarea::-webkit-scrollbar-track:horizontal,
 .dutils-scroll::-webkit-scrollbar-track:horizontal {
   margin: 0 12px;
 }
 
+html::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb,
 .dutils-scroll::-webkit-scrollbar-thumb {
   background: var(--bob-esponja-1);
   border: 2px solid var(--bob-tinta);
@@ -43,24 +65,25 @@
   background-clip: padding-box;
 }
 
+html::-webkit-scrollbar-thumb:hover,
+textarea::-webkit-scrollbar-thumb:hover,
 .dutils-scroll::-webkit-scrollbar-thumb:hover {
   background: var(--bob-pina-1);
 }
 
+html::-webkit-scrollbar-thumb:active,
+textarea::-webkit-scrollbar-thumb:active,
 .dutils-scroll::-webkit-scrollbar-thumb:active {
   background: var(--bob-pina-2);
 }
 
+html::-webkit-scrollbar-corner,
+textarea::-webkit-scrollbar-corner,
 .dutils-scroll::-webkit-scrollbar-corner {
   background: transparent;
 }
 
 /* Variante compacta para menús desplegables o cajas reducidas */
-.dutils-scroll-sm {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) transparent;
-}
-
 .dutils-scroll-sm::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -100,20 +123,22 @@
 }
 
 /* Ajuste nocturno para contraste óptimo sobre fondos oscuros */
-:root[data-bob-momento="noche"] .dutils-scroll {
-  scrollbar-color: var(--accent) rgba(6, 15, 32, 0.5);
-}
-
+:root[data-bob-momento="noche"] html::-webkit-scrollbar-track,
+:root[data-bob-momento="noche"] textarea::-webkit-scrollbar-track,
 :root[data-bob-momento="noche"] .dutils-scroll::-webkit-scrollbar-track,
 :root[data-bob-momento="noche"] .dutils-scroll-sm::-webkit-scrollbar-track {
   background: rgba(58, 209, 242, 0.12);
 }
 
+:root[data-bob-momento="noche"] html::-webkit-scrollbar-thumb,
+:root[data-bob-momento="noche"] textarea::-webkit-scrollbar-thumb,
 :root[data-bob-momento="noche"] .dutils-scroll::-webkit-scrollbar-thumb {
   background: var(--accent);
   border-color: var(--bob-tinta);
 }
 
+:root[data-bob-momento="noche"] html::-webkit-scrollbar-thumb:hover,
+:root[data-bob-momento="noche"] textarea::-webkit-scrollbar-thumb:hover,
 :root[data-bob-momento="noche"] .dutils-scroll::-webkit-scrollbar-thumb:hover,
 :root[data-bob-momento="noche"] .dutils-scroll-sm::-webkit-scrollbar-thumb:hover {
   background: var(--accent-sec);

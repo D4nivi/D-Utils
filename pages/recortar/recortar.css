@@ -21,13 +21,8 @@ main {
   color: var(--muted);
 }
 
-.opts input {
-  width: 110px;
-  padding: 8px;
-  color: var(--fg);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radio-borde);
+.opts .dutils-num-wrap {
+  width: 122px;
 }
 
 main details {

@@ -84,7 +84,7 @@
           </div>
         </div>
 
-        <ul id="lista-cola" class="cola-lista" aria-label="Audios en cola para convertir"></ul>
+        <ul id="lista-cola" class="cola-lista dutils-scroll" aria-label="Audios en cola para convertir"></ul>
         <p class="pista-control" id="pista-cola">Puedes seguir arrastrando más archivos de audio antes de iniciar la conversión.</p>
       </div>
 
@@ -140,8 +140,8 @@
 
         <div class="grupo-control">
           <div class="grupo-titulo">3. Volumen y ganancia</div>
-          <label class="check-normalizar">
-            <input type="checkbox" id="check-normalizar">
+          <label class="check-normalizar dutils-check-label">
+            <input type="checkbox" id="check-normalizar" class="dutils-checkbox">
             <span>Normalizar volumen máximo (-1 dBFS)</span>
           </label>
           <p class="pista-control" id="pista-normalizar">Desactivado: mantiene el volumen dinámico original de cada archivo.</p>
@@ -156,13 +156,13 @@
           </button>
         </div>
 
-        <div id="barra-progreso-caja" class="progreso-caja oculto" aria-live="polite">
-          <div class="progreso-cabecera">
-            <span id="progreso-texto">Preparando lote...</span>
+        <div id="barra-progreso-caja" class="dutils-progreso-caja oculto" aria-live="polite">
+          <div class="dutils-progreso-cabecera">
+            <span id="progreso-texto" class="dutils-progreso-estado">Preparando lote...</span>
             <span id="progreso-porcentaje" class="meta-code">0%</span>
           </div>
-          <div class="progreso-pista">
-            <div id="progreso-relleno" class="progreso-relleno"></div>
+          <div class="dutils-progreso-pista">
+            <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
           </div>
         </div>
       </div>

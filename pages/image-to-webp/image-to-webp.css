@@ -31,14 +31,12 @@
   gap: 10px;
 }
 
-.calidad-combo input[type="range"] {
+.calidad-combo .dutils-range {
   flex: 1 1 auto;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
-.calidad-combo input[type="number"] {
-  width: 74px;
+.calidad-combo .dutils-num-wrap {
+  width: 90px;
   flex-shrink: 0;
 }
 

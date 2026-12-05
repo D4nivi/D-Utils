@@ -13,6 +13,12 @@
 @import "../../componentes/ui/css/modal.css?v=3.0";
 @import "../../componentes/nucleo/css/bob-esponja.css?v=3.0";
 @import "../../componentes/nucleo/css/shell.css?v=3.0";
+@import "../../componentes/ui/css/scrollbar.css?v=3.0";
+@import "../../componentes/ui/css/checkbox.css?v=3.0";
+@import "../../componentes/ui/css/selector.css?v=3.0";
+@import "../../componentes/ui/css/rango.css?v=3.0";
+@import "../../componentes/ui/css/input-numero.css?v=3.0";
+@import "../../componentes/ui/css/progreso.css?v=3.0";
 
 /* ---------- Fuentes ----------
    Rubik y Spongeboy Me Bob (alojadas localmente en assets/fonts). */

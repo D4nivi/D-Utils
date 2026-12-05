@@ -138,22 +138,6 @@
   overscroll-behavior: contain;
 }
 
-/* Barra de desplazamiento personalizada */
-.lista-filas-avanzadas::-webkit-scrollbar {
-  width: 6px;
-}
-.lista-filas-avanzadas::-webkit-scrollbar-track {
-  background: rgba(var(--accent-rgb), 0.08);
-  border-radius: 3px;
-}
-.lista-filas-avanzadas::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 3px;
-}
-.lista-filas-avanzadas::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
 /* Fila individual en Modo Avanzado */
 .fila-opcion {
   display: flex;
@@ -234,41 +218,7 @@
 }
 
 .select-prob {
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radio-borde);
-  color: var(--fg);
-  font-family: var(--fuente-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 9px 28px 9px 10px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  min-width: 82px;
-}
-
-.select-prob:hover {
-  border-color: var(--accent);
-}
-
-.select-prob:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-glow);
-}
-
-.select-prob-icono {
-  position: absolute;
-  right: 8px;
-  pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
+  min-width: 90px;
 }
 
 /* Botón de papelera reducido y más compacto */

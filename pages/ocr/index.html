@@ -14,6 +14,7 @@
 <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
 <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
 <script src="../../componentes/ui/bloque-texto.js?v=3.0"></script>
+<script src="../../componentes/ui/input-numero.js?v=3.0"></script>
 <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
 <script src="assets/tesseract.min.js"></script>
 <script src="ocr.js"></script>
@@ -129,7 +130,7 @@
           <span class="opcion-nombre">Margen perimetral blanco (px)</span>
         </div>
         <div class="ocr-margen-control">
-          <input type="number" id="input-margen" class="select-ui ocr-input-margen" min="0" max="100" value="20">
+          <input type="number" id="input-margen" class="dutils-input-num ocr-input-margen" min="0" max="100" value="20">
           <span class="opcion-desc">Evita errores de detección cuando el texto toca los bordes exteriores.</span>
         </div>
       </div>
@@ -150,13 +151,13 @@
   </section>
 
   <!-- HUD de Progreso Reactivo -->
-  <div id="progreso-panel" class="ocr-progreso-panel oculto" aria-live="polite">
-    <div class="ocr-progreso-cabecera">
-      <div id="progreso-estado" class="ocr-progreso-estado"><span class="pulse-dot"></span>Iniciando...</div>
+  <div id="progreso-panel" class="dutils-progreso-caja ocr-progreso-panel oculto" aria-live="polite">
+    <div class="dutils-progreso-cabecera">
+      <div id="progreso-estado" class="dutils-progreso-estado ocr-progreso-estado"><span class="pulse-dot"></span>Iniciando...</div>
       <div id="progreso-tiempo" class="ocr-progreso-tiempo">Tiempo: 0.0s</div>
     </div>
-    <div class="ocr-barra-track">
-      <div id="barra-progreso-fill" class="ocr-barra-fill"></div>
+    <div class="dutils-progreso-pista">
+      <div id="barra-progreso-fill" class="dutils-progreso-relleno"></div>
     </div>
   </div>
 

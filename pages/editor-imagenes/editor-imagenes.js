@@ -867,6 +867,7 @@
         var radio = sel ? sel.radio : ui.radioNumero;
         inputGrosor.value = radio;
         valorGrosor.textContent = radio + " px";
+        if (global.DUtilsRango) global.DUtilsRango.actualizarProgreso(inputGrosor);
       } else if (muestraGrosor) {
         labelGrosor.textContent = "Grosor de trazo";
         inputGrosor.min = 1;
@@ -874,6 +875,7 @@
         var grosor = sel ? sel.grosor : ui.grosor;
         inputGrosor.value = grosor;
         valorGrosor.textContent = grosor + " px";
+        if (global.DUtilsRango) global.DUtilsRango.actualizarProgreso(inputGrosor);
       }
 
       if (muestraTexto) {

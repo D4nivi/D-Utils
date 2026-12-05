@@ -345,7 +345,7 @@
       selectWrap.className = "select-prob-wrap";
 
       var select = document.createElement("select");
-      select.className = "select-prob";
+      select.className = "select-ui dutils-select-sm select-prob";
       select.setAttribute("aria-label", "Seleccionar probabilidad para opción " + (index + 1));
 
       VALORES_PROBABILIDAD.forEach(function (val) {
@@ -368,12 +368,7 @@
         dibujarRuleta();
       });
 
-      var iconoChevron = document.createElement("span");
-      iconoChevron.className = "select-prob-icono";
-      iconoChevron.innerHTML = (window.DUtilsIconos && window.DUtilsIconos.chevronAbajo) || "▼";
-
       selectWrap.appendChild(select);
-      selectWrap.appendChild(iconoChevron);
 
       // Botón papelera para eliminar fila
       var btnBorrar = document.createElement("button");

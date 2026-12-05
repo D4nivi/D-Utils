@@ -142,36 +142,12 @@
   font-weight: 600;
 }
 
-.rv-check-bucle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  user-select: none;
-  font-size: 0.8rem;
-  font-family: var(--fuente-mono);
-  color: var(--fg);
-  padding: 4px 8px;
-  border-radius: var(--radio-borde, 16px);
-  border: 1.5px solid var(--line);
-  background: var(--card-bg);
-}
-
-.rv-check-bucle input[type="checkbox"] {
-  accent-color: var(--accent);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-}
-
 .rv-btn-icono-solo {
   padding: 7px 9px;
 }
 
 .rv-rango-volumen {
-  width: 72px;
-  accent-color: var(--accent);
-  cursor: pointer;
+  width: 82px;
 }
 
 /* ---------- Línea de tiempo dual-handle ---------- */
@@ -421,13 +397,12 @@
 
 .rv-ms-inputs {
   display: grid;
-  grid-template-columns: 1fr 112px;
+  grid-template-columns: 1fr 132px;
   gap: 8px;
   align-items: center;
 }
 
-.rv-input-tiempo,
-.rv-input-seg {
+.rv-input-tiempo {
   width: 100%;
   padding: 8px 10px;
   background: var(--card);
@@ -440,8 +415,11 @@
   font-weight: 700;
 }
 
-.rv-input-tiempo:focus,
-.rv-input-seg:focus {
+.rv-input-seg {
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-input-tiempo:focus {
   outline: none;
   border-color: var(--accent-sec);
   box-shadow: 0 0 0 2px var(--accent-glow);
@@ -458,12 +436,12 @@
 }
 
 .rv-input-seg-wrap .rv-input-seg {
-  padding-right: 24px;
+  padding-right: 22px;
 }
 
 .rv-input-seg-wrap span {
   position: absolute;
-  right: 10px;
+  right: 28px;
   font-family: var(--fuente-mono);
   font-size: 0.8rem;
   color: var(--muted);
@@ -532,48 +510,6 @@
 
 .rv-btn-exportar {
   flex: 1 1 180px;
-}
-
-.rv-progreso-caja {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px 12px;
-  border-radius: var(--radio-card, 18px);
-  border: 1.5px solid var(--line);
-  background: var(--card);
-}
-
-.rv-progreso-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.8rem;
-  color: var(--fg);
-}
-
-.rv-progreso-nums {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.rv-progreso-pista {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--card-bg);
-  border: 1.5px solid var(--line);
-  overflow: hidden;
-}
-
-.rv-progreso-relleno {
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
-  transition: width 0.14s ease;
 }
 
 /* ---------- Panel de resultado ---------- */

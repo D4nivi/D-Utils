@@ -13,6 +13,7 @@
   <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
   <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
   <script src="../../componentes/ui/toast.js?v=3.0"></script>
+  <script src="../../componentes/ui/input-numero.js?v=3.0"></script>
   <script src="../../componentes/herramientas/zip.js?v=3.0"></script>
   <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
   <script src="../audio-to-mp3/converters/lame.min.js"></script>
@@ -240,13 +241,13 @@
             </div>
 
             <!-- Progreso descarga/conversión individual -->
-            <div id="unico-progreso-caja" class="yt-progreso-caja oculto">
-              <div class="yt-progreso-head">
-                <span id="unico-progreso-texto">Preparando descarga...</span>
-                <strong id="unico-progreso-pct">0%</strong>
+            <div id="unico-progreso-caja" class="dutils-progreso-caja oculto">
+              <div class="dutils-progreso-cabecera">
+                <span id="unico-progreso-texto" class="dutils-progreso-estado">Preparando descarga...</span>
+                <strong id="unico-progreso-pct" class="meta-code">0%</strong>
               </div>
-              <div class="yt-progreso-pista">
-                <div id="unico-progreso-relleno" class="yt-progreso-relleno"></div>
+              <div class="dutils-progreso-pista">
+                <div id="unico-progreso-relleno" class="dutils-progreso-relleno"></div>
               </div>
             </div>
 
@@ -330,11 +331,11 @@
               <span class="yt-etiqueta-control">RANGO A DESCARGAR:</span>
               <label class="yt-rango-input-lbl">
                 <span>Desde #</span>
-                <input type="number" id="input-rango-desde" min="1" value="1" class="yt-input-num" />
+                <input type="number" id="input-rango-desde" min="1" value="1" class="dutils-input-num dutils-input-num-sm yt-input-num" />
               </label>
               <label class="yt-rango-input-lbl">
                 <span>Hasta #</span>
-                <input type="number" id="input-rango-hasta" min="1" value="25" class="yt-input-num" />
+                <input type="number" id="input-rango-hasta" min="1" value="25" class="dutils-input-num dutils-input-num-sm yt-input-num" />
               </label>
               <button type="button" id="btn-aplicar-rango" class="btn btn-sm">Aplicar rango</button>
               <button type="button" id="btn-deseleccionar-todo"
@@ -352,13 +353,13 @@
           </div>
 
           <!-- Progreso global de descarga ZIP -->
-          <div id="lote-progreso-caja" class="yt-progreso-caja oculto">
-            <div class="yt-progreso-head">
-              <span id="lote-progreso-texto">Preparando lote...</span>
-              <strong id="lote-progreso-pct">0%</strong>
+          <div id="lote-progreso-caja" class="dutils-progreso-caja oculto">
+            <div class="dutils-progreso-cabecera">
+              <span id="lote-progreso-texto" class="dutils-progreso-estado">Preparando lote...</span>
+              <strong id="lote-progreso-pct" class="meta-code">0%</strong>
             </div>
-            <div class="yt-progreso-pista">
-              <div id="lote-progreso-relleno" class="yt-progreso-relleno"></div>
+            <div class="dutils-progreso-pista">
+              <div id="lote-progreso-relleno" class="dutils-progreso-relleno"></div>
             </div>
           </div>
         </div>

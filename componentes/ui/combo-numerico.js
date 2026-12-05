@@ -138,13 +138,16 @@
     var toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "dutils-combo-toggle";
-    toggle.textContent = "▾";
+    toggle.innerHTML = (global.DUtilsIconos && global.DUtilsIconos.chevronAbajo) || "▾";
     toggle.setAttribute("aria-label", opciones.ariaLabelToggle || "Valores predefinidos");
     toggle.setAttribute("aria-expanded", "false");
+    if (global.DUtilsInputNumero && typeof global.DUtilsInputNumero.crearColumnaPasos === "function") {
+      caja.appendChild(global.DUtilsInputNumero.crearColumnaPasos(input));
+    }
     caja.appendChild(toggle);
 
     var menu = document.createElement("div");
-    menu.className = "dutils-combo-menu";
+    menu.className = "dutils-combo-menu dutils-scroll-sm";
     menu.hidden = true;
     menu.setAttribute("role", "listbox");
     menu.setAttribute("aria-label", opciones.ariaLabelMenu || opciones.etiqueta || "Valores predefinidos");

@@ -385,12 +385,14 @@
     $("input-fps").addEventListener("input", function () {
       var v = Math.min(25, Math.max(1, Math.round(Number(this.value) || 10)));
       $("rango-fps").value = v;
+      if (window.DUtilsRango) window.DUtilsRango.actualizarProgreso($("rango-fps"));
     });
 
     $("input-fps").addEventListener("blur", function () {
       var v = Math.min(25, Math.max(1, Math.round(Number(this.value) || 10)));
       this.value = v;
       $("rango-fps").value = v;
+      if (window.DUtilsRango) window.DUtilsRango.actualizarProgreso($("rango-fps"));
     });
 
     // Conversión y cancelación

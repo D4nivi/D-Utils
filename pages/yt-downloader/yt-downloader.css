@@ -377,43 +377,6 @@
   color: var(--muted);
 }
 
-/* ---------- Barra de progreso compartida ---------- */
-.yt-progreso-caja {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radio-card, 18px);
-}
-
-.yt-progreso-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-family: var(--fuente-mono);
-  font-size: 0.78rem;
-  color: var(--fg);
-}
-
-.yt-progreso-pista {
-  width: 100%;
-  height: 10px;
-  background: var(--card-bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.yt-progreso-relleno {
-  width: 0%;
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.16s ease;
-}
-
 /* ---------- Vista de Vídeo Individual ---------- */
 .yt-seccion-resultado {
   margin-bottom: 28px;
@@ -613,23 +576,12 @@
   color: var(--fg);
 }
 
-.yt-input-num {
-  width: 78px;
-  padding: 6px 10px;
-  background: var(--card-bg);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radio-borde, 16px);
-  color: var(--fg);
-  font-family: var(--fuente-mono);
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-align: center;
-  outline: none;
+.yt-rango-input-lbl .dutils-num-wrap {
+  width: 88px;
 }
 
-.yt-input-num:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 8px var(--accent-glow);
+.yt-input-num {
+  text-align: center;
 }
 
 .yt-chips-rangos {
@@ -699,13 +651,6 @@
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--muted);
-}
-
-.yt-fila-checkbox {
-  width: 19px;
-  height: 19px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
 .yt-fila-thumb {
@@ -779,14 +724,11 @@
 }
 
 .yt-select-mini {
-  padding: 6px 10px;
-  font-size: 0.76rem;
   max-width: 195px;
 }
 
 .yt-select-fmt-mini {
-  padding: 6px 8px;
-  font-size: 0.76rem;
+  min-width: 105px;
 }
 
 /* ---------- Responsive ---------- */

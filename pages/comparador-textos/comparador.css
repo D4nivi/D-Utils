@@ -77,21 +77,9 @@
 }
 
 .opcion-check {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
   font-family: var(--fuente-mono);
   font-size: 0.82rem;
-  color: var(--fg);
-  cursor: pointer;
-  user-select: none;
-}
-
-.opcion-check input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
-  cursor: pointer;
 }
 
 .acciones-barra-diff {

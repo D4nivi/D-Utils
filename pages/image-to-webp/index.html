@@ -13,6 +13,8 @@
 <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
 <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
 <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+<script src="../../componentes/ui/rango.js?v=3.0"></script>
+<script src="../../componentes/ui/input-numero.js?v=3.0"></script>
 <script src="../../componentes/herramientas/zip.js?v=3.0"></script>
 <script src="../../componentes/herramientas/conversor-registro.js?v=3.0"></script>
 <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
@@ -83,7 +85,7 @@
           </div>
         </div>
 
-        <ul id="lista-cola" class="cola-lista" aria-label="Imágenes en cola para convertir"></ul>
+        <ul id="lista-cola" class="cola-lista dutils-scroll" aria-label="Imágenes en cola para convertir"></ul>
         <p class="pista-control" id="pista-cola">Puedes seguir arrastrando o pegando (Ctrl+V) más imágenes antes de convertir.</p>
       </div>
 
@@ -99,8 +101,8 @@
           <div id="caja-calidad-slider" class="campo-control">
             <span>Calidad (1 – 100)</span>
             <div class="calidad-combo">
-              <input type="range" id="rango-calidad" min="1" max="100" value="85" aria-label="Calidad WebP">
-              <input type="number" id="input-calidad" min="1" max="100" value="85" aria-label="Valor numérico de calidad WebP">
+              <input type="range" id="rango-calidad" class="dutils-range" min="1" max="100" value="85" aria-label="Calidad WebP">
+              <input type="number" id="input-calidad" class="dutils-input-num dutils-input-num-sm" min="1" max="100" value="85" aria-label="Valor numérico de calidad WebP">
             </div>
           </div>
           <p class="pista-control" id="pista-calidad">85% ofrece un equilibrio óptimo entre nitidez y reducción de peso.</p>
@@ -116,7 +118,7 @@
           <div id="caja-valor-dim" class="fila-dim oculto">
             <label class="campo-control">
               <span id="label-valor-dim">Ancho máximo (px)</span>
-              <input type="number" id="input-valor-dim" min="16" step="1" value="1280">
+              <input type="number" id="input-valor-dim" class="dutils-input-num" min="16" step="1" value="1280">
             </label>
           </div>
           <p class="pista-control" id="pista-dimensiones">Se mantendrá la resolución original de cada imagen.</p>
@@ -124,8 +126,8 @@
 
         <div class="grupo-control">
           <div class="grupo-titulo">3. Transparencia y fondo</div>
-          <label class="check-transparencia">
-            <input type="checkbox" id="check-transparencia" checked>
+          <label class="check-transparencia dutils-check-label">
+            <input type="checkbox" id="check-transparencia" class="dutils-checkbox" checked>
             <span>Preservar transparencia (canal alfa → WebP transparente)</span>
           </label>
           <div id="caja-color-fondo" class="fila-color-fondo oculto">
@@ -146,13 +148,13 @@
           </button>
         </div>
 
-        <div id="barra-progreso-caja" class="progreso-caja oculto" aria-live="polite">
-          <div class="progreso-cabecera">
-            <span id="progreso-texto">Preparando lote...</span>
+        <div id="barra-progreso-caja" class="dutils-progreso-caja oculto" aria-live="polite">
+          <div class="dutils-progreso-cabecera">
+            <span id="progreso-texto" class="dutils-progreso-estado">Preparando lote...</span>
             <span id="progreso-porcentaje" class="meta-code">0%</span>
           </div>
-          <div class="progreso-pista">
-            <div id="progreso-relleno" class="progreso-relleno"></div>
+          <div class="dutils-progreso-pista">
+            <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
           </div>
         </div>
       </div>

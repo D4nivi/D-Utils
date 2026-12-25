@@ -228,6 +228,20 @@
       tags: ["100% LOCAL", "TRANSFORMAR", "MP4 / MOV / MKV"],
       icono: "estirar-video",
       keywords: "estirar video transformar redimensionar cambiar dimensiones tamano aspecto cuadrado 1:1 16:9 9:16 ancho alto wide deformar mp4 mov mkv ffmpeg wasm navegador local"
+    },
+    {
+      id: "comprimir-video",
+      titulo: "Comprimir vídeo",
+      url: "pages/comprimir-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Reduce el peso de tus vídeos por tamaño objetivo en MB (Discord, WhatsApp, correo) o por calidad CRF directamente en tu navegador. Controla resolución, FPS, audio y formato.",
+      tags: ["100% LOCAL", "MB / CRF", "MP4 / MOV / MKV"],
+      icono: "comprimir-video",
+      keywords: "comprimir video compresor reducir peso tamano mb megas discord whatsapp correo crf bitrate resolucion 1080p 720p 480p 360p fps audio mp4 mov mkv ffmpeg wasm navegador local"
     }
   ];
 

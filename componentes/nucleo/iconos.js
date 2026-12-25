@@ -22,6 +22,7 @@
     "recortar-video": "Bob Esponja · Recortar y girar vídeo",
     "editor-imagenes": "Bob Esponja · Editor de imágenes",
     "estirar-video": "Bob Esponja · Estirar vídeo",
+    "comprimir-video": "Bob Esponja · Comprimir vídeo",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"
@@ -460,6 +461,14 @@
         '<path d="M20 8V4h-4"/>' +
         '<path d="M4 16v4h4"/>' +
         '<path d="M20 16v4h-4"/>' +
+      '</svg>',
+
+    "comprimir":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polyline points="4 14 10 14 10 20"/>' +
+        '<polyline points="20 10 14 10 14 4"/>' +
+        '<line x1="14" y1="10" x2="21" y2="3"/>' +
+        '<line x1="3" y1="21" x2="10" y2="14"/>' +
       '</svg>'
   };
 

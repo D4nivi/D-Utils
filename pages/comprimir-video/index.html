@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Comprimir vídeo · D-Utils</title>
+  <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+  <link rel="stylesheet" href="comprimir-video.css">
+  <script src="../../assets/base.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
+  <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+  <script src="../../componentes/ui/rango.js?v=3.0"></script>
+  <script src="../../componentes/ui/input-numero.js?v=3.0"></script>
+  <script src="../../componentes/ui/toast.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
+  <script src="../../componentes/herramientas/motor-ffmpeg.js?v=3.0"></script>
+  <script src="comprimir-video.js"></script>
+</head>
+<body>
+  <main class="cv-main">
+    <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+    <header class="cv-header">
+      <div class="meta-header">
+        <div class="meta-header-badges">
+          <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+        </div>
+      </div>
+
+      <h1>Comprimir vídeo</h1>
+      <p class="sub">
+        Reduce el peso de tus vídeos fijando un tamaño objetivo en MB o ajustando la calidad CRF directamente en tu navegador con FFmpeg.wasm, sin subir archivos a ningún servidor.
+      </p>
+    </header>
+
+    <!-- Banner informativo si se abre desde file:// -->
+    <div id="aviso-protocolo" class="aviso aviso-warn oculto" role="note">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <div>
+        <strong>Aviso de seguridad del navegador:</strong> Estás abriendo esta página desde <code>file://</code>.
+        Por seguridad, los navegadores bloquean Web Workers y WebAssembly desde disco local. Para comprimir vídeos con FFmpeg,
+        ábrela en GitHub Pages o mediante un servidor local (por ejemplo <code>npx serve</code> o
+        <code>python -m http.server</code>).
+      </div>
+    </div>
+
+    <!-- Aviso de error -->
+    <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <span id="aviso-error-texto"></span>
+    </div>
+
+    <!-- Aviso preventivo -->
+    <div id="aviso-info" class="aviso aviso-warn oculto" role="status">
+      <span class="aviso-icono" aria-hidden="true">ℹ</span>
+      <span id="aviso-info-texto"></span>
+    </div>
+
+    <!-- Estado inicial: zona de carga -->
+    <section id="panel-carga" class="cv-panel-carga">
+      <div id="drop-video"></div>
+    </section>
+
+    <!-- Espacio de trabajo principal (visible al cargar un vídeo) -->
+    <section id="panel-editor" class="cv-grid oculto" aria-live="polite">
+      <!-- Columna izquierda: Visor, metadatos y estimación en vivo -->
+      <div class="panel-controles card-accent-top cv-panel-visor">
+        <div class="cv-barra-visor">
+          <div class="cv-meta-archivo">
+            <span id="nombre-archivo" class="cv-nombre-archivo" title="">video.mp4</span>
+            <span id="chip-original-dims" class="hud-badge hud-badge-tag">0 × 0</span>
+            <span id="chip-duracion" class="hud-badge hud-badge-tag">0:00</span>
+            <span id="chip-bitrate-orig" class="hud-badge hud-badge-tag">0 kbps</span>
+          </div>
+
+          <div class="cv-acciones-visor">
+            <button type="button" id="btn-cambiar-video" class="btn btn-sm" title="Cargar otro vídeo">
+              <span class="btn-icono" data-icono="subir"></span>
+              <span>Cambiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="marco-visor" class="cv-video-marco" aria-label="Vista previa del vídeo original">
+          <video id="video-visor" controls playsinline preload="metadata"></video>
+          <div id="visor-sin-preview" class="cv-sin-preview oculto">
+            <p>Este formato de vídeo no se puede previsualizar directamente en tu navegador, pero puedes configurar la compresión y exportarlo igualmente.</p>
+          </div>
+        </div>
+
+        <!-- Estimación previa en vivo -->
+        <div class="cv-bloque-estimacion">
+          <div class="cv-estimacion-cabecera">
+            <span class="cv-grupo-titulo">Estimación previa</span>
+            <span id="etiqueta-tipo-estimacion" class="meta-code">Límite objetivo</span>
+          </div>
+
+          <div class="grid-metricas cv-grid-estimacion">
+            <div class="metrica-tile cv-tile">
+              <span class="metrica-nombre">Peso original</span>
+              <span id="est-peso-original" class="metrica-valor cv-tile-valor">0 MB</span>
+            </div>
+            <div class="metrica-tile cv-tile">
+              <span class="metrica-nombre">Salida estimada</span>
+              <span id="est-peso-salida" class="metrica-valor cv-tile-valor cv-valor-acento">≤ 10 MB</span>
+              <span id="est-ahorro-texto" class="cv-tile-sub">Ahorro est.: —</span>
+            </div>
+            <div class="metrica-tile cv-tile">
+              <span class="metrica-nombre">Resolución final</span>
+              <span id="est-resolucion" class="metrica-valor cv-tile-valor">0 × 0</span>
+              <span id="est-fps-texto" class="cv-tile-sub">FPS originales</span>
+            </div>
+            <div class="metrica-tile cv-tile">
+              <span class="metrica-nombre">Tasa / Calidad</span>
+              <span id="est-tasa" class="metrica-valor cv-tile-valor">—</span>
+              <span id="est-audio-texto" class="cv-tile-sub">Audio: 128 kbps</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sugerencia inteligente cuando el bitrate objetivo es muy ajustado -->
+        <div id="aviso-sugerencia" class="aviso aviso-warn cv-aviso-sugerencia oculto" role="status">
+          <span class="aviso-icono" aria-hidden="true">⚠</span>
+          <div class="cv-sugerencia-cuerpo">
+            <p id="texto-sugerencia" class="cv-sugerencia-texto"></p>
+            <button type="button" id="btn-aplicar-sugerencia" class="btn btn-sm">
+              Aplicar ajuste recomendado
+            </button>
+          </div>
+        </div>
+
+        <p class="cv-pista">
+          Puedes arrastrar otro archivo de vídeo directamente sobre el reproductor para sustituirlo.
+        </p>
+      </div>
+
+      <!-- Columna derecha: Controles de compresión -->
+      <aside class="panel-controles card-accent-top cv-panel-controles">
+        <!-- 1. Modo de compresión -->
+        <div class="cv-grupo-control">
+          <div class="cv-grupo-cabecera">
+            <span class="cv-grupo-titulo">1. Modo de compresión</span>
+          </div>
+
+          <div id="selector-modo" class="selector-segmentado cv-selector-ancho" role="radiogroup"
+            aria-label="Modo de compresión">
+            <button type="button" class="btn-segmento activo" data-modo="objetivo" role="radio" aria-checked="true">
+              Tamaño (MB)
+            </button>
+            <button type="button" class="btn-segmento" data-modo="crf" role="radio" aria-checked="false">
+              Calidad (CRF)
+            </button>
+          </div>
+
+          <!-- Panel: Tamaño objetivo en MB -->
+          <div id="bloque-modo-objetivo" class="cv-subpanel">
+            <div class="cv-campo-fila">
+              <label for="input-objetivo-mb">Tamaño máximo deseado (MB)</label>
+              <div class="cv-input-unidad">
+                <input type="number" id="input-objetivo-mb" class="dutils-input-num" min="0.1" max="250" step="0.1" value="10"
+                  aria-label="Tamaño objetivo en megabytes">
+                <span class="meta-code">MB</span>
+              </div>
+            </div>
+
+            <div id="atajos-mb" class="cv-grid-atajos" aria-label="Atajos de tamaño en MB">
+              <button type="button" class="btn btn-xs" data-mb="0.5">0.5 MB</button>
+              <button type="button" class="btn btn-xs" data-mb="1">1 MB</button>
+              <button type="button" class="btn btn-xs" data-mb="2">2 MB</button>
+              <button type="button" class="btn btn-xs" data-mb="8">8 MB</button>
+              <button type="button" class="btn btn-xs activo-chip" data-mb="10">10 MB · Discord</button>
+              <button type="button" class="btn btn-xs" data-mb="16">16 MB · WhatsApp</button>
+              <button type="button" class="btn btn-xs" data-mb="25">25 MB · Correo</button>
+              <button type="button" class="btn btn-xs" data-mb="50">50 MB</button>
+            </div>
+
+            <p id="pista-objetivo-mb" class="cv-pista oculto"></p>
+          </div>
+
+          <!-- Panel: Calidad constante CRF -->
+          <div id="bloque-modo-crf" class="cv-subpanel oculto">
+            <div class="cv-crf-combo">
+              <input type="range" id="rango-crf" class="dutils-range" min="18" max="42" step="1" value="28"
+                aria-label="Valor CRF de compresión">
+              <input type="number" id="input-crf" class="dutils-input-num dutils-input-num-sm" min="18" max="42" step="1" value="28"
+                aria-label="Valor numérico CRF">
+            </div>
+
+            <div id="atajos-crf" class="cv-grid-atajos cv-grid-atajos-2" aria-label="Presets de calidad CRF">
+              <button type="button" class="btn btn-xs" data-crf="23">Alta (CRF 23)</button>
+              <button type="button" class="btn btn-xs activo-chip" data-crf="28">Equilibrada (28)</button>
+              <button type="button" class="btn btn-xs" data-crf="33">Fuerte (CRF 33)</button>
+              <button type="button" class="btn btn-xs" data-crf="38">Máxima (CRF 38)</button>
+            </div>
+
+            <p class="cv-pista">
+              Menor CRF conserva más detalle; mayor CRF comprime más el archivo.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. Vídeo y audio -->
+        <div class="cv-grupo-control">
+          <div class="cv-grupo-cabecera">
+            <span class="cv-grupo-titulo">2. Vídeo y audio</span>
+          </div>
+
+          <div class="cv-campo">
+            <label for="select-resolucion">Resolución máxima (lado corto)</label>
+            <select id="select-resolucion" class="select-ui cv-select-ancho">
+              <option value="0" selected>Original (sin redimensionar)</option>
+              <option value="1080">1080p (máx. 1080 px)</option>
+              <option value="720">720p (máx. 720 px)</option>
+              <option value="480">480p (máx. 480 px)</option>
+              <option value="360">360p (máx. 360 px)</option>
+            </select>
+          </div>
+
+          <div class="cv-fila-selects">
+            <div class="cv-campo">
+              <label for="select-fps">Límite de FPS</label>
+              <select id="select-fps" class="select-ui cv-select-ancho">
+                <option value="0" selected>Original</option>
+                <option value="30">30 fps</option>
+                <option value="24">24 fps</option>
+                <option value="15">15 fps</option>
+              </select>
+            </div>
+
+            <div class="cv-campo">
+              <label for="select-audio">Audio (AAC)</label>
+              <select id="select-audio" class="select-ui cv-select-ancho">
+                <option value="192">192 kbps</option>
+                <option value="128" selected>128 kbps</option>
+                <option value="96">96 kbps</option>
+                <option value="64">64 kbps</option>
+                <option value="0">Sin audio</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Eficiencia, formato y exportación -->
+        <div class="cv-grupo-control cv-grupo-sin-borde cv-grupo-exportacion">
+          <div class="cv-grupo-cabecera">
+            <span class="cv-grupo-titulo">3. Velocidad y formato</span>
+          </div>
+
+          <div class="cv-campo">
+            <div id="selector-preset" class="selector-segmentado cv-selector-ancho" role="radiogroup"
+              aria-label="Velocidad frente a eficiencia de compresión">
+              <button type="button" class="btn-segmento" data-preset="ultrafast" role="radio" aria-checked="false">
+                Rápido
+              </button>
+              <button type="button" class="btn-segmento activo" data-preset="veryfast" role="radio" aria-checked="true">
+                Equilibrado
+              </button>
+              <button type="button" class="btn-segmento" data-preset="fast" role="radio" aria-checked="false">
+                Máxima
+              </button>
+            </div>
+            <p id="pista-preset" class="cv-pista">
+              Equilibrado (veryfast): buena relación entre velocidad y tamaño final.
+            </p>
+          </div>
+
+          <div class="cv-campo">
+            <span class="cv-etiqueta-campo">Formato de salida</span>
+            <div id="selector-formato" class="selector-segmentado cv-selector-ancho" role="radiogroup"
+              aria-label="Formato de exportación">
+              <button type="button" class="btn-segmento activo" data-formato="mp4" role="radio" aria-checked="true">
+                <span class="btn-icono" data-icono="video"></span>
+                <span>MP4</span>
+              </button>
+              <button type="button" class="btn-segmento" data-formato="mov" role="radio" aria-checked="false">
+                <span class="btn-icono" data-icono="video"></span>
+                <span>MOV</span>
+              </button>
+              <button type="button" class="btn-segmento" data-formato="mkv" role="radio" aria-checked="false">
+                <span class="btn-icono" data-icono="video"></span>
+                <span>MKV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cv-acciones-exportar">
+            <button type="button" id="btn-comprimir" class="btn btn-primario cv-btn-exportar">
+              <span class="btn-icono" data-icono="comprimir"></span>
+              <span id="txt-btn-comprimir">Comprimir a MP4</span>
+            </button>
+            <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
+              <span class="btn-icono" data-icono="cerrar"></span>
+              <span>Cancelar</span>
+            </button>
+          </div>
+
+          <!-- Progreso de carga WASM y compresión -->
+          <div id="caja-progreso" class="dutils-progreso-caja oculto" aria-live="polite">
+            <div class="dutils-progreso-cabecera">
+              <span id="progreso-texto" class="dutils-progreso-estado">Preparando compresión...</span>
+              <span class="dutils-progreso-nums">
+                <span id="progreso-tiempo" class="meta-code">0.0 s</span>
+                <strong id="progreso-pct" class="meta-code">0%</strong>
+              </span>
+            </div>
+            <div class="dutils-progreso-pista">
+              <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Panel de resultado con comparativa antes/después -->
+    <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
+      <div class="cv-resultado-cabecera">
+        <h2>Vídeo comprimido listo</h2>
+        <div class="cv-resultado-stats">
+          <span id="res-formato" class="hud-badge hud-badge-ok">MP4</span>
+          <span id="res-dims" class="hud-badge hud-badge-tag">0 × 0 px</span>
+          <span id="res-badge-ahorro" class="hud-badge hud-badge-ok">-0%</span>
+        </div>
+      </div>
+
+      <!-- Comparativa numérica antes / después -->
+      <div class="grid-metricas cv-grid-comparativa">
+        <div class="metrica-tile cv-tile">
+          <span class="metrica-nombre">Original</span>
+          <span id="res-peso-original" class="metrica-valor cv-tile-valor">0 MB</span>
+        </div>
+        <div class="metrica-tile cv-tile">
+          <span class="metrica-nombre">Comprimido</span>
+          <span id="res-peso-final" class="metrica-valor cv-tile-valor cv-valor-acento">0 MB</span>
+        </div>
+        <div class="metrica-tile cv-tile">
+          <span class="metrica-nombre">Diferencia</span>
+          <span id="res-ahorro-valor" class="metrica-valor cv-tile-valor cv-valor-ok">-0%</span>
+          <span id="res-ahorro-bytes" class="cv-tile-sub">0 MB ahorrados</span>
+        </div>
+        <div class="metrica-tile cv-tile">
+          <span class="metrica-nombre">Tiempo de proceso</span>
+          <span id="res-tiempo" class="metrica-valor cv-tile-valor">0.0 s</span>
+          <span id="res-perfil" class="cv-tile-sub">H.264 · veryfast</span>
+        </div>
+      </div>
+
+      <div id="aviso-sin-ahorro" class="aviso aviso-warn oculto" role="status">
+        <span class="aviso-icono" aria-hidden="true">ℹ</span>
+        <span id="texto-sin-ahorro"></span>
+      </div>
+
+      <div id="res-visor-video-caja" class="cv-resultado-visor">
+        <video id="video-resultado" controls playsinline></video>
+      </div>
+
+      <p id="res-nota-compat" class="cv-pista oculto"></p>
+
+      <div class="cv-resultado-acciones">
+        <a id="btn-descargar-resultado" class="btn btn-primario" download="video_comprimido.mp4" href="#">
+          <span class="btn-icono" data-icono="descarga"></span>
+          <span id="txt-descargar-resultado">Descargar MP4</span>
+        </a>
+        <button type="button" id="btn-nuevo-video" class="btn">
+          Comprimir otro vídeo
+        </button>
+      </div>
+    </section>
+
+    <div id="footer-host"></div>
+  </main>
+</body>
+</html>

@@ -1,4 +1,5 @@
 .personal/
 node_modules/
 ocr/assets/
+assets/ffmpeg/
 pages/recortar-video/assets/

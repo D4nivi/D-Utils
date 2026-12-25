@@ -1,13 +1,15 @@
 /* =========================================================
-   D-Utils · Recortar vídeo · Motor FFmpeg.wasm monohilo
-   - Carga perezosa de activos locales en ./assets/
-   - Montaje de archivos con WORKERFS sin duplicar entrada en RAM
-   - Recorte exacto al milisegundo (seek híbrido) + giro (transpose)
-   - Exportación a MP4, MOV, MKV (H.264 + AAC) y MP3 (libmp3lame)
+   D-Utils · Motor compartido FFmpeg.wasm monohilo
+   - Activos únicos compartidos en assets/ffmpeg/
+   - Carga perezosa y caché de Blob URLs (core JS + WASM)
+   - Montaje WORKERFS sin duplicar entrada en RAM (respaldo MEMFS)
+   - Ejecución flexible mediante constructor de argumentos por herramienta
    - Progreso en tiempo real y cancelación limpia del Worker
    ========================================================= */
 (function (global) {
   "use strict";
+
+  if (global.DUtilsFfmpeg) return;
 
   var FORMATOS_SALIDA = {
     mp4: { ext: "mp4", mime: "video/mp4", etiqueta: "MP4" },
@@ -25,7 +27,10 @@
   var cancelacionActiva = false;
 
   function resolverAsset(nombreArchivo) {
-    return new URL("assets/" + nombreArchivo, global.location.href).href;
+    var baseAssets = (global.DUtils && global.DUtils.rutaAssets)
+      ? global.DUtils.rutaAssets
+      : "../../assets/";
+    return new URL(baseAssets + "ffmpeg/" + nombreArchivo, global.location.href).href;
   }
 
   function cargarScriptFfmpeg() {
@@ -50,8 +55,8 @@
       script.onerror = function () {
         promScript = null;
         reject(new Error(
-          "No se encontraron los activos locales de FFmpeg en pages/recortar-video/assets/. " +
-          "En desarrollo local ejecuta primero el script de preparación de activos."
+          "No se encontraron los activos locales de FFmpeg en assets/ffmpeg/. " +
+          "En desarrollo local ejecuta primero scripts/preparar-video-assets.js."
         ));
       };
       document.head.appendChild(script);
@@ -159,11 +164,6 @@
     return m ? ("." + m[1].toLowerCase()) : ".mp4";
   }
 
-  function formatearSegundosFfmpeg(seg) {
-    var n = Math.max(0, Number(seg) || 0);
-    return n.toFixed(3);
-  }
-
   function parsearTiempoLogFfmpeg(mensaje) {
     if (!mensaje || typeof mensaje !== "string") return -1;
     var m = mensaje.match(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/);
@@ -172,72 +172,6 @@
     var min = parseInt(m[2], 10) || 0;
     var s = parseFloat(m[3]) || 0;
     return h * 3600 + min * 60 + s;
-  }
-
-  function construirArgumentos(rutaEntrada, archivoSalida, opciones) {
-    var inicio = Math.max(0, Number(opciones.inicio) || 0);
-    var fin = Math.max(inicio + 0.05, Number(opciones.fin) || (inicio + 0.05));
-    var duracion = Math.max(0.05, fin - inicio);
-    var rotacion = ((Number(opciones.rotacion) || 0) % 360 + 360) % 360;
-    var formato = opciones.formato || "mp4";
-    var bitrateMp3 = Number(opciones.bitrateMp3) || 192;
-
-    var args = [];
-
-    // Seek híbrido: salto rápido hasta 2 s antes y recorte preciso al milisegundo
-    if (inicio > 2.0) {
-      var saltoPrevio = inicio - 2.0;
-      args.push("-ss", formatearSegundosFfmpeg(saltoPrevio));
-      args.push("-i", rutaEntrada);
-      args.push("-ss", "2.000");
-      args.push("-t", formatearSegundosFfmpeg(duracion));
-    } else {
-      args.push("-i", rutaEntrada);
-      if (inicio > 0.0005) {
-        args.push("-ss", formatearSegundosFfmpeg(inicio));
-      }
-      args.push("-t", formatearSegundosFfmpeg(duracion));
-    }
-
-    if (formato === "mp3") {
-      args.push(
-        "-vn",
-        "-c:a", "libmp3lame",
-        "-b:a", String(bitrateMp3) + "k",
-        "-map_metadata", "-1",
-        archivoSalida
-      );
-      return args;
-    }
-
-    // Cadena de filtros de vídeo: rotación horneada + dimensiones pares para H.264 yuv420p
-    var filtros = [];
-    if (rotacion === 90) {
-      filtros.push("transpose=1");
-    } else if (rotacion === 180) {
-      filtros.push("transpose=1,transpose=1");
-    } else if (rotacion === 270) {
-      filtros.push("transpose=2");
-    }
-    filtros.push("scale=trunc(iw/2)*2:trunc(ih/2)*2");
-
-    args.push(
-      "-vf", filtros.join(","),
-      "-c:v", "libx264",
-      "-preset", "ultrafast",
-      "-crf", "22",
-      "-pix_fmt", "yuv420p",
-      "-c:a", "aac",
-      "-b:a", "192k",
-      "-avoid_negative_ts", "make_zero"
-    );
-
-    if (formato === "mp4" || formato === "mov") {
-      args.push("-movflags", "+faststart");
-    }
-
-    args.push(archivoSalida);
-    return args;
   }
 
   function interpretarErrorFfmpeg(logs, formato, codigoSalida) {
@@ -250,7 +184,7 @@
       return "Este vídeo no contiene pista de audio para exportar a MP3.";
     }
     if (texto.indexOf("out of memory") !== -1 || texto.indexOf("oom") !== -1) {
-      return "El navegador se quedó sin memoria durante la exportación. Prueba recortando un tramo más corto.";
+      return "El navegador se quedó sin memoria durante la exportación. Prueba con un vídeo o dimensiones más pequeñas.";
     }
     if (texto.indexOf("invalid data found") !== -1 || texto.indexOf("moov atom not found") !== -1) {
       return "El archivo de vídeo parece estar dañado o utiliza un formato incompatible.";
@@ -259,12 +193,12 @@
   }
 
   /**
-   * Procesa el vídeo aplicando recorte exacto, giro y exportación al formato elegido.
+   * Ejecuta un trabajo genérico de FFmpeg sobre un File local.
    * @param {File} archivo
-   * @param {Object} opciones - { inicio, fin, rotacion, formato, bitrateMp3, onProgreso }
+   * @param {Object} opciones - { formato, duracionObjetivo, textoInicio, textoProceso, construirArgs, onProgreso }
    * @returns {Promise<{ blob: Blob, ext: string, mime: string }>}
    */
-  async function procesarVideo(archivo, opciones) {
+  async function ejecutar(archivo, opciones) {
     if (enEjecucion) {
       throw new Error("Ya hay una exportación en curso.");
     }
@@ -273,12 +207,16 @@
     }
 
     opciones = opciones || {};
+    if (typeof opciones.construirArgs !== "function") {
+      throw new Error("No se proporcionó el constructor de argumentos para FFmpeg.");
+    }
+
     var onProgreso = typeof opciones.onProgreso === "function" ? opciones.onProgreso : function () {};
     var formato = FORMATOS_SALIDA[opciones.formato] ? opciones.formato : "mp4";
     var infoFormato = FORMATOS_SALIDA[formato];
-    var inicio = Math.max(0, Number(opciones.inicio) || 0);
-    var fin = Math.max(inicio + 0.05, Number(opciones.fin) || (inicio + 0.05));
-    var duracionObjetivo = Math.max(0.05, fin - inicio);
+    var duracionObjetivo = Math.max(0.05, Number(opciones.duracionObjetivo) || 1);
+    var textoInicio = opciones.textoInicio || ("Procesando vídeo (" + infoFormato.etiqueta + ")...");
+    var textoProceso = opciones.textoProceso || ("Codificando vídeo (" + infoFormato.etiqueta + ")...");
 
     enEjecucion = true;
     cancelacionActiva = false;
@@ -347,12 +285,7 @@
         var segs = parsearTiempoLogFfmpeg(msg);
         if (segs >= 0 && duracionObjetivo > 0) {
           var frac = Math.max(0, Math.min(0.98, segs / duracionObjetivo));
-          envolverProgreso(
-            frac,
-            formato === "mp3"
-              ? "Extrayendo y codificando audio MP3..."
-              : "Recortando y codificando vídeo (" + infoFormato.etiqueta + ")..."
-          );
+          envolverProgreso(frac, textoProceso);
         }
       };
 
@@ -365,12 +298,7 @@
           frac = ev.progress;
         }
         if (frac >= 0) {
-          envolverProgreso(
-            Math.max(0, Math.min(0.98, frac)),
-            formato === "mp3"
-              ? "Extrayendo y codificando audio MP3..."
-              : "Recortando y codificando vídeo (" + infoFormato.etiqueta + ")..."
-          );
+          envolverProgreso(Math.max(0, Math.min(0.98, frac)), textoProceso);
         }
       };
 
@@ -378,21 +306,9 @@
       ffmpeg.on("progress", onProgressEnvuelto);
 
       try {
-        envolverProgreso(
-          0.02,
-          formato === "mp3"
-            ? "Iniciando extracción de audio MP3..."
-            : "Procesando vídeo (" + infoFormato.etiqueta + ")..."
-        );
+        envolverProgreso(0.02, textoInicio);
 
-        var args = construirArgumentos(rutaEntrada, archivoSalida, {
-          inicio: inicio,
-          fin: fin,
-          rotacion: opciones.rotacion,
-          formato: formato,
-          bitrateMp3: opciones.bitrateMp3
-        });
-
+        var args = opciones.construirArgs(rutaEntrada, archivoSalida);
         var codigo = await ffmpeg.exec(args);
 
         if (cancelacionActiva) {
@@ -408,7 +324,7 @@
         onProgreso(0.97, "Empaquetando archivo final...");
         var datosSalida = await ffmpeg.readFile(archivoSalida);
         if (!datosSalida || !datosSalida.byteLength) {
-          throw new Error("El archivo resultante está vacío. Comprueba el rango seleccionado.");
+          throw new Error("El archivo resultante está vacío. Comprueba los parámetros de exportación.");
         }
 
         var blob = new Blob([datosSalida.buffer], { type: infoFormato.mime });
@@ -460,9 +376,9 @@
     return !!(ffmpegInstancia && ffmpegInstancia.loaded);
   }
 
-  global.DUtilsRecortarVideoMotor = {
+  global.DUtilsFfmpeg = {
     FORMATOS_SALIDA: FORMATOS_SALIDA,
-    procesarVideo: procesarVideo,
+    ejecutar: ejecutar,
     cancelar: cancelar,
     estaCargado: estaCargado
   };

@@ -2,11 +2,11 @@ const fs = require('fs');
 const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
-const assetsDir = path.join(rootDir, 'pages', 'recortar-video', 'assets');
+const assetsDir = path.join(rootDir, 'assets', 'ffmpeg');
 const nodeModulesDir = path.join(rootDir, 'node_modules');
 const conservarNodeModules = process.argv.includes('--conservar-node-modules');
 
-console.log('--- Preparando activos locales de FFmpeg.wasm (Recortar vídeo) ---');
+console.log('--- Preparando activos locales compartidos de FFmpeg.wasm (assets/ffmpeg/) ---');
 
 if (!fs.existsSync(assetsDir)) {
   fs.mkdirSync(assetsDir, { recursive: true });

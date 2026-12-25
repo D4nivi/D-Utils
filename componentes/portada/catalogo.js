@@ -214,6 +214,20 @@
       tags: ["100% LOCAL", "OPERACIONES", "ANOTAR"],
       icono: "editor-imagenes",
       keywords: "editor imagenes editar foto rotar girar reflejar voltear redimensionar cambiar tamano recortar crop anotar flecha rectangulo circulo lapiz pincel texto numeros gwenview paint png jpg webp"
+    },
+    {
+      id: "estirar-video",
+      titulo: "Estirar vídeo",
+      url: "pages/estirar-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Estira o redimensiona vídeos arrastrando sus bordes y esquinas con el ratón directamente en tu navegador. Exporta a MP4, MOV o MKV sin subir archivos.",
+      tags: ["100% LOCAL", "TRANSFORMAR", "MP4 / MOV / MKV"],
+      icono: "estirar-video",
+      keywords: "estirar video transformar redimensionar cambiar dimensiones tamano aspecto cuadrado 1:1 16:9 9:16 ancho alto wide deformar mp4 mov mkv ffmpeg wasm navegador local"
     }
   ];
 

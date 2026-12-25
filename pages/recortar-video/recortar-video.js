@@ -636,9 +636,80 @@
     }
   }
 
+  function formatearSegundosFfmpeg(seg) {
+    var n = Math.max(0, Number(seg) || 0);
+    return n.toFixed(3);
+  }
+
+  function construirArgumentosRecorte(rutaEntrada, archivoSalida, opciones) {
+    var inicio = Math.max(0, Number(opciones.inicio) || 0);
+    var fin = Math.max(inicio + 0.05, Number(opciones.fin) || (inicio + 0.05));
+    var duracion = Math.max(0.05, fin - inicio);
+    var rotacion = ((Number(opciones.rotacion) || 0) % 360 + 360) % 360;
+    var formato = opciones.formato || "mp4";
+    var bitrateMp3 = Number(opciones.bitrateMp3) || 192;
+
+    var args = [];
+
+    // Seek híbrido: salto rápido hasta 2 s antes y recorte preciso al milisegundo
+    if (inicio > 2.0) {
+      var saltoPrevio = inicio - 2.0;
+      args.push("-ss", formatearSegundosFfmpeg(saltoPrevio));
+      args.push("-i", rutaEntrada);
+      args.push("-ss", "2.000");
+      args.push("-t", formatearSegundosFfmpeg(duracion));
+    } else {
+      args.push("-i", rutaEntrada);
+      if (inicio > 0.0005) {
+        args.push("-ss", formatearSegundosFfmpeg(inicio));
+      }
+      args.push("-t", formatearSegundosFfmpeg(duracion));
+    }
+
+    if (formato === "mp3") {
+      args.push(
+        "-vn",
+        "-c:a", "libmp3lame",
+        "-b:a", String(bitrateMp3) + "k",
+        "-map_metadata", "-1",
+        archivoSalida
+      );
+      return args;
+    }
+
+    // Cadena de filtros de vídeo: rotación horneada + dimensiones pares para H.264 yuv420p
+    var filtros = [];
+    if (rotacion === 90) {
+      filtros.push("transpose=1");
+    } else if (rotacion === 180) {
+      filtros.push("transpose=1,transpose=1");
+    } else if (rotacion === 270) {
+      filtros.push("transpose=2");
+    }
+    filtros.push("scale=trunc(iw/2)*2:trunc(ih/2)*2");
+
+    args.push(
+      "-vf", filtros.join(","),
+      "-c:v", "libx264",
+      "-preset", "ultrafast",
+      "-crf", "22",
+      "-pix_fmt", "yuv420p",
+      "-c:a", "aac",
+      "-b:a", "192k",
+      "-avoid_negative_ts", "make_zero"
+    );
+
+    if (formato === "mp4" || formato === "mov") {
+      args.push("-movflags", "+faststart");
+    }
+
+    args.push(archivoSalida);
+    return args;
+  }
+
   async function iniciarExportacion() {
     if (!estado.archivo || estado.procesando) return;
-    if (!window.DUtilsRecortarVideoMotor) {
+    if (!window.DUtilsFfmpeg) {
       mostrarError("El motor de exportación no está disponible.");
       return;
     }
@@ -691,12 +762,26 @@
     }, 100);
 
     try {
-      var res = await window.DUtilsRecortarVideoMotor.procesarVideo(estado.archivo, {
-        inicio: estado.inicio,
-        fin: estado.fin,
-        rotacion: estado.rotacion,
+      var infoFmt = INFO_FORMATOS[estado.formato] || INFO_FORMATOS.mp4;
+      var duracionObjetivo = Math.max(DURACION_MINIMA, estado.fin - estado.inicio);
+      var res = await window.DUtilsFfmpeg.ejecutar(estado.archivo, {
         formato: estado.formato,
-        bitrateMp3: estado.bitrateMp3,
+        duracionObjetivo: duracionObjetivo,
+        textoInicio: estado.formato === "mp3"
+          ? "Iniciando extracción de audio MP3..."
+          : "Procesando vídeo (" + infoFmt.etiqueta + ")...",
+        textoProceso: estado.formato === "mp3"
+          ? "Extrayendo y codificando audio MP3..."
+          : "Recortando y codificando vídeo (" + infoFmt.etiqueta + ")...",
+        construirArgs: function (rutaEntrada, archivoSalida) {
+          return construirArgumentosRecorte(rutaEntrada, archivoSalida, {
+            inicio: estado.inicio,
+            fin: estado.fin,
+            rotacion: estado.rotacion,
+            formato: estado.formato,
+            bitrateMp3: estado.bitrateMp3
+          });
+        },
         onProgreso: function (fraccion, mensaje) {
           var pct = Math.max(0, Math.min(100, Math.round((Number(fraccion) || 0) * 100)));
           if (elRelleno) elRelleno.style.width = pct + "%";
@@ -1215,8 +1300,8 @@
     var btnCancelar = $("btn-cancelar");
     if (btnCancelar) {
       btnCancelar.addEventListener("click", function () {
-        if (window.DUtilsRecortarVideoMotor) {
-          window.DUtilsRecortarVideoMotor.cancelar();
+        if (window.DUtilsFfmpeg) {
+          window.DUtilsFfmpeg.cancelar();
         }
       });
     }

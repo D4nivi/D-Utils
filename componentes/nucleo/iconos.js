@@ -21,6 +21,7 @@
     "yt-downloader": "Bob Esponja · YouTube Downloader",
     "recortar-video": "Bob Esponja · Recortar y girar vídeo",
     "editor-imagenes": "Bob Esponja · Editor de imágenes",
+    "estirar-video": "Bob Esponja · Estirar vídeo",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"

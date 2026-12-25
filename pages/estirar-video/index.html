@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Estirar vídeo · D-Utils</title>
+  <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+  <link rel="stylesheet" href="estirar-video.css">
+  <script src="../../assets/base.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
+  <script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+  <script src="../../componentes/ui/input-numero.js?v=3.0"></script>
+  <script src="../../componentes/ui/toast.js?v=3.0"></script>
+  <script src="../../componentes/nucleo/footer.js?v=3.0"></script>
+  <script src="../../componentes/herramientas/motor-ffmpeg.js?v=3.0"></script>
+  <script src="estirar-video.js"></script>
+</head>
+<body>
+  <main class="ev-main">
+    <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+    <header class="ev-header">
+      <div class="meta-header">
+        <div class="meta-header-badges">
+          <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+        </div>
+      </div>
+
+      <h1>Estirar vídeo</h1>
+      <p class="sub">
+        Arrastra los bordes o esquinas del primer fotograma con el ratón para estirar o redimensionar tu vídeo y aplica la transformación al vídeo completo directamente en tu navegador con FFmpeg.wasm.
+      </p>
+    </header>
+
+    <!-- Banner informativo si se abre desde file:// -->
+    <div id="aviso-protocolo" class="aviso aviso-warn oculto" role="note">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <div>
+        <strong>Aviso de seguridad del navegador:</strong> Estás abriendo esta página desde <code>file://</code>.
+        Por seguridad, los navegadores bloquean Web Workers y WebAssembly desde disco local. Para exportar vídeos con FFmpeg,
+        ábrela en GitHub Pages o mediante un servidor local (por ejemplo <code>npx serve</code> o
+        <code>python -m http.server</code>).
+      </div>
+    </div>
+
+    <!-- Aviso de error -->
+    <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
+      <span class="aviso-icono" aria-hidden="true">⚠</span>
+      <span id="aviso-error-texto"></span>
+    </div>
+
+    <!-- Aviso preventivo -->
+    <div id="aviso-info" class="aviso aviso-warn oculto" role="status">
+      <span class="aviso-icono" aria-hidden="true">ℹ</span>
+      <span id="aviso-info-texto"></span>
+    </div>
+
+    <!-- Estado inicial: zona de carga -->
+    <section id="panel-carga" class="ev-panel-carga">
+      <div id="drop-video"></div>
+    </section>
+
+    <!-- Espacio de trabajo principal (visible al cargar un vídeo) -->
+    <section id="panel-editor" class="ev-grid oculto" aria-live="polite">
+      <!-- Columna izquierda: Escenario interactivo -->
+      <div class="panel-controles card-accent-top ev-panel-lienzo">
+        <div class="ev-barra-visor">
+          <div class="ev-meta-archivo">
+            <span id="nombre-archivo" class="ev-nombre-archivo" title="">video.mp4</span>
+            <span id="chip-original" class="hud-badge hud-badge-tag">Original: 0 × 0</span>
+            <span id="chip-duracion" class="hud-badge hud-badge-tag">0:00</span>
+            <span id="chip-cuadrado" class="hud-badge hud-badge-ok oculto">1:1 Cuadrado</span>
+          </div>
+
+          <div class="ev-acciones-visor">
+            <button type="button" id="btn-cambiar-video" class="btn btn-sm" title="Cargar otro vídeo">
+              <span class="btn-icono" data-icono="subir"></span>
+              <span>Cambiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="escenario" class="ev-escenario" aria-label="Área interactiva para estirar el vídeo">
+          <div id="guia-original" class="ev-guia-original" aria-hidden="true"></div>
+
+          <div id="caja-video" class="ev-caja-video">
+            <div id="etiqueta-dimensiones" class="ev-etiqueta-dimensiones">0 × 0 px</div>
+            <video id="video-visor" playsinline loop muted preload="auto"></video>
+
+            <!-- 8 tiradores de transformación -->
+            <div class="ev-tirador ev-tirador-nw" data-dir="nw" title="Arrastrar esquina superior izquierda"></div>
+            <div class="ev-tirador ev-tirador-n"  data-dir="n"  title="Estirar alto (arriba)"></div>
+            <div class="ev-tirador ev-tirador-ne" data-dir="ne" title="Arrastrar esquina superior derecha"></div>
+            <div class="ev-tirador ev-tirador-e"  data-dir="e"  title="Estirar ancho (derecha)"></div>
+            <div class="ev-tirador ev-tirador-se" data-dir="se" title="Arrastrar esquina inferior derecha"></div>
+            <div class="ev-tirador ev-tirador-s"  data-dir="s"  title="Estirar alto (abajo)"></div>
+            <div class="ev-tirador ev-tirador-sw" data-dir="sw" title="Arrastrar esquina inferior izquierda"></div>
+            <div class="ev-tirador ev-tirador-w"  data-dir="w"  title="Estirar ancho (izquierda)"></div>
+          </div>
+        </div>
+
+        <div class="ev-pie-visor">
+          <div class="ev-grupo-inline">
+            <button type="button" id="btn-play" class="btn btn-xs" title="Reproducir o pausar vista previa (Espacio)">
+              <span class="btn-icono" id="ico-play"></span>
+              <span id="txt-play">Reproducir</span>
+            </button>
+            <button type="button" id="btn-sonido-preview" class="btn btn-xs" title="Activar o silenciar sonido de la vista previa">
+              <span class="btn-icono" id="ico-sonido"></span>
+              <span id="txt-sonido">Silenciado</span>
+            </button>
+            <button type="button" id="btn-primer-frame" class="btn btn-xs" title="Volver al primer fotograma">
+              <span class="btn-icono" data-icono="radioPrev"></span>
+              <span>Frame 1</span>
+            </button>
+          </div>
+
+          <div class="ev-grupo-inline ev-controles-zoom">
+            <button type="button" id="btn-zoom-menos" class="btn btn-xs" title="Alejar" aria-label="Alejar zoom">
+              <span class="btn-icono" data-icono="zoomMenos"></span>
+            </button>
+            <span id="texto-zoom" class="meta-code ev-texto-zoom">100%</span>
+            <button type="button" id="btn-zoom-mas" class="btn btn-xs" title="Acercar" aria-label="Acercar zoom">
+              <span class="btn-icono" data-icono="zoomMas"></span>
+            </button>
+            <button type="button" id="btn-zoom-ajustar" class="btn btn-xs" title="Ajustar vídeo al escenario">
+              <span class="btn-icono" data-icono="ajustarVista"></span>
+              <span>Ajustar</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="ev-pista-atajos">
+          Arrastra los lados para estirar libremente · Mantén <code>Shift</code> en esquinas para mantener proporción · Mantén <code>Alt</code> para escalar desde el centro.
+        </p>
+      </div>
+
+      <!-- Columna derecha: Dimensiones, atajos y exportación -->
+      <aside class="panel-controles card-accent-top ev-panel-controles">
+        <!-- 1. Dimensiones de salida -->
+        <div class="ev-grupo-control">
+          <div class="ev-grupo-cabecera">
+            <span class="ev-grupo-titulo">1. Dimensiones de salida</span>
+            <span id="info-relacion" class="meta-code">1:1</span>
+          </div>
+
+          <div class="ev-fila-inputs">
+            <div class="ev-campo">
+              <label for="input-ancho">Ancho (px)</label>
+              <input type="number" id="input-ancho" class="dutils-input-num" min="32" max="3840" step="2" value="720">
+            </div>
+            <div class="ev-campo">
+              <label for="input-alto">Alto (px)</label>
+              <input type="number" id="input-alto" class="dutils-input-num" min="32" max="3840" step="2" value="1280">
+            </div>
+          </div>
+
+          <div class="ev-resumen-escala">
+            <span id="info-escala">Escala: 100% × 100%</span>
+            <span class="meta-code">Pares H.264</span>
+          </div>
+
+          <div class="ev-checks">
+            <label class="dutils-check-label">
+              <input type="checkbox" id="chk-proporcion" class="dutils-checkbox dutils-checkbox-sm">
+              <span>Mantener relación de aspecto en esquinas</span>
+            </label>
+
+            <label class="dutils-check-label">
+              <input type="checkbox" id="chk-iman" class="dutils-checkbox dutils-checkbox-sm" checked>
+              <span>Imán suave a 1:1 (cuadrado) y original</span>
+            </label>
+
+            <label class="dutils-check-label">
+              <input type="checkbox" id="chk-guia" class="dutils-checkbox dutils-checkbox-sm" checked>
+              <span>Mostrar contorno del tamaño original</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Ajustes rápidos -->
+        <div class="ev-grupo-control">
+          <div class="ev-grupo-cabecera">
+            <span class="ev-grupo-titulo">2. Ajustes rápidos</span>
+          </div>
+
+          <div class="ev-grid-atajos">
+            <button type="button" id="btn-cuadrado-alto" class="btn btn-sm" title="Estira el ancho para igualarlo al alto actual">
+              1:1 (al alto)
+            </button>
+            <button type="button" id="btn-cuadrado-ancho" class="btn btn-sm" title="Ajusta el alto para igualarlo al ancho actual">
+              1:1 (al ancho)
+            </button>
+            <button type="button" id="btn-16-9" class="btn btn-sm" title="Estira a formato panorámico 16:9">
+              16:9
+            </button>
+            <button type="button" id="btn-9-16" class="btn btn-sm" title="Estira a formato vertical 9:16">
+              9:16
+            </button>
+            <button type="button" id="btn-restablecer" class="btn btn-sm ev-ancho-completo" title="Volver a las dimensiones originales del vídeo">
+              <span class="btn-icono" data-icono="reiniciar"></span>
+              <span>Restablecer original</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Exportación FFmpeg -->
+        <div class="ev-grupo-control ev-grupo-sin-borde">
+          <div class="ev-grupo-cabecera">
+            <span class="ev-grupo-titulo">3. Exportar vídeo</span>
+            <span id="pista-codec-salida" class="meta-code">H.264 + AAC</span>
+          </div>
+
+          <div id="selector-formato" class="selector-segmentado ev-selector-formato" role="radiogroup"
+            aria-label="Formato de exportación">
+            <button type="button" class="btn-segmento activo" data-formato="mp4" role="radio" aria-checked="true">
+              <span class="btn-icono" data-icono="video"></span>
+              <span>MP4</span>
+            </button>
+            <button type="button" class="btn-segmento" data-formato="mov" role="radio" aria-checked="false">
+              <span class="btn-icono" data-icono="video"></span>
+              <span>MOV</span>
+            </button>
+            <button type="button" class="btn-segmento" data-formato="mkv" role="radio" aria-checked="false">
+              <span class="btn-icono" data-icono="video"></span>
+              <span>MKV</span>
+            </button>
+          </div>
+
+          <label class="dutils-check-label">
+            <input type="checkbox" id="chk-audio" class="dutils-checkbox dutils-checkbox-sm" checked>
+            <span>Conservar audio original</span>
+          </label>
+
+          <div class="ev-acciones-exportar">
+            <button type="button" id="btn-exportar" class="btn btn-primario ev-btn-exportar">
+              <span class="btn-icono" data-icono="descarga"></span>
+              <span id="txt-btn-exportar">Exportar MP4</span>
+            </button>
+            <button type="button" id="btn-cancelar" class="btn btn-peligro oculto">
+              <span class="btn-icono" data-icono="cerrar"></span>
+              <span>Cancelar</span>
+            </button>
+          </div>
+
+          <!-- Progreso de carga WASM y procesamiento -->
+          <div id="caja-progreso" class="dutils-progreso-caja oculto" aria-live="polite">
+            <div class="dutils-progreso-cabecera">
+              <span id="progreso-texto" class="dutils-progreso-estado">Preparando exportación...</span>
+              <span class="dutils-progreso-nums">
+                <span id="progreso-tiempo" class="meta-code">0.0 s</span>
+                <strong id="progreso-pct" class="meta-code">0%</strong>
+              </span>
+            </div>
+            <div class="dutils-progreso-pista">
+              <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Panel de resultado listo para previsualizar y descargar -->
+    <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
+      <div class="ev-resultado-cabecera">
+        <h2>Vídeo estirado listo</h2>
+        <div class="ev-resultado-stats">
+          <span id="res-formato" class="hud-badge hud-badge-ok">MP4</span>
+          <span id="res-dims" class="hud-badge hud-badge-tag">0 × 0 px</span>
+          <span id="res-peso" class="hud-badge hud-badge-tag">0 KB</span>
+        </div>
+      </div>
+
+      <div id="res-visor-video-caja" class="ev-resultado-visor">
+        <video id="video-resultado" controls playsinline></video>
+      </div>
+
+      <p id="res-nota-compat" class="ev-pista-atajos oculto"></p>
+
+      <div class="ev-resultado-acciones">
+        <a id="btn-descargar-resultado" class="btn btn-primario" download="video_estirado.mp4" href="#">
+          <span class="btn-icono" data-icono="descarga"></span>
+          <span id="txt-descargar-resultado">Descargar MP4</span>
+        </a>
+        <button type="button" id="btn-nuevo-video" class="btn">
+          Editar otro vídeo
+        </button>
+      </div>
+    </section>
+
+    <div id="footer-host"></div>
+  </main>
+</body>
+</html>

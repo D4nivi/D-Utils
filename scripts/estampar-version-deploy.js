@@ -20,7 +20,7 @@ function recopilarHtml(dir, salida) {
       // No tocar assets externos empaquetados de Tesseract o FFmpeg
       if (
         rutaCompleta === path.join(rootDir, 'pages', 'ocr', 'assets') ||
-        rutaCompleta === path.join(rootDir, 'pages', 'recortar-video', 'assets')
+        rutaCompleta === path.join(rootDir, 'assets', 'ffmpeg')
       ) continue;
       recopilarHtml(rutaCompleta, salida);
     } else if (entrada.isFile() && entrada.name.toLowerCase().endsWith('.html')) {

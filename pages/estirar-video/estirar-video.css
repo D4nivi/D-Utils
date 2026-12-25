@@ -1,0 +1,464 @@
+/* =========================================================
+   D-Utils · Estilos específicos de Estirar vídeo
+   Reutiliza primitivas de ui.css y variables de temas.css
+   ========================================================= */
+
+.ev-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px 24px 64px;
+}
+
+.ev-header {
+  margin-bottom: 20px;
+}
+
+.ev-panel-carga,
+#aviso-protocolo,
+#aviso-error,
+#aviso-info,
+#panel-editor,
+#panel-resultado {
+  margin-bottom: 18px;
+}
+
+#aviso-info,
+#aviso-protocolo {
+  border-color: var(--accent-warn);
+}
+
+/* ---------- Grid de dos columnas ---------- */
+.ev-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(310px, 370px);
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .ev-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+/* ---------- Panel izquierdo: escenario interactivo ---------- */
+.ev-panel-lienzo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ev-barra-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ev-meta-archivo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ev-nombre-archivo {
+  font-family: var(--fuente-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ev-acciones-visor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Escenario con damero Día/Noche coherente con Editor de imágenes */
+.ev-escenario {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 60vh, 580px);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  background-color: #f3eed9;
+  background-image:
+    linear-gradient(45deg, rgba(43, 29, 14, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(43, 29, 14, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(43, 29, 14, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(43, 29, 14, 0.08) 75%);
+  background-size: 22px 22px;
+  background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-bob-momento="noche"] .ev-escenario {
+  background-color: #0e1e38;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+}
+
+.ev-escenario.drag-sobre {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent-glow);
+}
+
+@media (max-width: 980px) {
+  .ev-escenario {
+    height: clamp(320px, 52vh, 460px);
+  }
+}
+
+/* Guía punteada de las dimensiones originales */
+.ev-guia-original {
+  position: absolute;
+  border: 2px dashed var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+  transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+}
+
+.ev-guia-original::after {
+  content: "Original";
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-family: var(--fuente-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Caja transformable del vídeo */
+.ev-caja-video {
+  position: absolute;
+  z-index: 2;
+  outline: 2.5px solid var(--accent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.ev-caja-video.animar-posicion {
+  transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+}
+
+.ev-caja-video.iman-activo {
+  outline-color: var(--accent-ok);
+}
+
+.ev-caja-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  background: var(--bob-tinta);
+}
+
+/* Etiqueta flotante de dimensiones */
+.ev-etiqueta-dimensiones {
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: var(--radio-borde, 16px);
+  background: var(--card-bg);
+  border: 2px solid var(--bob-tinta);
+  color: var(--fg);
+  font-family: var(--fuente-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: 2px 3px 0 var(--bob-tinta);
+  z-index: 5;
+}
+
+.ev-caja-video.iman-activo .ev-etiqueta-dimensiones {
+  border-color: var(--accent-ok);
+  color: var(--accent-ok);
+}
+
+/* 8 tiradores de transformación */
+.ev-tirador {
+  position: absolute;
+  z-index: 4;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta);
+  border-radius: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.ev-caja-video.iman-activo .ev-tirador {
+  border-color: var(--accent-ok);
+}
+
+.ev-tirador:hover,
+.ev-tirador.activo {
+  background: var(--accent);
+}
+
+/* Esquinas */
+.ev-tirador-nw,
+.ev-tirador-ne,
+.ev-tirador-sw,
+.ev-tirador-se {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.ev-tirador-nw { top: -7px; left: -7px; }
+.ev-tirador-ne { top: -7px; right: -7px; }
+.ev-tirador-sw { bottom: -7px; left: -7px; }
+.ev-tirador-se { bottom: -7px; right: -7px; }
+
+/* Lados (más alargados para agarrar cómodo) */
+.ev-tirador-n,
+.ev-tirador-s {
+  width: 36px;
+  height: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.ev-tirador-n { top: -5px; }
+.ev-tirador-s { bottom: -5px; }
+
+.ev-tirador-e,
+.ev-tirador-w {
+  width: 10px;
+  height: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ev-tirador-e { right: -5px; }
+.ev-tirador-w { left: -5px; }
+
+/* Cursores precisos sobre los 8 tiradores (anulan el cursor cartoon) */
+:root[data-bob-cursor="1"] .ev-tirador-nw,
+:root[data-bob-cursor="1"] .ev-tirador-se,
+.ev-tirador-nw,
+.ev-tirador-se {
+  cursor: nwse-resize !important;
+}
+
+:root[data-bob-cursor="1"] .ev-tirador-ne,
+:root[data-bob-cursor="1"] .ev-tirador-sw,
+.ev-tirador-ne,
+.ev-tirador-sw {
+  cursor: nesw-resize !important;
+}
+
+:root[data-bob-cursor="1"] .ev-tirador-n,
+:root[data-bob-cursor="1"] .ev-tirador-s,
+.ev-tirador-n,
+.ev-tirador-s {
+  cursor: ns-resize !important;
+}
+
+:root[data-bob-cursor="1"] .ev-tirador-e,
+:root[data-bob-cursor="1"] .ev-tirador-w,
+.ev-tirador-e,
+.ev-tirador-w {
+  cursor: ew-resize !important;
+}
+
+/* Barra inferior del visor */
+.ev-pie-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ev-grupo-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ev-texto-zoom {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-pista-atajos {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ---------- Panel derecho: controles ---------- */
+.ev-panel-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ev-grupo-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 2px dashed var(--line);
+}
+
+.ev-grupo-sin-borde {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ev-grupo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ev-grupo-titulo {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.ev-fila-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ev-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ev-campo label {
+  font-family: var(--fuente-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ev-resumen-escala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radio-borde, 16px);
+  background: var(--card);
+  border: 2px solid var(--line);
+  font-family: var(--fuente-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ev-grid-atajos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ev-ancho-completo {
+  grid-column: 1 / -1;
+}
+
+.ev-selector-formato {
+  width: 100%;
+}
+
+.ev-selector-formato .btn-segmento {
+  flex: 1 1 0;
+}
+
+.ev-acciones-exportar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ev-btn-exportar {
+  flex: 1 1 auto;
+}
+
+/* ---------- Panel de resultado ---------- */
+.ev-resultado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ev-resultado-cabecera h2 {
+  font-size: 1.2rem;
+}
+
+.ev-resultado-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ev-resultado-visor {
+  width: 100%;
+  background: var(--bob-tinta);
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ev-resultado-visor video {
+  max-width: 100%;
+  max-height: 440px;
+  display: block;
+}
+
+.ev-resultado-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

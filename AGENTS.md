@@ -18,20 +18,20 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
   - `temas.css`: variables CSS globales del tema único **Bob Esponja** en variantes Día (`:root`, 7:00–18:59) y Noche (`:root[data-bob-momento="noche"]`, 19:00–6:59).
   - `ui.css`: primitivas y controles UI comunes (botones, badges, interruptores, selects, paneles de control).
   - `portada.css`: cabecera compacta, escenario a altura de pantalla sin scroll vertical en escritorio, constelación de 6 burbujas en arco con onda sinusoidal, vista de detalle al hover, explosión al clic, transición en oleada al cambiar de vista y adorno interactivo.
-- `assets/img/` contiene las imágenes globales compartidas en todo el sitio (`conch-street-day.webp`, `conch-street-night.webp`, `burbujas.gif`) y la subcarpeta `assets/img/previews-burbujas/` con las miniaturas de cada utilidad identificadas por su nombre (`<id>.jpg` o `<id>.png`).
+- `assets/img/` contiene las imágenes globales compartidas en todo el sitio (`burbujas.gif`, `cartel-goo-izq.svg`, `cartel-goo-der.svg`) y la subcarpeta `assets/img/previews-burbujas/` con las miniaturas de cada utilidad identificadas por su nombre (`<id>.webp`).
 - `assets/audio/` contiene las playlists de radio bajo `assets/audio/musica/` (`canciones-castellano/`, `musica-ambiental/`, `bikini-horrors/freakyMenu.mp3`) y la subcarpeta `assets/audio/burbujas/` con los efectos globales de las burbujas (`burbujas-1..7.mp3`, `pop-burbuja.mp3`, `burbujas-transicion.mp3`).
 - `assets/personajes/<personaje>/` aloja los recursos específicos de cada personaje de la portada (por ejemplo `bob-esponja` y `patricio`):
-  - `img/`: sprites del personaje (incluidas variantes Día/Noche si aplican), capas de iris, el objeto interactivo superior (ej. `corazon.png`, `cangreburguer.png`) y sus variantes secretas si las hubiera (`cangreburguer-secreta-1..4.png`).
+  - `img/`: sprites del personaje (incluidas variantes Día/Noche), capas de iris, fondos del escenario (`fondo-dia.webp` y `fondo-noche.webp`), objeto interactivo superior y variantes secretas si aplican.
   - `audio/`: efectos de sonido propios del personaje y su objeto interactivo (ej. `corazon-1..3.mp3`, `corazon-secreto.mp3`, `cangreburguer-1..3.mp3`, `cangreburguer-secreto-1..3.mp3`).
 - `assets/base.js` se carga en el `<head>` **sin** atributo `defer`: establece `data-bob-momento` (`dia` o `noche`) antes del primer renderizado para evitar parpadeos visuales (FOUC), inyecta el esqueleto y los slots de la barra superior (control Día/Noche `#tema-host`, efectos de audio con Web Audio API, host de radio) y gestiona los atajos de teclado globales (`/`, `Esc`, `M`, `R`). Centraliza volúmenes en `VOLUMEN_AUDIO` (`escalaGlobal` + efectos MP3 en `assets/audio/burbujas/`), expone `DUtils.audio.reproducirArchivo(...)` para archivos bajo `assets/` y respeta `data-sonido-propio="true"` para no duplicar sonidos sintéticos en elementos con audio propio.
   NO añadas componentes completos aquí; extrae los componentes compartidos a `componentes/<categoria>/` y los específicos de herramientas a `pages/<carpeta>/`.
 - `componentes/` aloja módulos JavaScript reutilizables organizados por categoría, cada uno con su propia subcarpeta `css/`:
   - `nucleo/` (`nucleo/css/`): infraestructura transversal del sitio:
     - `utilidades.js`: funciones compartidas (`DUtilsUtil`: almacenamiento local, formatos, portapapeles, descargas Blob, escape HTML y audio).
-    - `css/bob-esponja.css`: piel visual completa (fondos de Conch Street en `assets/img/`, botones estampados de piña/arena/cielo/esponja y tipografía).
+    - `css/bob-esponja.css`: piel visual del tema (escenario Día/Noche `#dutils-escenario-fondo`, botones estampados de piña/arena/cielo/esponja, cursores y tipografía).
     - `temas.js`: conmutador `Auto / Día / Noche` de Conch Street (`window.DUtilsTemas`).
     - `iconos.js`: diccionario de iconos SVG de UI e imágenes estáticas de previsualización (`window.DUtilsIconos`). Todos los SVGs pertenecen a este archivo; nunca insertes SVGs directamente en otros scripts.
-    - `fondo.js`: motor de burbujas ascendentes en `<canvas>` transparente y transición de entrada con `burbujas.gif` (`window.DUtilsFondo`).
+    - `fondo.js`: escenarios ilustrados Día/Noche por personaje con crossfade y refracción SVG, burbujas ascendentes en `<canvas>` y transiciones con `burbujas.gif` (`window.DUtilsFondo`).
     - `router.js` / `css/shell.css`: enrutador SPA híbrido por hash (`#/`, `#/<id>`), gestión de `#vista-portada` y `#vista-herramienta` (`#shell-iframe` transparente en `100dvh`), transparencia en modo embebido (`:root[data-dutils-embebido="1"]`) y puente `postMessage` (`dutils-spa`, `window.DUtilsRouter`).
     - `radio.js` / `css/radio.css`: reproductor de radio integrado (`window.DUtilsRadio`).
     - `footer.js` / `css/footer.css`: pie de página y atajos interactivos (`window.DUtilsFooter`).
@@ -82,7 +82,7 @@ No cuenta con gestores de paquetes, pasos de compilación, empaquetadores, linte
 
 ## Hoja de ruta activa
 
-- El resumen del plan en varias fases para la conversión completa al estilo **Bob Esponja** (limpieza de temas obsoletos/cyberpunk y nueva portada interactiva de burbujas alrededor de un personaje central) se encuentra en `.personal/PLAN_BOB_ESPONJA.md`. Consúltalo al retomar sesiones posteriores.
+- Las notas pendientes para regenerar los fondos ilustrados de portada se encuentran en `.personal/contexto-fondos.md`.
 
 ## Despliegue
 

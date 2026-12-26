@@ -192,6 +192,9 @@
         if (window.DUtilsRadio && window.DUtilsRadio.actualizarIconos) {
           window.DUtilsRadio.actualizarIconos();
         }
+        if (window.DUtilsFondo && window.DUtilsFondo.actualizarIconos) {
+          window.DUtilsFondo.actualizarIconos();
+        }
       }
     });
 

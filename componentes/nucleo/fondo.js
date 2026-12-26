@@ -1,5 +1,8 @@
 /* =========================================================
-   D-Utils · Fondo Dinámico de Burbujas y Motor de Transiciones
+   D-Utils · Fondo Dinámico de Burbujas, Escenarios Ilustrados
+   y Motor de Transiciones
+   - Escenarios ilustrados Día / Noche por personaje con crossfade
+   - Filtro SVG sutil de refracción submarina (sRGB) en el bucle rAF
    - Burbujas iridiscentes ascendentes sobre <canvas> transparente
    - Motor extensible de transiciones coordinadas (punto ciego,
      precarga en paralelo, tiempo mínimo, timeout seguro y cancelación)
@@ -11,11 +14,29 @@
   if (window.DUtilsFondo && window.DUtilsFondo._inicializado) return;
 
   var TIMEOUT_SEGURO_DEFECTO_MS = 4500;
+  var PERSONAJES_FONDO = ["bob-esponja", "patricio", "calamardo", "sr-cangrejo", "arenita"];
+  var CLAVE_PERSONAJE_FONDO = "dutils-personaje-fondo";
+  var INTERVALO_REFRACCION_MS = 33;
+  var DURACION_CROSSFADE_SLOT_MS = 600;
+  var TIMEOUT_PRECARGA_CAMBIO_MS = 900;
 
   var canvas = null;
   var ctx = null;
   var animId = null;
   var ejecutando = false;
+
+  var escenarioEl = null;
+  var slotsEscenario = [];
+  var indiceSlotActivo = 0;
+  var personajeFondoActual = null;
+  var ultimaVistaPortada = 0;
+  var tokenCambioEscenario = 0;
+  var timerLimpiezaSlot = null;
+  var urlsFondoPrecargadas = {};
+  var turbAguaEl = null;
+  var ultimoTiempoRefraccion = 0;
+  var listenersEscenarioRegistrados = false;
+  var precargaInicialProgramada = false;
 
   var ancho = 0;
   var alto = 0;
@@ -34,6 +55,320 @@
   var precargaGifIniciada = false;
   var TRANSICIONES = {};
 
+  function esModoEmbebido() {
+    if (document.documentElement.getAttribute("data-dutils-embebido") === "1") return true;
+    return !!(window.DUtils && window.DUtils.embebido);
+  }
+
+  function esPersonajeValido(id) {
+    return typeof id === "string" && PERSONAJES_FONDO.indexOf(id) !== -1;
+  }
+
+  function leerPersonajeSesion() {
+    try {
+      var guardado = window.sessionStorage.getItem(CLAVE_PERSONAJE_FONDO);
+      return esPersonajeValido(guardado) ? guardado : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function guardarPersonajeSesion(id) {
+    if (!esPersonajeValido(id)) return;
+    try {
+      window.sessionStorage.setItem(CLAVE_PERSONAJE_FONDO, id);
+    } catch (e) { /* sin sessionStorage */ }
+  }
+
+  function obtenerUrlFondo(personajeId, momento) {
+    var base = obtenerRutaAssets();
+    return base + "personajes/" + personajeId + "/img/fondo-" + momento + ".webp";
+  }
+
+  function precargarUrlFondo(url, alTerminar) {
+    if (!url) {
+      if (typeof alTerminar === "function") alTerminar();
+      return null;
+    }
+    var estado = urlsFondoPrecargadas[url];
+    if (estado && estado.lista) {
+      if (typeof alTerminar === "function") alTerminar();
+      return null;
+    }
+    if (estado && estado.img) {
+      if (typeof alTerminar === "function") estado.callbacks.push(alTerminar);
+      return estado.img;
+    }
+
+    var img = new Image();
+    var registro = {
+      img: img,
+      lista: false,
+      callbacks: typeof alTerminar === "function" ? [alTerminar] : []
+    };
+    urlsFondoPrecargadas[url] = registro;
+
+    function finalizar() {
+      if (registro.lista) return;
+      registro.lista = true;
+      img.onload = null;
+      img.onerror = null;
+      var cbs = registro.callbacks.slice();
+      registro.callbacks.length = 0;
+      for (var i = 0; i < cbs.length; i++) {
+        try { cbs[i](); } catch (e) { /* ignorar */ }
+      }
+    }
+
+    img.onload = finalizar;
+    img.onerror = finalizar;
+    img.decoding = "async";
+    img.src = url;
+
+    if (img.complete && img.naturalWidth > 0) {
+      finalizar();
+    }
+    return img;
+  }
+
+  function precargarPersonajeFondo(personajeId) {
+    if (!esPersonajeValido(personajeId)) return;
+    precargarUrlFondo(obtenerUrlFondo(personajeId, "dia"));
+    precargarUrlFondo(obtenerUrlFondo(personajeId, "noche"));
+  }
+
+  function precargarAdyacentesVista(indiceVista) {
+    if (!document.getElementById("vista-portada")) return;
+    var total = PERSONAJES_FONDO.length;
+    if (total < 2) return;
+    var base = ((typeof indiceVista === "number" ? indiceVista : 0) % total + total) % total;
+    var prevId = PERSONAJES_FONDO[(base - 1 + total) % total];
+    var nextId = PERSONAJES_FONDO[(base + 1) % total];
+    if (prevId !== personajeFondoActual) precargarPersonajeFondo(prevId);
+    if (nextId !== personajeFondoActual && nextId !== prevId) precargarPersonajeFondo(nextId);
+  }
+
+  function programarPrecargaVecinos(indiceVista) {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(function () {
+        precargarAdyacentesVista(indiceVista);
+      }, { timeout: 1500 });
+    } else {
+      window.setTimeout(function () {
+        precargarAdyacentesVista(indiceVista);
+      }, 700);
+    }
+  }
+
+  function aplicarFondosEnSlot(slotObj, personajeId) {
+    if (!slotObj || !esPersonajeValido(personajeId)) return;
+    slotObj.dia.style.backgroundImage = 'url("' + obtenerUrlFondo(personajeId, "dia") + '")';
+    slotObj.noche.style.backgroundImage = 'url("' + obtenerUrlFondo(personajeId, "noche") + '")';
+    slotObj.el.setAttribute("data-personaje", personajeId);
+  }
+
+  function crearOEncontrarEscenario() {
+    escenarioEl = document.getElementById("dutils-escenario-fondo");
+    if (!escenarioEl) {
+      escenarioEl = document.createElement("div");
+      escenarioEl.id = "dutils-escenario-fondo";
+      escenarioEl.setAttribute("aria-hidden", "true");
+      escenarioEl.setAttribute("data-filtro-activo", "0");
+
+      for (var i = 0; i < 2; i++) {
+        var slot = document.createElement("div");
+        slot.className = "dutils-escenario-slot" + (i === 0 ? " activo" : "");
+        slot.setAttribute("data-slot", String(i));
+
+        var capaDia = document.createElement("div");
+        capaDia.className = "dutils-escenario-capa dutils-escenario-dia";
+
+        var capaNoche = document.createElement("div");
+        capaNoche.className = "dutils-escenario-capa dutils-escenario-noche";
+
+        slot.appendChild(capaDia);
+        slot.appendChild(capaNoche);
+        escenarioEl.appendChild(slot);
+      }
+
+      if (document.body) {
+        document.body.insertBefore(escenarioEl, document.body.firstChild);
+      } else {
+        document.documentElement.appendChild(escenarioEl);
+      }
+    }
+
+    var nodosSlot = escenarioEl.querySelectorAll(".dutils-escenario-slot");
+    slotsEscenario = [];
+    for (var j = 0; j < nodosSlot.length; j++) {
+      var nodo = nodosSlot[j];
+      slotsEscenario.push({
+        el: nodo,
+        dia: nodo.querySelector(".dutils-escenario-dia"),
+        noche: nodo.querySelector(".dutils-escenario-noche")
+      });
+    }
+  }
+
+  function actualizarEstadoFiltroAgua() {
+    if (!escenarioEl) return;
+    var activar = !!(turbAguaEl && !debeReducirMovimiento());
+    escenarioEl.setAttribute("data-filtro-activo", activar ? "1" : "0");
+  }
+
+  function asegurarFiltroAguaSvg() {
+    if (esModoEmbebido() || !document.body) return;
+    var svgExistente = document.getElementById("dutils-svg-filtro-agua");
+    if (!svgExistente && window.DUtilsIconos && window.DUtilsIconos.filtroAguaSubmarina) {
+      var temp = document.createElement("div");
+      temp.innerHTML = window.DUtilsIconos.filtroAguaSubmarina;
+      var nuevoSvg = temp.firstElementChild;
+      if (nuevoSvg) {
+        document.body.insertBefore(nuevoSvg, document.body.firstChild);
+        svgExistente = nuevoSvg;
+      }
+    }
+    if (svgExistente) {
+      turbAguaEl = document.getElementById("dutils-turb-agua");
+    }
+    actualizarEstadoFiltroAgua();
+  }
+
+  function actualizarIconos() {
+    asegurarFiltroAguaSvg();
+  }
+
+  function obtenerPersonajeInicial() {
+    var esPortada = !!document.getElementById("vista-portada");
+    var arranqueHerramienta = document.documentElement.getAttribute("data-shell-arranque") === "herramienta";
+    if (esPortada && !arranqueHerramienta) {
+      return PERSONAJES_FONDO[0];
+    }
+    return leerPersonajeSesion() || PERSONAJES_FONDO[0];
+  }
+
+  function cambiarEscenario(personajeId, opciones) {
+    if (esModoEmbebido()) return false;
+    if (!escenarioEl || slotsEscenario.length < 2) {
+      crearOEncontrarEscenario();
+    }
+
+    var opts = opciones || {};
+    var destinoId = esPersonajeValido(personajeId)
+      ? personajeId
+      : (personajeFondoActual || PERSONAJES_FONDO[0]);
+
+    guardarPersonajeSesion(destinoId);
+    if (!opts.forzar && destinoId === personajeFondoActual) {
+      return false;
+    }
+
+    tokenCambioEscenario += 1;
+    var tokenActual = tokenCambioEscenario;
+    var momentoActual = document.documentElement.getAttribute("data-bob-momento") === "noche" ? "noche" : "dia";
+    var momentoOpuesto = momentoActual === "noche" ? "dia" : "noche";
+    var instantaneo = !!opts.instantaneo || debeReducirMovimiento() || !personajeFondoActual;
+
+    function aplicarCambio() {
+      if (tokenActual !== tokenCambioEscenario) return;
+      if (timerLimpiezaSlot) {
+        window.clearTimeout(timerLimpiezaSlot);
+        timerLimpiezaSlot = null;
+      }
+
+      var slotSaliente = slotsEscenario[indiceSlotActivo];
+      var nuevoIndice = 1 - indiceSlotActivo;
+      var slotEntrante = slotsEscenario[nuevoIndice];
+
+      if (instantaneo) {
+        slotSaliente.el.classList.remove("activo", "saliente");
+        aplicarFondosEnSlot(slotEntrante, destinoId);
+        slotEntrante.el.style.transition = "none";
+        slotEntrante.el.classList.remove("saliente");
+        slotEntrante.el.classList.add("activo");
+        void slotEntrante.el.offsetWidth;
+        slotEntrante.el.style.transition = "";
+        indiceSlotActivo = nuevoIndice;
+        personajeFondoActual = destinoId;
+        return;
+      }
+
+      aplicarFondosEnSlot(slotEntrante, destinoId);
+      slotEntrante.el.style.transition = "none";
+      slotEntrante.el.classList.remove("activo", "saliente");
+      void slotEntrante.el.offsetWidth;
+      slotEntrante.el.style.transition = "";
+
+      slotSaliente.el.classList.remove("activo");
+      slotSaliente.el.classList.add("saliente");
+      slotEntrante.el.classList.add("activo");
+
+      indiceSlotActivo = nuevoIndice;
+      personajeFondoActual = destinoId;
+
+      timerLimpiezaSlot = window.setTimeout(function () {
+        timerLimpiezaSlot = null;
+        slotSaliente.el.classList.remove("saliente");
+      }, DURACION_CROSSFADE_SLOT_MS);
+    }
+
+    if (instantaneo) {
+      aplicarCambio();
+      precargarUrlFondo(obtenerUrlFondo(destinoId, momentoActual));
+      precargarUrlFondo(obtenerUrlFondo(destinoId, momentoOpuesto));
+      return true;
+    }
+
+    var cambioEjecutado = false;
+    var timerEspera = null;
+    function ejecutarUnaVez() {
+      if (cambioEjecutado || tokenActual !== tokenCambioEscenario) return;
+      cambioEjecutado = true;
+      if (timerEspera) {
+        window.clearTimeout(timerEspera);
+        timerEspera = null;
+      }
+      aplicarCambio();
+    }
+
+    precargarUrlFondo(obtenerUrlFondo(destinoId, momentoActual), ejecutarUnaVez);
+    precargarUrlFondo(obtenerUrlFondo(destinoId, momentoOpuesto));
+    timerEspera = window.setTimeout(ejecutarUnaVez, TIMEOUT_PRECARGA_CAMBIO_MS);
+    return true;
+  }
+
+  function obtenerEscenario() {
+    return personajeFondoActual;
+  }
+
+  function registrarEventosEscenario() {
+    if (listenersEscenarioRegistrados) return;
+    listenersEscenarioRegistrados = true;
+
+    window.addEventListener("dutils:vista-cambiada", function (e) {
+      var detail = (e && e.detail) || {};
+      if (detail.motivo === "filtro" || detail.busquedaActiva) return;
+      var vista = (typeof detail.vista === "number") ? detail.vista : 0;
+      ultimaVistaPortada = vista;
+      var idPersonaje = PERSONAJES_FONDO[vista];
+      if (idPersonaje) {
+        cambiarEscenario(idPersonaje);
+        programarPrecargaVecinos(vista);
+      }
+    });
+
+    window.addEventListener("hashchange", function () {
+      if (!document.getElementById("vista-portada")) return;
+      var hash = window.location.hash || "";
+      if (!/^#\/[^/?#]+/.test(hash)) {
+        var idVista = PERSONAJES_FONDO[ultimaVistaPortada] || PERSONAJES_FONDO[0];
+        if (idVista !== personajeFondoActual) {
+          cambiarEscenario(idVista);
+        }
+      }
+    });
+  }
+
   function crearOEncontrarCanvas() {
     canvas = document.getElementById("dutils-fondo-canvas");
     if (!canvas) {
@@ -41,7 +376,11 @@
       canvas.id = "dutils-fondo-canvas";
       canvas.setAttribute("aria-hidden", "true");
       if (document.body) {
-        document.body.insertBefore(canvas, document.body.firstChild);
+        if (escenarioEl && escenarioEl.parentNode === document.body) {
+          document.body.insertBefore(canvas, escenarioEl.nextSibling);
+        } else {
+          document.body.insertBefore(canvas, document.body.firstChild);
+        }
       } else {
         document.documentElement.appendChild(canvas);
       }
@@ -780,6 +1119,12 @@
     ultimoTiempo = marcaTiempo;
 
     tiempoAcumulado += delta;
+    if (turbAguaEl && !debeReducirMovimiento() && (tiempoAcumulado - ultimoTiempoRefraccion) >= INTERVALO_REFRACCION_MS) {
+      ultimoTiempoRefraccion = tiempoAcumulado;
+      var fx = 0.0075 + Math.sin(tiempoAcumulado * 0.00035) * 0.0012;
+      var fy = 0.0135 + Math.cos(tiempoAcumulado * 0.00028) * 0.0015;
+      turbAguaEl.setAttribute("baseFrequency", fx.toFixed(5) + " " + fy.toFixed(5));
+    }
     actualizarYRenderizarBurbujas(delta, false);
 
     animId = window.requestAnimationFrame(bucleAnimacion);
@@ -798,6 +1143,7 @@
   }
 
   function onPreferenciaMovimientoCambiada(e) {
+    actualizarEstadoFiltroAgua();
     if (e.matches) {
       pausar();
       renderizarFotogramaEstatico();
@@ -829,15 +1175,27 @@
   var listenerMovimientoRegistrado = false;
 
   function iniciar() {
-    if (window.DUtilsFondo && window.DUtilsFondo._inicializado && canvas) {
+    if (esModoEmbebido()) {
       return;
     }
-    crearOEncontrarCanvas();
-    redimensionar();
+    if (window.DUtilsFondo && window.DUtilsFondo._inicializado && canvas && escenarioEl) {
+      asegurarFiltroAguaSvg();
+      return;
+    }
 
     if (!mediaReducirMovimiento && window.matchMedia) {
       mediaReducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
     }
+
+    crearOEncontrarEscenario();
+    asegurarFiltroAguaSvg();
+    var idInicial = obtenerPersonajeInicial();
+    cambiarEscenario(idInicial, { instantaneo: true, forzar: true });
+    registrarEventosEscenario();
+
+    crearOEncontrarCanvas();
+    redimensionar();
+
     if (!listenerMovimientoRegistrado && mediaReducirMovimiento && mediaReducirMovimiento.addEventListener) {
       listenerMovimientoRegistrado = true;
       mediaReducirMovimiento.addEventListener("change", onPreferenciaMovimientoCambiada);
@@ -848,6 +1206,7 @@
     window.addEventListener("pageshow", function (e) {
       if (e && e.persisted) {
         cancelarTransicion();
+        actualizarEstadoFiltroAgua();
         if (debeReducirMovimiento()) {
           renderizarFotogramaEstatico();
         } else if (!document.hidden) {
@@ -857,6 +1216,18 @@
     });
 
     precargarGifBurbujas();
+
+    if (!precargaInicialProgramada && document.getElementById("vista-portada")) {
+      precargaInicialProgramada = true;
+      var idxInicial = Math.max(0, PERSONAJES_FONDO.indexOf(idInicial));
+      if (document.readyState === "complete") {
+        programarPrecargaVecinos(idxInicial);
+      } else {
+        window.addEventListener("load", function () {
+          programarPrecargaVecinos(idxInicial);
+        }, { once: true });
+      }
+    }
 
     if (debeReducirMovimiento()) {
       renderizarFotogramaEstatico();
@@ -874,6 +1245,9 @@
     pausar: pausar,
     reanudar: reanudar,
     redimensionar: redimensionar,
+    cambiarEscenario: cambiarEscenario,
+    obtenerEscenario: obtenerEscenario,
+    actualizarIconos: actualizarIconos,
     reproducirTransicionBurbujas: reproducirTransicionBurbujas,
     ejecutarTransicion: ejecutarTransicion,
     cancelarTransicion: cancelarTransicion,

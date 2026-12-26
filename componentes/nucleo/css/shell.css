@@ -83,6 +83,8 @@ body.shell-modo-herramienta .topbar {
   background-image: none;
 }
 
-:root[data-dutils-embebido="1"] #dutils-fondo-canvas {
-  display: none;
+:root[data-dutils-embebido="1"] #dutils-fondo-canvas,
+:root[data-dutils-embebido="1"] #dutils-escenario-fondo,
+:root[data-dutils-embebido="1"] #dutils-svg-filtro-agua {
+  display: none !important;
 }

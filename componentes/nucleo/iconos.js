@@ -505,6 +505,17 @@
 
   window.DUtilsIconos.bordeOndaBurbuja = generarBordeOndaBurbuja();
 
+  // Filtro SVG sutil de refracción submarina (color-interpolation-filters="sRGB" para preservar contraste)
+  window.DUtilsIconos.filtroAguaSubmarina =
+    '<svg id="dutils-svg-filtro-agua" class="dutils-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<filter id="dutils-filtro-agua" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">' +
+          '<feTurbulence id="dutils-turb-agua" type="fractalNoise" baseFrequency="0.0075 0.0135" numOctaves="2" seed="3" result="ruido"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="ruido" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+      '</defs>' +
+    '</svg>';
+
   var ADORNOS_IMAGEN = {
     "corazonBob": {
       archivo: "personajes/bob-esponja/img/corazon.webp",

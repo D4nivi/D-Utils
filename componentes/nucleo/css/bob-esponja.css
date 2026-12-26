@@ -1,12 +1,12 @@
 /* =========================================================
    D-Utils · Estética Bob Esponja (Fondo de Bikini)
-   - Fondo Conch Street Día (7:00-18:59) / Noche (19:00-6:59)
+   - Escenario ilustrado por personaje Día (7:00-18:59) / Noche (19:00-6:59)
    - Transición de entrada con burbujas.gif
    - Estética dibujada cartoon y botones con estampados
      (Piña, Arena, Cielo y Esponja)
    ========================================================= */
 
-/* ---------- Fondo fijo de Conch Street detrás del canvas de burbujas ---------- */
+/* ---------- Respaldo sólido y capas ilustradas por personaje ---------- */
 body {
   position: relative;
 }
@@ -15,22 +15,77 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   pointer-events: none;
   background-color: var(--bg-escena, var(--bg));
-  background-image:
-    linear-gradient(180deg, var(--bob-velo) 0%, transparent 32%, transparent 72%, var(--bob-velo) 100%),
-    url("../../../assets/img/conch-street-day.webp");
+  transition: background-color 0.55s ease;
+}
+
+.dutils-svg-defs {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#dutils-escenario-fondo {
+  position: fixed;
+  inset: -12px;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  background-color: var(--bg-escena, var(--bg));
+  transition: background-color 0.55s ease;
+}
+
+#dutils-escenario-fondo[data-filtro-activo="1"] {
+  filter: url(#dutils-filtro-agua);
+}
+
+.dutils-escenario-slot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.dutils-escenario-slot.activo {
+  opacity: 1;
+  z-index: 2;
+}
+
+.dutils-escenario-slot.saliente {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+}
+
+.dutils-escenario-capa {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  transition: background-image 0.45s ease;
+  pointer-events: none;
 }
 
-:root[data-bob-momento="noche"] body::before {
-  background-image:
-    linear-gradient(180deg, var(--bob-velo) 0%, rgba(4, 12, 32, 0.16) 45%, rgba(4, 12, 32, 0.34) 100%),
-    url("../../../assets/img/conch-street-night.webp");
+.dutils-escenario-dia {
+  z-index: 1;
+  opacity: 1;
+}
+
+.dutils-escenario-noche {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+:root[data-bob-momento="noche"] .dutils-escenario-noche {
+  opacity: 1;
 }
 
 /* ---------- Overlay de animación de entrada (burbujas.gif) ---------- */
@@ -356,8 +411,7 @@ button.sec:hover:not(:disabled),
   cursor: url("../../../assets/cursores/bob-esponja-cursor.cur"), auto;
 }
 
-:root[data-bob-cursor="1"] :is(
-  a,
+:root[data-bob-cursor="1"] :is(a,
   a *,
   button:not(:disabled):not(.btn-let-it-ride),
   button:not(:disabled):not(.btn-let-it-ride) *,
@@ -383,18 +437,15 @@ button.sec:hover:not(:disabled),
   .sym-btn,
   .radio-modal-track,
   .cartel-paginacion,
-  .cartel-paginacion *
-) {
+  .cartel-paginacion *) {
   cursor: url("../../../assets/cursores/bob-esponja-hand.cur"), pointer;
 }
 
-:root[data-bob-cursor="1"] :is(
-  textarea,
+:root[data-bob-cursor="1"] :is(textarea,
   [contenteditable]:not([contenteditable="false"]),
   input:not(:is([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"])),
   pre,
-  code
-):not(a *, button *, .burbuja-card *, .cartel-paginacion *) {
+  code):not(a *, button *, .burbuja-card *, .cartel-paginacion *) {
   cursor: text;
 }
 
@@ -402,5 +453,13 @@ button.sec:hover:not(:disabled),
 @media (prefers-reduced-motion: reduce) {
   #dutils-bob-transicion {
     display: none !important;
+  }
+  #dutils-escenario-fondo,
+  #dutils-escenario-fondo[data-filtro-activo="1"] {
+    filter: none !important;
+  }
+  .dutils-escenario-slot,
+  .dutils-escenario-capa {
+    transition: none !important;
   }
 }

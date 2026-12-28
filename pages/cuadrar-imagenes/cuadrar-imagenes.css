@@ -1,0 +1,713 @@
+/* =========================================================
+   D-Utils · Cuadrar imágenes · Estilos de la Herramienta
+   Reutiliza primitivas de ui.css y variables de temas.css
+   ========================================================= */
+
+.ci-main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px 24px 64px;
+}
+
+.ci-header {
+  margin-bottom: 22px;
+}
+
+.ci-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 3.5vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ci-header .sub {
+  margin: 0;
+  color: var(--muted);
+  max-width: 840px;
+  line-height: 1.55;
+}
+
+#aviso-error {
+  margin-bottom: 18px;
+}
+
+/* ---------- Grid de Dos Paneles ---------- */
+.ci-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 400px);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .ci-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* ---------- Panel Izquierdo: Visor / Dropzone ---------- */
+.ci-panel-lienzo {
+  background: var(--card-bg);
+  border: var(--card-border-width, 2.5px) solid var(--card-border);
+  border-radius: var(--radio-card);
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sombra-card);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ci-zona-carga {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ci-zona-carga .dutils-dropzone {
+  width: 100%;
+  min-height: 390px;
+  margin: 0;
+}
+
+.ci-urls-caja {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radio-card);
+  padding: 10px 14px;
+}
+
+.ci-urls-caja summary {
+  cursor: pointer;
+  color: var(--accent-sec);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.ci-urls-bloque {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ci-urls-bloque textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 8px 10px;
+  font-family: var(--fuente-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radio-borde);
+  resize: vertical;
+}
+
+.ci-nota-cors {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.ci-urls-acciones {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Visor Activo ---------- */
+.ci-zona-visor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ci-barra-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ci-meta-archivo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ci-nombre-archivo {
+  font-family: var(--fuente-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-acciones-visor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Escenario cuadrado */
+.ci-escenario {
+  position: relative;
+  width: 100%;
+  min-height: clamp(360px, 56vh, 560px);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ci-escenario.drag-sobre {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent-glow);
+}
+
+.ci-escenario.modo-cuentagotas {
+  border-color: var(--accent-sec);
+  box-shadow: inset 0 0 0 3px rgba(var(--accent-sec-rgb), 0.35);
+}
+
+.ci-banner-cuentagotas {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta, var(--line));
+  border-radius: var(--radio-borde);
+  box-shadow: 2px 3px 0 var(--bob-tinta, var(--line));
+  color: var(--fg);
+  font-family: var(--fuente-legible);
+  font-size: 0.78rem;
+  font-weight: 700;
+  max-width: calc(100% - 24px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ci-canvas-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  max-width: 100%;
+  user-select: none;
+}
+
+.ci-canvas {
+  display: block;
+  width: min(100%, 460px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  outline: 1px solid rgba(128, 128, 128, 0.38);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+  touch-action: none;
+}
+
+/* Cursor preciso durante el modo cuentagotas (anula el cursor cartoon) */
+:root[data-bob-cursor="1"] .ci-escenario.modo-cuentagotas,
+:root[data-bob-cursor="1"] .ci-escenario.modo-cuentagotas .ci-canvas,
+.ci-escenario.modo-cuentagotas,
+.ci-escenario.modo-cuentagotas .ci-canvas {
+  cursor: crosshair !important;
+}
+
+/* ---------- Lupa Flotante del Cuentagotas ---------- */
+.ci-lupa {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: var(--card);
+  border: 2px solid var(--bob-tinta, var(--line));
+  border-radius: var(--radio-borde);
+  box-shadow: 3px 4px 0 var(--bob-tinta, var(--line)), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+#canvas-lupa {
+  display: block;
+  width: 99px;
+  height: 99px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  image-rendering: pixelated;
+}
+
+.ci-lupa-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ci-lupa-muestra {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--bob-tinta, var(--line));
+  flex-shrink: 0;
+}
+
+.ci-lupa-hex {
+  font-family: var(--fuente-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.ci-pista-visor {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ---------- Tira de Lote (Miniaturas) ---------- */
+.ci-zona-lote {
+  border-top: 1.5px dashed var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ci-lote-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ci-lote-cabecera .seccion-titulo {
+  margin-bottom: 0;
+}
+
+.ci-lote-lista {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+}
+
+.ci-thumb-item {
+  position: relative;
+  flex: 0 0 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-borde);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ci-thumb-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-sec);
+}
+
+.ci-thumb-item.activo {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow), 2px 3px 0 var(--bob-tinta, var(--line));
+}
+
+.ci-thumb-marco {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.ci-thumb-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+  outline: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.ci-thumb-nombre {
+  font-family: var(--fuente-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ci-thumb-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--fuente-mono);
+  font-size: 0.67rem;
+  color: var(--muted);
+}
+
+.ci-thumb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--bob-tinta, var(--line));
+  flex-shrink: 0;
+}
+
+.ci-thumb-quitar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  color: var(--fg);
+  border: 1.5px solid var(--bob-tinta, var(--line));
+  border-radius: 50%;
+  box-shadow: none;
+  cursor: pointer;
+  z-index: 3;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ci-thumb-quitar svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ci-thumb-quitar:hover {
+  background: var(--error);
+  color: #ffffff;
+  border-color: var(--error);
+  box-shadow: none;
+}
+
+/* ---------- Panel Derecho: Controles ---------- */
+.ci-panel-controles {
+  background: var(--card-bg);
+  border: var(--card-border-width, 2.5px) solid var(--card-border);
+  border-radius: var(--radio-card);
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sombra-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ci-aviso-vacio {
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radio-borde);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.ci-panel-controles:not(.ci-sin-imagen) .ci-aviso-vacio {
+  display: none;
+}
+
+.ci-panel-controles.ci-sin-imagen .ci-grupo {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ci-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.ci-grupo:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ci-grupo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ci-grupo-cabecera .seccion-titulo {
+  margin-bottom: 0;
+}
+
+.ci-sub-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ci-sub-label {
+  font-family: var(--fuente-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ci-switch-fila {
+  font-family: var(--fuente-legible);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Controles de color y cuentagotas */
+.ci-color-herramientas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ci-btn-cuentagotas {
+  flex: 1 1 132px;
+}
+
+.ci-btn-cuentagotas.activo {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+  border-color: var(--bob-tinta);
+  box-shadow: 3px 4px 0 var(--bob-tinta);
+}
+
+:root[data-bob-momento="noche"] .ci-btn-cuentagotas.activo {
+  color: #fff7d6;
+}
+
+.ci-color-entrada {
+  flex: 1 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ci-color-picker-wrap {
+  position: relative;
+  width: 38px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radio-borde);
+  border: 2px solid var(--bob-tinta, var(--line));
+  box-shadow: 2px 2px 0 var(--bob-tinta, var(--line));
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ci-color-picker-wrap input[type="color"] {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ci-color-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+}
+
+.ci-input-hex {
+  width: 100%;
+  min-width: 84px;
+  height: 36px;
+  padding: 4px 10px;
+  font-family: var(--fuente-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--card);
+  border: 2px solid var(--bob-tinta, var(--line));
+  border-radius: var(--radio-borde);
+  outline: none;
+}
+
+.ci-input-hex:focus {
+  border-color: var(--accent-sec);
+  box-shadow: 0 0 0 3px rgba(var(--accent-sec-rgb), 0.25);
+}
+
+/* Paleta de muestras de color */
+.ci-paleta-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ci-paleta-colores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ci-swatch {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--bob-tinta, var(--line));
+  box-shadow: 2px 2px 0 var(--bob-tinta, var(--line));
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ci-swatch:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 2px 3px 0 var(--accent-sec);
+}
+
+.ci-swatch.activo {
+  outline: 2.5px solid var(--accent-sec);
+  outline-offset: 2px;
+}
+
+.ci-swatch-auto::after {
+  content: "★";
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1.5px solid var(--bob-tinta, var(--line));
+  font-size: 0.56rem;
+  line-height: 12px;
+  text-align: center;
+}
+
+/* Presets y campos numéricos */
+.ci-presets-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ci-presets-fila .btn.activo {
+  background: var(--bob-patron-cielo);
+  color: #0b2239;
+  border-color: var(--bob-tinta);
+}
+
+:root[data-bob-momento="noche"] .ci-presets-fila .btn.activo {
+  color: #fff7d6;
+}
+
+.ci-segmento-compacto {
+  width: 100%;
+}
+
+.ci-tamano-fijo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radio-borde);
+}
+
+.ci-campo-num {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ci-campo-num .dutils-num-wrap {
+  width: 118px;
+}
+
+/* Exportación */
+.ci-calidad-wrap {
+  padding: 2px 0;
+}
+
+.ci-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ci-btn-completo {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .ci-main {
+    padding: 10px 14px 56px;
+  }
+
+  .ci-panel-lienzo,
+  .ci-panel-controles {
+    padding: 14px;
+  }
+
+  .ci-escenario {
+    min-height: 300px;
+    padding: 14px;
+  }
+}

@@ -242,6 +242,20 @@
       tags: ["100% LOCAL", "MB / CRF", "MP4 / MOV / MKV"],
       icono: "comprimir-video",
       keywords: "comprimir video compresor reducir peso tamano mb megas discord whatsapp correo crf bitrate resolucion 1080p 720p 480p 360p fps audio mp4 mov mkv ffmpeg wasm navegador local"
+    },
+    {
+      id: "cuadrar-imagenes",
+      titulo: "Cuadrar imágenes",
+      url: "pages/cuadrar-imagenes/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Rellena imágenes y logos en un cuadrado 1:1 con color de fondo personalizable, detección automática del borde y cuentagotas de precisión.",
+      tags: ["100% LOCAL", "CUENTAGOTAS", "LOTE / ZIP"],
+      icono: "cuadrar-imagenes",
+      keywords: "cuadrar encuadrar cuadrado 1:1 rellenar fondo color blanco logo logos logotipo silueta margen padding cuentagotas pipeta detectar borde imagen foto lote batch zip png jpg webp"
     }
   ];
 

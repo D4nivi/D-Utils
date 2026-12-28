@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cuadrar imágenes · D-Utils</title>
+<link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+<link rel="stylesheet" href="cuadrar-imagenes.css">
+<script src="../../assets/base.js?v=3.0"></script>
+<script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
+<script src="../../componentes/nucleo/iconos.js?v=3.0"></script>
+<script src="../../componentes/ui/dropzone.js?v=3.0"></script>
+<script src="../../componentes/ui/input-numero.js?v=3.0"></script>
+<script src="../../componentes/ui/rango.js?v=3.0"></script>
+<script src="../../componentes/ui/toast.js?v=3.0"></script>
+<script src="../../componentes/herramientas/zip.js?v=3.0"></script>
+<script src="../../componentes/herramientas/conversor-registro.js?v=3.0"></script>
+<script src="../../componentes/nucleo/footer.js?v=3.0"></script>
+<script src="cuadrar-imagenes.js"></script>
+</head>
+<body>
+<main class="ci-main">
+  <nav><a href="../../index.html">← Volver al inicio</a></nav>
+
+  <header class="ci-header">
+    <div class="meta-header">
+      <div class="meta-header-badges">
+        <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
+      </div>
+    </div>
+
+    <h1>Cuadrar imágenes</h1>
+    <p class="sub">
+      Rellena cualquier imagen o logo en un cuadrado 1:1 con color de fondo personalizable, detección automática del color del borde y cuentagotas de precisión. Todo ocurre en tu navegador.
+    </p>
+  </header>
+
+  <div id="aviso-error" class="aviso aviso-error oculto" role="alert">
+    <span class="aviso-icono" aria-hidden="true">⚠</span>
+    <span id="aviso-error-texto"></span>
+  </div>
+
+  <!-- Grid de dos paneles: Visor / Dropzone (Izquierda) y Controles (Derecha) -->
+  <div class="ci-grid">
+    <!-- Panel Izquierdo: Carga, previsualización en vivo y cola del lote -->
+    <section class="ci-panel-lienzo card-accent-top" aria-label="Visor de imagen cuadrada">
+      <!-- Estado inicial: zona de carga -->
+      <div id="zona-carga" class="ci-zona-carga">
+        <div id="drop-imagen"></div>
+
+        <details class="ci-urls-caja">
+          <summary>Añadir imágenes desde URLs</summary>
+          <div class="ci-urls-bloque">
+            <textarea
+              id="input-urls"
+              rows="3"
+              placeholder="Una URL por línea (# para comentarios)"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="URLs de imágenes remotas"
+            ></textarea>
+            <p class="ci-nota-cors">Solo funciona si el servidor de la imagen permite CORS. Si no, descárgala y arrástrala arriba.</p>
+            <div class="ci-urls-acciones">
+              <button type="button" id="btn-cargar-urls" class="btn btn-sm">Cargar URLs</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Estado activo: previsualización interactiva -->
+      <div id="zona-visor" class="ci-zona-visor oculto">
+        <!-- Barra superior del visor -->
+        <div class="ci-barra-visor">
+          <div class="ci-meta-archivo">
+            <span id="info-nombre" class="ci-nombre-archivo" title="">imagen.png</span>
+            <span id="info-dimensiones" class="hud-badge hud-badge-tag">0×0 → 0×0 px</span>
+            <span id="info-deteccion" class="hud-badge hud-badge-tag oculto">Fondo detectado</span>
+          </div>
+
+          <div class="ci-acciones-visor">
+            <button type="button" id="btn-anadir-mas" class="btn btn-sm" title="Añadir más imágenes al lote">
+              <span class="btn-icono" data-icono="mas"></span>
+              <span>Añadir</span>
+            </button>
+            <button type="button" id="btn-limpiar-todo" class="btn btn-sm btn-peligro" title="Quitar todas las imágenes">
+              <span class="btn-icono" data-icono="borrar"></span>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Escenario cuadrado con damero para distinguir bordes blancos -->
+        <div id="escenario-visor" class="ci-escenario patron-ajedrez">
+          <div id="banner-cuentagotas" class="ci-banner-cuentagotas oculto" role="status">
+            <span class="btn-icono" data-icono="cuentagotas"></span>
+            <span>Haz clic sobre la imagen para tomar el color · Esc para cancelar</span>
+          </div>
+
+          <div id="canvas-wrap" class="ci-canvas-wrap">
+            <canvas id="canvas-preview" class="ci-canvas" aria-label="Previsualización de imagen cuadrada"></canvas>
+          </div>
+
+          <!-- Lupa flotante del cuentagotas -->
+          <div id="lupa-cuentagotas" class="ci-lupa oculto" aria-hidden="true">
+            <canvas id="canvas-lupa" width="99" height="99"></canvas>
+            <div class="ci-lupa-info">
+              <span id="lupa-muestra" class="ci-lupa-muestra"></span>
+              <span id="lupa-hex" class="ci-lupa-hex">#FFFFFF</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="pista-visor" class="ci-pista-visor">
+          Puedes arrastrar más imágenes aquí o pegar desde el portapapeles con Ctrl+V.
+        </p>
+
+        <!-- Tira de lote (visible cuando hay 2 o más imágenes) -->
+        <div id="zona-lote" class="ci-zona-lote oculto">
+          <div class="ci-lote-cabecera">
+            <span class="seccion-titulo">Imágenes en el lote</span>
+            <span id="badge-lote-total" class="hud-badge hud-badge-tag">0 imágenes</span>
+          </div>
+          <div id="lista-lote" class="ci-lote-lista dutils-scroll" role="listbox" aria-label="Lista de imágenes cargadas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Color, Cuentagotas, Encuadre y Exportación -->
+    <aside id="panel-controles" class="ci-panel-controles card-accent-top ci-sin-imagen" aria-label="Opciones de encuadre y fondo">
+      <div id="aviso-sin-imagen" class="ci-aviso-vacio">
+        Carga, arrastra o pega una o varias imágenes en el panel izquierdo para cuadrarlas al instante.
+      </div>
+
+      <!-- 1. Color de fondo y Cuentagotas -->
+      <div class="ci-grupo">
+        <div class="ci-grupo-cabecera">
+          <span class="seccion-titulo">Color de fondo</span>
+          <span id="color-hex-badge" class="meta-code">#FFFFFF</span>
+        </div>
+
+        <label class="switch-contenedor ci-switch-fila">
+          <input type="checkbox" id="check-detectar-fondo" class="switch-input" checked>
+          <span class="switch-cuerpo"></span>
+          <span>Detectar color del borde automáticamente</span>
+        </label>
+
+        <div class="ci-color-herramientas">
+          <button type="button" id="btn-cuentagotas" class="btn btn-sm ci-btn-cuentagotas" aria-pressed="false" title="Seleccionar color exacto de la imagen (tecla I)">
+            <span class="btn-icono" data-icono="cuentagotas"></span>
+            <span>Cuentagotas</span>
+          </button>
+
+          <div class="ci-color-entrada">
+            <label class="ci-color-picker-wrap" title="Abrir selector de color">
+              <input type="color" id="input-color" value="#ffffff" aria-label="Elegir color de fondo">
+              <span id="muestra-color-actual" class="ci-color-preview"></span>
+            </label>
+            <input
+              type="text"
+              id="input-hex"
+              class="ci-input-hex"
+              value="#FFFFFF"
+              maxlength="7"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Código hexadecimal del color de fondo"
+            >
+          </div>
+        </div>
+
+        <!-- Paleta rápida: Blanco, Negro, Detectado y Colores extraídos del logo -->
+        <div class="ci-paleta-bloque">
+          <span class="ci-sub-label">Colores rápidos e imagen</span>
+          <div id="paleta-colores" class="ci-paleta-colores" role="group" aria-label="Colores rápidos y colores de la imagen"></div>
+        </div>
+
+        <!-- Acciones rápidas de color para lotes (solo visible con 2+ imágenes) -->
+        <div id="acciones-color-lote" class="ci-grid-2 oculto">
+          <button type="button" id="btn-aplicar-color-todas" class="btn btn-xs" title="Aplicar el color actual a todas las imágenes del lote">
+            <span>Aplicar color a todas</span>
+          </button>
+          <button type="button" id="btn-auto-todas" class="btn btn-xs" title="Reaplicar la detección automática del borde a todas las imágenes">
+            <span class="btn-icono" data-icono="varita"></span>
+            <span>Auto en todas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Encuadre, margen y resolución -->
+      <div class="ci-grupo">
+        <div class="ci-grupo-cabecera">
+          <label for="rango-margen" class="seccion-titulo">Margen interior</label>
+          <span id="valor-margen" class="dutils-rango-badge">8%</span>
+        </div>
+
+        <input type="range" id="rango-margen" class="dutils-range" min="0" max="35" step="1" value="8">
+
+        <div class="ci-presets-fila" aria-label="Márgenes rápidos">
+          <button type="button" class="btn btn-xs ci-btn-margen" data-margen="0">0%</button>
+          <button type="button" class="btn btn-xs ci-btn-margen" data-margen="5">5%</button>
+          <button type="button" class="btn btn-xs ci-btn-margen activo" data-margen="8">8%</button>
+          <button type="button" class="btn btn-xs ci-btn-margen" data-margen="12">12%</button>
+          <button type="button" class="btn btn-xs ci-btn-margen" data-margen="18">18%</button>
+        </div>
+
+        <label class="switch-contenedor ci-switch-fila">
+          <input type="checkbox" id="check-recortar-alfa" class="switch-input" checked>
+          <span class="switch-cuerpo"></span>
+          <span>Centrar silueta (recortar transparencia sobrante)</span>
+        </label>
+
+        <div class="ci-sub-grupo">
+          <span class="ci-sub-label">Tamaño de salida</span>
+          <div class="selector-segmentado ci-segmento-compacto" role="radiogroup" aria-label="Modo de tamaño de salida">
+            <button type="button" class="btn-segmento activo" data-modo-tamano="auto" role="radio" aria-checked="true">Automático</button>
+            <button type="button" class="btn-segmento" data-modo-tamano="fijo" role="radio" aria-checked="false">Tamaño fijo</button>
+          </div>
+
+          <div id="caja-tamano-fijo" class="ci-tamano-fijo oculto">
+            <label class="ci-campo-num">
+              <span>Lado del cuadrado (px)</span>
+              <input type="number" id="input-lado-fijo" class="dutils-input-num dutils-input-num-sm" min="32" max="8000" step="1" value="1000">
+            </label>
+            <div class="ci-presets-fila" aria-label="Tamaños cuadrados frecuentes">
+              <button type="button" class="btn btn-xs ci-btn-lado" data-lado="512">512</button>
+              <button type="button" class="btn btn-xs ci-btn-lado activo" data-lado="1000">1000</button>
+              <button type="button" class="btn btn-xs ci-btn-lado" data-lado="1080">1080</button>
+              <button type="button" class="btn btn-xs ci-btn-lado" data-lado="2000">2000</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Exportación -->
+      <div class="ci-grupo ci-exportar-bloque">
+        <div class="ci-grupo-cabecera">
+          <span class="seccion-titulo">Exportar resultado</span>
+          <span id="calidad-valor" class="dutils-rango-badge oculto">92%</span>
+        </div>
+
+        <div class="selector-segmentado ci-segmento-compacto" role="radiogroup" aria-label="Formato de descarga">
+          <button type="button" class="btn-segmento activo" data-formato="png" role="radio" aria-checked="true">PNG</button>
+          <button type="button" class="btn-segmento" data-formato="jpeg" role="radio" aria-checked="false">JPG</button>
+          <button type="button" class="btn-segmento" data-formato="webp" role="radio" aria-checked="false">WebP</button>
+        </div>
+
+        <div id="caja-calidad" class="ci-calidad-wrap oculto">
+          <input type="range" id="rango-calidad" class="dutils-range" min="50" max="100" step="1" value="92" aria-label="Calidad de exportación">
+        </div>
+
+        <div class="ci-grid-2">
+          <button type="button" id="btn-descargar" class="btn btn-primario">
+            <span class="btn-icono" data-icono="descarga"></span>
+            <span id="txt-btn-descargar">Descargar</span>
+          </button>
+          <button type="button" id="btn-copiar" class="btn">
+            <span class="btn-icono" data-icono="copiar"></span>
+            <span>Copiar</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-descargar-zip" class="btn btn-primario ci-btn-completo oculto">
+          <span class="btn-icono" data-icono="zip"></span>
+          <span id="txt-btn-zip">Descargar todo (ZIP)</span>
+        </button>
+
+        <div id="barra-progreso-caja" class="dutils-progreso-caja oculto" aria-live="polite">
+          <div class="dutils-progreso-cabecera">
+            <span id="progreso-texto" class="dutils-progreso-estado">Generando ZIP...</span>
+            <span id="progreso-porcentaje" class="meta-code">0%</span>
+          </div>
+          <div class="dutils-progreso-pista">
+            <div id="progreso-relleno" class="dutils-progreso-relleno"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Input oculto para añadir más imágenes desde la barra superior -->
+  <input type="file" id="input-anadir-mas" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg" multiple hidden>
+
+  <!-- Pie del sistema con telemetría y atajos -->
+  <div id="footer-host"></div>
+</main>
+</body>
+</html>

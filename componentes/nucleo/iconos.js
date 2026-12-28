@@ -23,6 +23,7 @@
     "editor-imagenes": "Bob Esponja · Editor de imágenes",
     "estirar-video": "Bob Esponja · Estirar vídeo",
     "comprimir-video": "Bob Esponja · Comprimir vídeo",
+    "cuadrar-imagenes": "Bob Esponja · Cuadrar imágenes",
     "en-construccion": {
       archivo: "en-construccion.webp",
       alt: "Utilidad en construcción"
@@ -469,6 +470,23 @@
         '<polyline points="20 10 14 10 14 4"/>' +
         '<line x1="14" y1="10" x2="21" y2="3"/>' +
         '<line x1="3" y1="21" x2="10" y2="14"/>' +
+      '</svg>',
+
+    "cuentagotas":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="m2 22 1-1h3l9-9"/>' +
+        '<path d="M3 21v-3l9-9"/>' +
+        '<path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' +
+      '</svg>',
+
+    "varita":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="m15 4-1 1 5 5 1-1a2.83 2.83 0 0 0-4-4Z"/>' +
+        '<path d="m14 5-9.5 9.5a2.12 2.12 0 1 0 3 3L17 8"/>' +
+        '<path d="M5 3v4"/>' +
+        '<path d="M3 5h4"/>' +
+        '<path d="M19 15v4"/>' +
+        '<path d="M17 17h4"/>' +
       '</svg>'
   };
 

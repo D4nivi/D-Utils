@@ -5,6 +5,7 @@
   "use strict";
 
   window.DUtilsCatalogo = [
+    // Página 1
     {
       id: "indexator",
       titulo: "Indexator",
@@ -62,6 +63,122 @@
       keywords: "cuadrar encuadrar cuadrado 1:1 rellenar fondo color blanco logo logos logotipo silueta margen padding cuentagotas pipeta detectar borde imagen foto lote batch zip png jpg webp"
     },
     {
+      id: "image-to-webp",
+      titulo: "Imagen a WebP",
+      url: "pages/image-to-webp/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-conversor",
+      categoriaTexto: "CONVERSORES",
+      descripcion: "Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero en tu navegador, con calidad, redimensionado, alfa y descarga ZIP.",
+      tags: ["100% LOCAL", "LOTE / ZIP", "ALFA / CALIDAD"],
+      icono: "image-to-webp",
+      keywords: "imagen a webp convertir png jpg jpeg gif svg bmp avif ico lote zip comprimir reducir peso transparencia alfa"
+    },
+    {
+      id: "editor-imagenes",
+      titulo: "Editor de imágenes",
+      url: "pages/editor-imagenes/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Edita y anota imágenes en tu navegador: rota, refleja, voltea, redimensiona, recorta y añade formas, flechas, texto, lápiz y pasos numerados.",
+      tags: ["100% LOCAL", "OPERACIONES", "ANOTAR"],
+      icono: "editor-imagenes",
+      keywords: "editor imagenes editar foto rotar girar reflejar voltear redimensionar cambiar tamano recortar crop anotar flecha rectangulo circulo lapiz pincel texto numeros gwenview paint png jpg webp"
+    },
+
+    // Página 2
+    {
+      id: "recortar-video",
+      titulo: "Recortar y girar vídeo",
+      url: "pages/recortar-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-video",
+      categoriaTexto: "VÍDEO",
+      descripcion: "Recorta tramos exactos de un vídeo (hasta el milisegundo) y gíralo en tiempo real en tu navegador. Exporta a MP4, MOV, MKV o audio MP3 sin subir archivos.",
+      tags: ["100% LOCAL", "MP4 / MOV / MKV", "MP3 / MS"],
+      icono: "recortar-video",
+      keywords: "recortar video cortar tramo editar girar rotar 90 180 270 grados milisegundos mp4 mov mkv mp3 audio extraer ffmpeg wasm local navegador"
+    },
+    {
+      id: "comprimir-video",
+      titulo: "Comprimir vídeo",
+      url: "pages/comprimir-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-video",
+      categoriaTexto: "VÍDEO",
+      descripcion: "Reduce el peso de tus vídeos por tamaño objetivo en MB (Discord, WhatsApp, correo) o por calidad CRF directamente en tu navegador. Controla resolución, FPS, audio y formato.",
+      tags: ["100% LOCAL", "MB / CRF", "MP4 / MOV / MKV"],
+      icono: "comprimir-video",
+      keywords: "comprimir video compresor reducir peso tamano mb megas discord whatsapp correo crf bitrate resolucion 1080p 720p 480p 360p fps audio mp4 mov mkv ffmpeg wasm navegador local"
+    },
+    {
+      id: "estirar-video",
+      titulo: "Estirar vídeo",
+      url: "pages/estirar-video/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-video",
+      categoriaTexto: "VÍDEO",
+      descripcion: "Estira o redimensiona vídeos arrastrando sus bordes y esquinas con el ratón directamente en tu navegador. Exporta a MP4, MOV o MKV sin subir archivos.",
+      tags: ["100% LOCAL", "TRANSFORMAR", "MP4 / MOV / MKV"],
+      icono: "estirar-video",
+      keywords: "estirar video transformar redimensionar cambiar dimensiones tamano aspecto cuadrado 1:1 16:9 9:16 ancho alto wide deformar mp4 mov mkv ffmpeg wasm navegador local"
+    },
+    {
+      id: "video-to-gif",
+      titulo: "Vídeo a GIF",
+      url: "pages/video-to-gif/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-video",
+      categoriaTexto: "VÍDEO",
+      descripcion: "Convierte vídeos MP4, WebM, AVI, MOV, FLV o WMV a GIF animado en tu navegador. Recorte de tiempo, FPS, repeticiones y transparencia.",
+      tags: ["GIF89A LOCAL", "ALFA / LOOP", "1–25 FPS"],
+      icono: "video-to-gif",
+      keywords: "video a gif convertir mp4 webm avi mov flv wmv transparente alfa alpha recortar tiempo fps loop repeticiones animacion"
+    },
+    {
+      id: "audio-to-mp3",
+      titulo: "Audio a MP3",
+      url: "pages/audio-to-mp3/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-conversor",
+      categoriaTexto: "CONVERSORES",
+      descripcion: "Convierte lotes de audio WAV, OGG, FLAC, M4A o WebM a MP3 en tu navegador, con bitrate configurable, canales, normalización y descarga ZIP.",
+      tags: ["100% LOCAL", "LOTE / ZIP", "64–320 KBPS"],
+      icono: "audio-to-mp3",
+      keywords: "audio a mp3 convertir wav ogg opus flac m4a aac webm mp4 sonido musica bitrate cbr mono estereo normalizar lote zip"
+    },
+    {
+      id: "descargar-momos",
+      titulo: "Descargar momos",
+      url: "pages/descargar-momos/",
+      estado: "disponibles",
+      badgeClase: "hud-badge-ok",
+      badgeTexto: "DISPONIBLE",
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Descargador de vídeos, imágenes y GIFs de Twitter / X, Instagram y TikTok con selección de calidades.",
+      tags: ["REDES SOCIALES", "VÍDEOS/GIFS", "CALIDADES"],
+      icono: "descargar-momos",
+      keywords: "descargar momos memes videos fotos imagenes gifs twitter x instagram tiktok reels shorts tikwm vxtwitter extractor multimedia calidad"
+    },
+
+    // Página 3
+    {
       id: "contador-palabras",
       titulo: "Contador de palabras",
       url: "pages/contador-palabras/",
@@ -90,20 +207,6 @@
       keywords: "comparador textos diferencias diff comparar codigo version texto cambios resaltar lineas cotejo myers lcs"
     },
     {
-      id: "ocr",
-      titulo: "OCR (Extracción de texto)",
-      url: "pages/ocr/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN",
-      descripcion: "Convierte imágenes, fotos y capturas en texto editable con Tesseract WebAssembly 100% en local. Modelos fast y best para español e inglés.",
-      tags: ["TESSERACT WASM", "100% LOCAL", "SPA / ENG"],
-      icono: "ocr",
-      keywords: "ocr reconocimiento texto imagen capturas escanear extraer letras optical character recognition fotos tesseract wasm"
-    },
-    {
       id: "superscript",
       titulo: "Superscript",
       url: "pages/superscript/",
@@ -118,60 +221,18 @@
       keywords: "superscript superindice texto letras pequeñas elevar exponente unicode caracteres copiar pegar transformador conversor"
     },
     {
-      id: "descargar-momos",
-      titulo: "Descargar momos",
-      url: "pages/descargar-momos/",
+      id: "ocr",
+      titulo: "OCR (Extracción de texto)",
+      url: "pages/ocr/",
       estado: "disponibles",
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
-      categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD",
-      descripcion: "Descargador de vídeos, imágenes y GIFs de Twitter / X, Instagram y TikTok con selección de calidades.",
-      tags: ["REDES SOCIALES", "VÍDEOS/GIFS", "CALIDADES"],
-      icono: "descargar-momos",
-      keywords: "descargar momos memes videos fotos imagenes gifs twitter x instagram tiktok reels shorts tikwm vxtwitter extractor multimedia calidad"
-    },
-    {
-      id: "video-to-gif",
-      titulo: "Vídeo a GIF",
-      url: "pages/video-to-gif/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-conversor",
-      categoriaTexto: "CONVERSORES",
-      descripcion: "Convierte vídeos MP4, WebM, AVI, MOV, FLV o WMV a GIF animado en tu navegador. Recorte de tiempo, FPS, repeticiones y transparencia.",
-      tags: ["GIF89A LOCAL", "ALFA / LOOP", "1–25 FPS"],
-      icono: "video-to-gif",
-      keywords: "video a gif convertir mp4 webm avi mov flv wmv transparente alfa alpha recortar tiempo fps loop repeticiones animacion"
-    },
-    {
-      id: "image-to-webp",
-      titulo: "Imagen a WebP",
-      url: "pages/image-to-webp/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-conversor",
-      categoriaTexto: "CONVERSORES",
-      descripcion: "Convierte lotes de imágenes PNG, JPG, GIF o SVG a formato WebP ligero en tu navegador, con calidad, redimensionado, alfa y descarga ZIP.",
-      tags: ["100% LOCAL", "LOTE / ZIP", "ALFA / CALIDAD"],
-      icono: "image-to-webp",
-      keywords: "imagen a webp convertir png jpg jpeg gif svg bmp avif ico lote zip comprimir reducir peso transparencia alfa"
-    },
-    {
-      id: "audio-to-mp3",
-      titulo: "Audio a MP3",
-      url: "pages/audio-to-mp3/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-conversor",
-      categoriaTexto: "CONVERSORES",
-      descripcion: "Convierte lotes de audio WAV, OGG, FLAC, M4A o WebM a MP3 en tu navegador, con bitrate configurable, canales, normalización y descarga ZIP.",
-      tags: ["100% LOCAL", "LOTE / ZIP", "64–320 KBPS"],
-      icono: "audio-to-mp3",
-      keywords: "audio a mp3 convertir wav ogg opus flac m4a aac webm mp4 sonido musica bitrate cbr mono estereo normalizar lote zip"
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Convierte imágenes, fotos y capturas en texto editable con Tesseract WebAssembly 100% en local. Modelos fast y best para español e inglés.",
+      tags: ["TESSERACT WASM", "100% LOCAL", "SPA / ENG"],
+      icono: "ocr",
+      keywords: "ocr reconocimiento texto imagen capturas escanear extraer letras optical character recognition fotos tesseract wasm"
     },
     {
       id: "yt-downloader",
@@ -186,62 +247,6 @@
       tags: ["MP3 / MP4", "PLAYLISTS", "LOTE / ZIP"],
       icono: "yt-downloader",
       keywords: "youtube yt downloader descargar video videos playlist lista reproduccion mp3 mp4 audio musica zip lote calidades bitrate 320kbps shorts"
-    },
-    {
-      id: "recortar-video",
-      titulo: "Recortar y girar vídeo",
-      url: "pages/recortar-video/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD",
-      descripcion: "Recorta tramos exactos de un vídeo (hasta el milisegundo) y gíralo en tiempo real en tu navegador. Exporta a MP4, MOV, MKV o audio MP3 sin subir archivos.",
-      tags: ["100% LOCAL", "MP4 / MOV / MKV", "MP3 / MS"],
-      icono: "recortar-video",
-      keywords: "recortar video cortar tramo editar girar rotar 90 180 270 grados milisegundos mp4 mov mkv mp3 audio extraer ffmpeg wasm local navegador"
-    },
-    {
-      id: "editor-imagenes",
-      titulo: "Editor de imágenes",
-      url: "pages/editor-imagenes/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN",
-      descripcion: "Edita y anota imágenes en tu navegador: rota, refleja, voltea, redimensiona, recorta y añade formas, flechas, texto, lápiz y pasos numerados.",
-      tags: ["100% LOCAL", "OPERACIONES", "ANOTAR"],
-      icono: "editor-imagenes",
-      keywords: "editor imagenes editar foto rotar girar reflejar voltear redimensionar cambiar tamano recortar crop anotar flecha rectangulo circulo lapiz pincel texto numeros gwenview paint png jpg webp"
-    },
-    {
-      id: "estirar-video",
-      titulo: "Estirar vídeo",
-      url: "pages/estirar-video/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD",
-      descripcion: "Estira o redimensiona vídeos arrastrando sus bordes y esquinas con el ratón directamente en tu navegador. Exporta a MP4, MOV o MKV sin subir archivos.",
-      tags: ["100% LOCAL", "TRANSFORMAR", "MP4 / MOV / MKV"],
-      icono: "estirar-video",
-      keywords: "estirar video transformar redimensionar cambiar dimensiones tamano aspecto cuadrado 1:1 16:9 9:16 ancho alto wide deformar mp4 mov mkv ffmpeg wasm navegador local"
-    },
-    {
-      id: "comprimir-video",
-      titulo: "Comprimir vídeo",
-      url: "pages/comprimir-video/",
-      estado: "disponibles",
-      badgeClase: "hud-badge-ok",
-      badgeTexto: "DISPONIBLE",
-      categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD",
-      descripcion: "Reduce el peso de tus vídeos por tamaño objetivo en MB (Discord, WhatsApp, correo) o por calidad CRF directamente en tu navegador. Controla resolución, FPS, audio y formato.",
-      tags: ["100% LOCAL", "MB / CRF", "MP4 / MOV / MKV"],
-      icono: "comprimir-video",
-      keywords: "comprimir video compresor reducir peso tamano mb megas discord whatsapp correo crf bitrate resolucion 1080p 720p 480p 360p fps audio mp4 mov mkv ffmpeg wasm navegador local"
     },
     {
       id: "ruleta",

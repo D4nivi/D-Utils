@@ -276,14 +276,14 @@
   z-index: 2;
 }
 
-.ei-handle-nw { top: -6px; left: -6px; cursor: nwse-resize !important; }
-.ei-handle-n  { top: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
-.ei-handle-ne { top: -6px; right: -6px; cursor: nesw-resize !important; }
-.ei-handle-e  { top: 50%; right: -6px; transform: translateY(-50%); cursor: ew-resize !important; }
-.ei-handle-se { bottom: -6px; right: -6px; cursor: nwse-resize !important; }
-.ei-handle-s  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
-.ei-handle-sw { bottom: -6px; left: -6px; cursor: nesw-resize !important; }
-.ei-handle-w  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize !important; }
+.ei-handle-nw { top: -2px; left: -2px; cursor: nwse-resize !important; }
+.ei-handle-n  { top: -2px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
+.ei-handle-ne { top: -2px; right: -2px; cursor: nesw-resize !important; }
+.ei-handle-e  { top: 50%; right: -2px; transform: translateY(-50%); cursor: ew-resize !important; }
+.ei-handle-se { bottom: -2px; right: -2px; cursor: nwse-resize !important; }
+.ei-handle-s  { bottom: -2px; left: 50%; transform: translateX(-50%); cursor: ns-resize !important; }
+.ei-handle-sw { bottom: -2px; left: -2px; cursor: nesw-resize !important; }
+.ei-handle-w  { top: 50%; left: -2px; transform: translateY(-50%); cursor: ew-resize !important; }
 
 /* ---------- Editor de texto flotante in situ ---------- */
 .ei-texto-flotante {

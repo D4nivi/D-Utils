@@ -48,18 +48,18 @@
       keywords: "simbolos caracteres texto glifos copiar pegar unicode flechas matematicas latex kaomoji emoticonos iconos portapapeles clipboard alt codigos oem"
     },
     {
-      id: "ruleta",
-      titulo: "Ruleta para sorteos",
-      url: "pages/ruleta/",
+      id: "cuadrar-imagenes",
+      titulo: "Cuadrar imágenes",
+      url: "pages/cuadrar-imagenes/",
       estado: "disponibles",
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
-      categoria: "cat-utilidad",
-      categoriaTexto: "UTILIDAD",
-      descripcion: "Ruleta visual interactiva estilo arcade para sorteos justos, rifas y toma de decisiones aleatorias en vivo sin registros.",
-      tags: ["SORTEOS", "ANIMACIÓN", "PROBABILIDAD"],
-      icono: "ruleta",
-      keywords: "ruleta sorteos sorteo azar aleatorio nombres decisiones ganador premios arcade wheel spinner probabilidad"
+      categoria: "cat-imagen",
+      categoriaTexto: "IMAGEN",
+      descripcion: "Rellena imágenes y logos en un cuadrado 1:1 con color de fondo personalizable, detección automática del borde y cuentagotas de precisión.",
+      tags: ["100% LOCAL", "CUENTAGOTAS", "LOTE / ZIP"],
+      icono: "cuadrar-imagenes",
+      keywords: "cuadrar encuadrar cuadrado 1:1 rellenar fondo color blanco logo logos logotipo silueta margen padding cuentagotas pipeta detectar borde imagen foto lote batch zip png jpg webp"
     },
     {
       id: "contador-palabras",
@@ -244,18 +244,18 @@
       keywords: "comprimir video compresor reducir peso tamano mb megas discord whatsapp correo crf bitrate resolucion 1080p 720p 480p 360p fps audio mp4 mov mkv ffmpeg wasm navegador local"
     },
     {
-      id: "cuadrar-imagenes",
-      titulo: "Cuadrar imágenes",
-      url: "pages/cuadrar-imagenes/",
+      id: "ruleta",
+      titulo: "Ruleta para sorteos",
+      url: "pages/ruleta/",
       estado: "disponibles",
       badgeClase: "hud-badge-ok",
       badgeTexto: "DISPONIBLE",
-      categoria: "cat-imagen",
-      categoriaTexto: "IMAGEN",
-      descripcion: "Rellena imágenes y logos en un cuadrado 1:1 con color de fondo personalizable, detección automática del borde y cuentagotas de precisión.",
-      tags: ["100% LOCAL", "CUENTAGOTAS", "LOTE / ZIP"],
-      icono: "cuadrar-imagenes",
-      keywords: "cuadrar encuadrar cuadrado 1:1 rellenar fondo color blanco logo logos logotipo silueta margen padding cuentagotas pipeta detectar borde imagen foto lote batch zip png jpg webp"
+      categoria: "cat-utilidad",
+      categoriaTexto: "UTILIDAD",
+      descripcion: "Ruleta visual interactiva estilo arcade para sorteos justos, rifas y toma de decisiones aleatorias en vivo sin registros.",
+      tags: ["SORTEOS", "ANIMACIÓN", "PROBABILIDAD"],
+      icono: "ruleta",
+      keywords: "ruleta sorteos sorteo azar aleatorio nombres decisiones ganador premios arcade wheel spinner probabilidad"
     }
   ];
 

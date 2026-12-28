@@ -509,12 +509,15 @@
 .ci-color-herramientas {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .ci-btn-cuentagotas {
-  flex: 1 1 132px;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 36px;
+  padding: 0;
 }
 
 .ci-btn-cuentagotas.activo {

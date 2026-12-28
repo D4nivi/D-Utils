@@ -585,14 +585,12 @@
       ui.recorteActivo = true;
       var w = Motor.estado.lienzoBase.width;
       var h = Motor.estado.lienzoBase.height;
-      var margenX = Math.round(w * 0.1);
-      var margenY = Math.round(h * 0.1);
 
       ui.recorteRect = limitarRectRecorte({
-        x: margenX,
-        y: margenY,
-        w: Math.max(20, w - margenX * 2),
-        h: Math.max(20, h - margenY * 2)
+        x: 0,
+        y: 0,
+        w: w,
+        h: h
       });
 
       if (ui.recorteRatio !== "libre") {

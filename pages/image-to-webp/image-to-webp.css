@@ -25,21 +25,6 @@
   margin-top: 4px;
 }
 
-.calidad-combo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.calidad-combo .dutils-range {
-  flex: 1 1 auto;
-}
-
-.calidad-combo .dutils-num-wrap {
-  width: 90px;
-  flex-shrink: 0;
-}
-
 .fila-color-fondo {
   margin-top: 4px;
 }

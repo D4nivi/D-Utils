@@ -1,0 +1,355 @@
+/* =========================================================
+   D-Utils · Estilos compartidos de Editores Multimedia
+   Compartido por: comprimir-video, estirar-video, recortar-video,
+   cuadrar-imagenes y editor-imagenes.
+   Reutiliza primitivas de ui.css y variables de temas.css.
+   ========================================================= */
+
+/* ---------- Contenedor principal y cabecera ---------- */
+.em-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px 24px 64px;
+}
+
+.em-header {
+  margin-bottom: 20px;
+}
+
+.em-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 3.5vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.em-header .sub {
+  margin: 0;
+  color: var(--muted);
+  max-width: 860px;
+  line-height: 1.55;
+}
+
+.em-panel-carga,
+#aviso-protocolo,
+#aviso-error,
+#aviso-info,
+#panel-editor,
+#panel-resultado {
+  margin-bottom: 18px;
+}
+
+/* ---------- Grid de dos columnas (Visor + Controles) ---------- */
+.em-grid {
+  display: grid;
+  grid-template-columns: var(--em-cols, minmax(0, 1.38fr) minmax(320px, 400px));
+  gap: 22px;
+  align-items: start;
+}
+
+.em-grid > .panel-controles {
+  margin-top: 0;
+}
+
+@media (max-width: 980px) {
+  .em-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+/* ---------- Panel izquierdo: Visor / Lienzo ---------- */
+.em-panel-visor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.em-zona-carga {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.em-zona-visor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Barra superior del visor */
+.em-barra-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.em-meta-archivo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.em-nombre-archivo {
+  font-family: var(--fuente-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.em-acciones-visor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Barra inferior del visor (reproducción / zoom) */
+.em-pie-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.em-grupo-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.em-pista {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Estado visual al arrastrar un archivo sobre el visor o escenario */
+.em-drop-objetivo.drag-sobre {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent-glow);
+}
+
+/* Marco de reproductor de vídeo y aviso cuando el navegador no soporta preview */
+.em-video-marco {
+  position: relative;
+  width: 100%;
+  background: var(--bob-tinta);
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.em-video-marco.drag-sobre {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.em-video-marco video {
+  max-width: 100%;
+  display: block;
+}
+
+.em-sin-preview {
+  padding: 20px 24px;
+  margin: 16px;
+  text-align: center;
+  background: var(--card-bg);
+  border: 2px solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  color: var(--fg);
+  font-size: 0.9rem;
+  max-width: 420px;
+}
+
+.em-sin-preview p {
+  margin: 0;
+}
+
+/* ---------- Panel derecho: Controles y Grupos ---------- */
+.em-panel-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.em-aviso-vacio {
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radio-borde, 16px);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.em-panel-controles:not(.em-sin-imagen) .em-aviso-vacio {
+  display: none;
+}
+
+.em-panel-controles.em-sin-imagen .em-requiere-media {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.em-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.em-grupo:last-child,
+.em-grupo-sin-borde {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.em-grupo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.em-grupo-cabecera .seccion-titulo,
+.em-grupo > .seccion-titulo {
+  margin-bottom: 0;
+}
+
+.em-grupo-titulo {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.em-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.em-campo label,
+.em-campo-fila label,
+.em-etiqueta-campo {
+  font-family: var(--fuente-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.em-campo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.em-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.em-presets-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.em-ancho-completo {
+  width: 100%;
+}
+
+.em-acciones-exportar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.em-btn-exportar {
+  flex: 1 1 auto;
+}
+
+/* ---------- Panel de resultado multimedia ---------- */
+.em-resultado-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.em-resultado-cabecera h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.em-resultado-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.em-resultado-visor {
+  width: 100%;
+  background: var(--bob-tinta);
+  border: var(--card-border-width, 2px) solid var(--line);
+  border-radius: var(--radio-card, 18px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.em-resultado-visor video {
+  max-width: 100%;
+  max-height: 440px;
+  display: block;
+}
+
+.em-resultado-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .em-main {
+    padding: 10px 14px 56px;
+  }
+
+  .em-grid > .panel-controles {
+    padding: 14px;
+  }
+}

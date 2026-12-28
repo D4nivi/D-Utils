@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/combo-numerico.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/herramientas/css/editor-multimedia.css?v=3.0">
 <link rel="stylesheet" href="editor-imagenes.css">
 <script src="../../assets/base.js?v=3.0"></script>
 <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
@@ -24,10 +25,10 @@
 <script src="editor-imagenes.js"></script>
 </head>
 <body>
-<main class="ei-main">
+<main class="em-main">
   <nav><a href="../../index.html">← Volver al inicio</a></nav>
 
-  <header class="ei-header">
+  <header class="em-header">
     <div class="meta-header">
       <div class="meta-header-badges">
         <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
@@ -46,25 +47,25 @@
   </div>
 
   <!-- Grid de dos paneles: Imagen (Izquierda) y Herramientas (Derecha) -->
-  <div class="ei-grid">
+  <div class="em-grid ei-grid">
     <!-- Panel Izquierdo: Dropzone / Lienzo interactivo -->
-    <section class="ei-panel-lienzo card-accent-top" aria-label="Visor y lienzo de edición">
+    <section class="panel-controles card-accent-top em-panel-visor ei-panel-lienzo" aria-label="Visor y lienzo de edición">
       <!-- Estado inicial: zona de carga -->
-      <div id="zona-carga" class="ei-zona-carga">
+      <div id="zona-carga" class="em-zona-carga ei-zona-carga">
         <div id="drop-imagen"></div>
       </div>
 
       <!-- Estado activo: editor visual -->
-      <div id="zona-visor" class="ei-zona-visor oculto">
+      <div id="zona-visor" class="em-zona-visor oculto">
         <!-- Barra superior del lienzo -->
-        <div class="ei-barra-visor">
-          <div class="ei-meta-archivo">
-            <span id="info-nombre-archivo" class="ei-nombre-archivo" title="">imagen.png</span>
+        <div class="em-barra-visor">
+          <div class="em-meta-archivo">
+            <span id="info-nombre-archivo" class="em-nombre-archivo ei-nombre-archivo" title="">imagen.png</span>
             <span id="info-dimensiones" class="hud-badge hud-badge-tag">0 × 0 px</span>
             <span id="info-anotaciones" class="hud-badge hud-badge-tag oculto">0 anot.</span>
           </div>
 
-          <div class="ei-acciones-visor">
+          <div class="em-acciones-visor ei-acciones-visor">
             <button type="button" id="btn-deshacer" class="btn btn-sm" disabled title="Deshacer (Ctrl+Z)" aria-label="Deshacer">
               <span class="btn-icono" data-icono="deshacer"></span>
               <span class="ei-txt-btn">Deshacer</span>
@@ -85,7 +86,7 @@
         </div>
 
         <!-- Escenario del canvas con damero para transparencias -->
-        <div id="escenario-visor" class="ei-escenario dutils-scroll">
+        <div id="escenario-visor" class="ei-escenario patron-ajedrez em-drop-objetivo dutils-scroll">
           <div class="ei-escenario-pista">
           <div id="canvas-wrap" class="ei-canvas-wrap">
             <canvas id="canvas-editor" class="ei-canvas" aria-label="Lienzo de edición de imagen"></canvas>
@@ -113,8 +114,8 @@
         </div>
 
         <!-- Barra inferior del visor: zoom y pista -->
-        <div class="ei-pie-visor">
-          <div class="ei-controles-zoom">
+        <div class="em-pie-visor">
+          <div class="em-grupo-inline">
             <button type="button" id="btn-zoom-menos" class="btn btn-xs" title="Alejar" aria-label="Alejar zoom">
               <span class="btn-icono" data-icono="zoomMenos"></span>
             </button>
@@ -138,7 +139,7 @@
     </section>
 
     <!-- Panel Derecho: Herramientas (Operaciones y Anotar) + Exportación -->
-    <aside id="panel-herramientas" class="ei-panel-herramientas card-accent-top ei-sin-imagen" aria-label="Panel de herramientas">
+    <aside id="panel-herramientas" class="panel-controles card-accent-top em-panel-controles em-sin-imagen ei-panel-herramientas" aria-label="Panel de herramientas">
       <!-- Conmutador entre Operaciones y Anotar -->
       <div class="selector-segmentado" role="tablist" aria-label="Menús de herramientas">
         <button type="button" id="btn-tab-operaciones" class="btn-segmento activo" role="tab" aria-selected="true" aria-controls="panel-operaciones">
@@ -149,16 +150,16 @@
         </button>
       </div>
 
-      <div id="aviso-carga-panel" class="ei-aviso-vacio">
+      <div id="aviso-carga-panel" class="em-aviso-vacio">
         Carga o pega una imagen en el panel izquierdo para activar las herramientas.
       </div>
 
       <!-- Menú 1: Operaciones geométricas simples -->
-      <div id="panel-operaciones" class="ei-tab-cuerpo" role="tabpanel" aria-labelledby="btn-tab-operaciones">
+      <div id="panel-operaciones" class="ei-tab-cuerpo em-requiere-media" role="tabpanel" aria-labelledby="btn-tab-operaciones">
         <!-- Orientación -->
-        <div class="ei-grupo">
+        <div class="em-grupo">
           <div class="seccion-titulo">Orientación</div>
-          <div class="ei-grid-2">
+          <div class="em-grid-2">
             <button type="button" id="btn-rotar-izq" class="btn btn-sm ei-btn-herramienta">
               <span class="btn-icono" data-icono="rotarIzq"></span>
               <span>Rotar -90°</span>
@@ -179,16 +180,16 @@
         </div>
 
         <!-- Cambiar tamaño -->
-        <div class="ei-grupo">
-          <div class="ei-grupo-cabecera">
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
             <span class="seccion-titulo">Cambiar tamaño</span>
-            <button type="button" id="btn-proporcion" class="btn btn-xs ei-btn-candado activo" aria-pressed="true" title="Mantener relación de aspecto">
+            <button type="button" id="btn-proporcion" class="btn btn-xs activo" aria-pressed="true" title="Mantener relación de aspecto">
               <span class="btn-icono" id="ico-candado" data-icono="candado"></span>
               <span>Proporción</span>
             </button>
           </div>
 
-          <div class="ei-resize-inputs">
+          <div class="em-grid-2">
             <label class="ei-campo-num">
               <span>Ancho (px)</span>
               <input type="number" id="input-resize-w" class="dutils-input-num dutils-input-num-sm" min="1" max="12000" step="1">
@@ -199,7 +200,7 @@
             </label>
           </div>
 
-          <div class="ei-presets-fila" aria-label="Atajos de escala">
+          <div class="em-presets-fila" aria-label="Atajos de escala">
             <button type="button" class="btn btn-xs ei-btn-escala" data-escala="0.25">25%</button>
             <button type="button" class="btn btn-xs ei-btn-escala" data-escala="0.5">50%</button>
             <button type="button" class="btn btn-xs ei-btn-escala" data-escala="0.75">75%</button>
@@ -212,19 +213,19 @@
         </div>
 
         <!-- Recortar -->
-        <div class="ei-grupo">
-          <div class="ei-grupo-cabecera">
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
             <span class="seccion-titulo">Recortar</span>
             <span id="badge-recorte-estado" class="meta-code oculto">Activo</span>
           </div>
 
-          <button type="button" id="btn-iniciar-recorte" class="btn btn-sm ei-btn-completo">
+          <button type="button" id="btn-iniciar-recorte" class="btn btn-sm em-ancho-completo">
             <span class="btn-icono" data-icono="recortarMarco"></span>
             <span>Seleccionar área de recorte</span>
           </button>
 
           <div id="controles-recorte" class="ei-recorte-controles oculto">
-            <div class="ei-presets-ratio" aria-label="Relación de aspecto del recorte">
+            <div class="em-presets-fila" aria-label="Relación de aspecto del recorte">
               <button type="button" class="btn btn-xs ei-btn-ratio activo" data-ratio="libre">Libre</button>
               <button type="button" class="btn btn-xs ei-btn-ratio" data-ratio="1">1:1</button>
               <button type="button" class="btn btn-xs ei-btn-ratio" data-ratio="1.7777778">16:9</button>
@@ -233,7 +234,7 @@
               <button type="button" class="btn btn-xs ei-btn-ratio" data-ratio="0.5625">9:16</button>
             </div>
 
-            <div class="ei-recorte-coords">
+            <div class="em-grid-2">
               <label class="ei-campo-num">
                 <span>X</span>
                 <input type="number" id="input-crop-x" class="dutils-input-num dutils-input-num-sm" min="0" step="1">
@@ -252,7 +253,7 @@
               </label>
             </div>
 
-            <div class="ei-grid-2">
+            <div class="em-grid-2">
               <button type="button" id="btn-aplicar-recorte" class="btn btn-primario btn-sm">
                 <span>Aplicar recorte</span>
               </button>
@@ -265,9 +266,9 @@
       </div>
 
       <!-- Menú 2: Anotar -->
-      <div id="panel-anotar" class="ei-tab-cuerpo oculto" role="tabpanel" aria-labelledby="btn-tab-anotar">
+      <div id="panel-anotar" class="ei-tab-cuerpo em-requiere-media oculto" role="tabpanel" aria-labelledby="btn-tab-anotar">
         <!-- Herramientas de dibujo -->
-        <div class="ei-grupo">
+        <div class="em-grupo">
           <div class="seccion-titulo">Herramienta</div>
           <div class="ei-grid-herramientas" role="radiogroup" aria-label="Herramienta de anotación">
             <button type="button" class="btn-opcion ei-tool-btn" data-tool="seleccion" title="Seleccionar, mover o editar anotaciones (V)">
@@ -306,8 +307,8 @@
         </div>
 
         <!-- Selector de color -->
-        <div class="ei-grupo">
-          <div class="ei-grupo-cabecera">
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
             <span class="seccion-titulo">Color</span>
             <span id="color-hex-label" class="meta-code">#E62020</span>
           </div>
@@ -321,7 +322,7 @@
             <button type="button" class="ei-swatch" data-color="#9333ea" style="background:#9333ea" title="Morado" aria-label="Morado"></button>
             <button type="button" class="ei-swatch" data-color="#ffffff" style="background:#ffffff" title="Blanco" aria-label="Blanco"></button>
             <button type="button" class="ei-swatch" data-color="#111827" style="background:#111827" title="Negro" aria-label="Negro"></button>
-            <button type="button" id="btn-swatch-transparente" class="ei-swatch ei-swatch-transparente" data-color="transparent" title="Transparente" aria-label="Transparente"></button>
+            <button type="button" id="btn-swatch-transparente" class="ei-swatch ei-swatch-transparente patron-ajedrez" data-color="transparent" title="Transparente" aria-label="Transparente"></button>
             <label class="ei-color-picker-wrap" title="Elegir cualquier color">
               <input type="color" id="input-color-libre" value="#e62020" aria-label="Color personalizado">
               <span>+</span>
@@ -330,11 +331,11 @@
         </div>
 
         <!-- Propiedades contextuales de forma / trazo / número / texto -->
-        <div class="ei-grupo ei-propiedades-grupo">
+        <div class="em-grupo ei-propiedades-grupo">
           <!-- Propiedades de forma (Rectángulo / Círculo) -->
           <div id="prop-forma" class="ei-prop-bloque">
             <span class="ei-prop-label">Estilo de forma</span>
-            <div class="selector-segmentado ei-segmento-compacto" role="radiogroup" aria-label="Estilo de relleno">
+            <div class="selector-segmentado selector-ancho ei-segmento-compacto" role="radiogroup" aria-label="Estilo de relleno">
               <button type="button" class="btn-segmento activo" data-relleno="borde">Solo borde</button>
               <button type="button" class="btn-segmento" data-relleno="relleno">Relleno</button>
               <button type="button" class="btn-segmento" data-relleno="suave">Suave</button>
@@ -352,7 +353,7 @@
 
           <!-- Grosor de trazo / tamaño de círculo numerado -->
           <div id="prop-grosor" class="ei-prop-bloque oculto">
-            <div class="ei-grupo-cabecera">
+            <div class="em-grupo-cabecera">
               <label for="input-grosor" id="label-grosor" class="ei-prop-label">Grosor de trazo</label>
               <span id="valor-grosor" class="dutils-rango-badge">5 px</span>
             </div>
@@ -413,13 +414,13 @@
       </div>
 
       <!-- Bloque persistente de Exportación -->
-      <div class="ei-exportar-bloque">
-        <div class="ei-grupo-cabecera">
+      <div class="ei-exportar-bloque em-requiere-media">
+        <div class="em-grupo-cabecera">
           <span class="seccion-titulo">Exportar resultado</span>
           <span id="calidad-valor" class="dutils-rango-badge oculto">92%</span>
         </div>
 
-        <div class="selector-segmentado ei-segmento-compacto" role="radiogroup" aria-label="Formato de descarga">
+        <div class="selector-segmentado selector-ancho ei-segmento-compacto" role="radiogroup" aria-label="Formato de descarga">
           <button type="button" class="btn-segmento activo" data-formato="png">PNG</button>
           <button type="button" class="btn-segmento" data-formato="jpeg">JPG</button>
           <button type="button" class="btn-segmento" data-formato="webp">WebP</button>
@@ -429,7 +430,7 @@
           <input type="range" id="input-calidad-exportar" class="dutils-range" min="50" max="100" step="1" value="92" aria-label="Calidad de exportación">
         </div>
 
-        <div class="ei-grid-2">
+        <div class="em-grid-2">
           <button type="button" id="btn-descargar" class="btn btn-primario">
             <span class="btn-icono" data-icono="descarga"></span>
             <span>Descargar</span>

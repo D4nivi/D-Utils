@@ -342,16 +342,6 @@
   border-radius: var(--radio-card, 18px);
 }
 
-.yt-spinner {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 3px solid var(--line);
-  border-top-color: var(--accent);
-  animation: dutils-girar 0.85s linear infinite;
-  flex-shrink: 0;
-}
-
 .yt-carga-textos {
   display: flex;
   flex-direction: column;
@@ -753,11 +743,5 @@
 
   .yt-fila-thumb {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .yt-spinner {
-    animation: none;
   }
 }

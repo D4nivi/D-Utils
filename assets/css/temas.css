@@ -51,6 +51,9 @@
   --hud-ok-bg: #c9f7b5;
   --hud-ok-border: #2b1d0e;
 
+  --damero-bg: #f3eed9;
+  --damero-celda: rgba(43, 29, 14, 0.08);
+
   color-scheme: light;
 }
 
@@ -93,6 +96,9 @@
   --hud-warn-border: #ffb336;
   --hud-ok-bg: rgba(91, 240, 130, 0.18);
   --hud-ok-border: #5bf082;
+
+  --damero-bg: #0e1e38;
+  --damero-celda: rgba(255, 255, 255, 0.06);
 
   color-scheme: dark;
 }

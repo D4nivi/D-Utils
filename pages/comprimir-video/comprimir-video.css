@@ -1,129 +1,24 @@
 /* =========================================================
    D-Utils · Estilos específicos de Comprimir vídeo
-   Reutiliza primitivas de ui.css y variables de temas.css
+   Complementa a componentes/herramientas/css/editor-multimedia.css
    ========================================================= */
 
-.cv-main {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 12px 24px 64px;
-}
-
-.cv-header {
-  margin-bottom: 20px;
-}
-
-.cv-panel-carga,
-#aviso-protocolo,
-#aviso-error,
-#aviso-info,
-#panel-editor,
-#panel-resultado {
-  margin-bottom: 18px;
-}
-
-#aviso-info,
-#aviso-protocolo {
-  border-color: var(--accent-warn);
-}
-
-/* ---------- Grid principal de dos columnas ---------- */
 .cv-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 410px);
-  gap: 22px;
-  align-items: start;
+  --em-cols: minmax(0, 1.32fr) minmax(320px, 410px);
 }
 
-@media (max-width: 980px) {
-  .cv-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-}
-
-/* ---------- Panel izquierdo: visor y estimación ---------- */
 .cv-panel-visor {
-  display: flex;
-  flex-direction: column;
   gap: 14px;
-  min-width: 0;
-}
-
-.cv-barra-visor {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cv-meta-archivo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.cv-nombre-archivo {
-  font-family: var(--fuente-mono);
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--fg);
-  max-width: 240px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cv-acciones-visor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .cv-video-marco {
-  position: relative;
-  width: 100%;
   min-height: 260px;
   max-height: 460px;
-  background: var(--bob-tinta);
-  border: var(--card-border-width, 2px) solid var(--line);
-  border-radius: var(--radio-card, 18px);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.cv-video-marco.drag-sobre {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .cv-video-marco video {
   width: 100%;
   max-height: 460px;
-  display: block;
-}
-
-.cv-sin-preview {
-  padding: 20px 24px;
-  margin: 16px;
-  text-align: center;
-  background: var(--card-bg);
-  border: 2px solid var(--line);
-  border-radius: var(--radio-card, 18px);
-  color: var(--fg);
-  font-size: 0.9rem;
-  max-width: 420px;
-}
-
-.cv-sin-preview p {
-  margin: 0;
 }
 
 /* ---------- Bloque de estimación previa y tiles ---------- */
@@ -207,88 +102,11 @@
   margin: 0;
 }
 
-/* ---------- Panel derecho: controles ---------- */
-.cv-panel-controles {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.cv-grupo-control {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 14px;
-  border-bottom: 2px dashed var(--line);
-}
-
-.cv-grupo-sin-borde {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.cv-grupo-exportacion {
-  gap: 16px;
-}
-
-.cv-grupo-exportacion .cv-campo {
-  gap: 10px;
-}
-
-.cv-grupo-exportacion #pista-preset {
-  margin-top: 2px;
-}
-
-.cv-grupo-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.cv-grupo-titulo {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--fg);
-}
-
-.cv-selector-ancho {
-  width: 100%;
-}
-
-.cv-selector-ancho .btn-segmento {
-  flex: 1 1 0;
-}
-
+/* ---------- Controles específicos de compresión ---------- */
 .cv-subpanel {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.cv-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.cv-campo label,
-.cv-campo-fila label,
-.cv-etiqueta-campo {
-  font-family: var(--fuente-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.cv-campo-fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .cv-input-unidad {
@@ -297,42 +115,8 @@
   gap: 8px;
 }
 
-.cv-input-unidad .dutils-input-num {
+.cv-input-unidad .dutils-num-wrap {
   width: 108px;
-}
-
-.cv-grid-atajos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cv-grid-atajos-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.cv-grid-atajos .btn.activo-chip {
-  border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.16);
-  color: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
-}
-
-.cv-crf-combo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.cv-crf-combo .dutils-range {
-  flex: 1 1 auto;
-}
-
-.cv-crf-combo .dutils-input-num {
-  width: 72px;
-  flex-shrink: 0;
 }
 
 .cv-fila-selects {
@@ -347,69 +131,14 @@
   }
 }
 
-.cv-select-ancho {
-  width: 100%;
+.cv-grupo-exportacion {
+  gap: 16px;
 }
 
-.cv-pista {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-  line-height: 1.45;
+.cv-grupo-exportacion .em-campo {
+  gap: 10px;
 }
 
-.cv-acciones-exportar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.cv-grupo-exportacion #pista-preset {
   margin-top: 2px;
-}
-
-.cv-btn-exportar {
-  flex: 1 1 auto;
-}
-
-/* ---------- Panel de resultado ---------- */
-.cv-resultado-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cv-resultado-cabecera h2 {
-  font-size: 1.2rem;
-}
-
-.cv-resultado-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.cv-resultado-visor {
-  width: 100%;
-  background: var(--bob-tinta);
-  border: var(--card-border-width, 2px) solid var(--line);
-  border-radius: var(--radio-card, 18px);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cv-resultado-visor video {
-  max-width: 100%;
-  max-height: 440px;
-  display: block;
-}
-
-.cv-resultado-acciones {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
 }

@@ -360,14 +360,14 @@
     var btnsMb = document.querySelectorAll("#atajos-mb [data-mb]");
     for (var i = 0; i < btnsMb.length; i++) {
       var valMb = Number(btnsMb[i].getAttribute("data-mb"));
-      btnsMb[i].classList.toggle("activo-chip", Math.abs(valMb - estado.objetivoMB) < 0.01);
+      btnsMb[i].classList.toggle("activo", Math.abs(valMb - estado.objetivoMB) < 0.01);
     }
 
     // Resaltar chip activo en atajos CRF
     var btnsCrf = document.querySelectorAll("#atajos-crf [data-crf]");
     for (var j = 0; j < btnsCrf.length; j++) {
       var valCrf = Number(btnsCrf[j].getAttribute("data-crf"));
-      btnsCrf[j].classList.toggle("activo-chip", valCrf === estado.crf);
+      btnsCrf[j].classList.toggle("activo", valCrf === estado.crf);
     }
   }
 

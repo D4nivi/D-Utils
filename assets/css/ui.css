@@ -430,6 +430,14 @@
   box-shadow: none;
 }
 
+.selector-segmentado.selector-ancho {
+  width: 100%;
+}
+
+.selector-segmentado.selector-ancho .btn-segmento {
+  flex: 1 1 0;
+}
+
 /* ---------- Avisos y Banners ---------- */
 .aviso {
   display: flex;
@@ -500,6 +508,12 @@
   border-radius: 50%;
   animation: dutils-girar 0.8s linear infinite;
   flex-shrink: 0;
+}
+
+.spinner-lg {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
 }
 
 @keyframes dutils-girar {
@@ -631,12 +645,18 @@
 
 /* ---------- Fondo ajedrezado para previsualizar recortes y canal alfa ---------- */
 .patron-ajedrez {
-  background-color: var(--card);
+  --damero-tam: 16px;
+  --damero-medio: calc(var(--damero-tam) / 2);
+  background-color: var(--damero-bg, var(--card));
   background-image:
-    linear-gradient(45deg, rgba(128, 128, 128, 0.2) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(128, 128, 128, 0.2) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.2) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.2) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    linear-gradient(45deg, var(--damero-celda, rgba(128, 128, 128, 0.2)) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--damero-celda, rgba(128, 128, 128, 0.2)) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--damero-celda, rgba(128, 128, 128, 0.2)) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--damero-celda, rgba(128, 128, 128, 0.2)) 75%);
+  background-size: var(--damero-tam) var(--damero-tam);
+  background-position:
+    0 0,
+    0 var(--damero-medio),
+    var(--damero-medio) calc(var(--damero-medio) * -1),
+    calc(var(--damero-medio) * -1) 0;
 }

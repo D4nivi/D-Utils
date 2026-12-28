@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
 <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+<link rel="stylesheet" href="../../componentes/herramientas/css/editor-multimedia.css?v=3.0">
 <link rel="stylesheet" href="cuadrar-imagenes.css">
 <script src="../../assets/base.js?v=3.0"></script>
 <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
@@ -22,10 +23,10 @@
 <script src="cuadrar-imagenes.js"></script>
 </head>
 <body>
-<main class="ci-main">
+<main class="em-main">
   <nav><a href="../../index.html">← Volver al inicio</a></nav>
 
-  <header class="ci-header">
+  <header class="em-header">
     <div class="meta-header">
       <div class="meta-header-badges">
         <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
@@ -44,11 +45,11 @@
   </div>
 
   <!-- Grid de dos paneles: Visor / Dropzone (Izquierda) y Controles (Derecha) -->
-  <div class="ci-grid">
+  <div class="em-grid">
     <!-- Panel Izquierdo: Carga, previsualización en vivo y cola del lote -->
-    <section class="ci-panel-lienzo card-accent-top" aria-label="Visor de imagen cuadrada">
+    <section class="panel-controles card-accent-top em-panel-visor ci-panel-lienzo" aria-label="Visor de imagen cuadrada">
       <!-- Estado inicial: zona de carga -->
-      <div id="zona-carga" class="ci-zona-carga">
+      <div id="zona-carga" class="em-zona-carga ci-zona-carga">
         <div id="drop-imagen"></div>
 
         <details class="ci-urls-caja">
@@ -71,16 +72,16 @@
       </div>
 
       <!-- Estado activo: previsualización interactiva -->
-      <div id="zona-visor" class="ci-zona-visor oculto">
+      <div id="zona-visor" class="em-zona-visor oculto">
         <!-- Barra superior del visor -->
-        <div class="ci-barra-visor">
-          <div class="ci-meta-archivo">
-            <span id="info-nombre" class="ci-nombre-archivo" title="">imagen.png</span>
+        <div class="em-barra-visor">
+          <div class="em-meta-archivo">
+            <span id="info-nombre" class="em-nombre-archivo" title="">imagen.png</span>
             <span id="info-dimensiones" class="hud-badge hud-badge-tag">0×0 → 0×0 px</span>
             <span id="info-deteccion" class="hud-badge hud-badge-tag oculto">Fondo detectado</span>
           </div>
 
-          <div class="ci-acciones-visor">
+          <div class="em-acciones-visor">
             <button type="button" id="btn-anadir-mas" class="btn btn-sm" title="Añadir más imágenes al lote">
               <span class="btn-icono" data-icono="mas"></span>
               <span>Añadir</span>
@@ -93,7 +94,7 @@
         </div>
 
         <!-- Escenario cuadrado con damero para distinguir bordes blancos -->
-        <div id="escenario-visor" class="ci-escenario patron-ajedrez">
+        <div id="escenario-visor" class="ci-escenario patron-ajedrez em-drop-objetivo">
           <div id="banner-cuentagotas" class="ci-banner-cuentagotas oculto" role="status">
             <span class="btn-icono" data-icono="cuentagotas"></span>
             <span>Haz clic sobre la imagen para tomar el color · Esc para cancelar</span>
@@ -113,13 +114,13 @@
           </div>
         </div>
 
-        <p id="pista-visor" class="ci-pista-visor">
+        <p id="pista-visor" class="em-pista">
           Puedes arrastrar más imágenes aquí o pegar desde el portapapeles con Ctrl+V.
         </p>
 
         <!-- Tira de lote (visible cuando hay 2 o más imágenes) -->
         <div id="zona-lote" class="ci-zona-lote oculto">
-          <div class="ci-lote-cabecera">
+          <div class="em-grupo-cabecera">
             <span class="seccion-titulo">Imágenes en el lote</span>
             <span id="badge-lote-total" class="hud-badge hud-badge-tag">0 imágenes</span>
           </div>
@@ -129,14 +130,14 @@
     </section>
 
     <!-- Panel Derecho: Color, Cuentagotas, Encuadre y Exportación -->
-    <aside id="panel-controles" class="ci-panel-controles card-accent-top ci-sin-imagen" aria-label="Opciones de encuadre y fondo">
-      <div id="aviso-sin-imagen" class="ci-aviso-vacio">
+    <aside id="panel-controles" class="panel-controles card-accent-top em-panel-controles em-sin-imagen ci-panel-controles" aria-label="Opciones de encuadre y fondo">
+      <div id="aviso-sin-imagen" class="em-aviso-vacio">
         Carga, arrastra o pega una o varias imágenes en el panel izquierdo para cuadrarlas al instante.
       </div>
 
       <!-- 1. Color de fondo y Cuentagotas -->
-      <div class="ci-grupo">
-        <div class="ci-grupo-cabecera">
+      <div class="em-grupo em-requiere-media">
+        <div class="em-grupo-cabecera">
           <span class="seccion-titulo">Color de fondo</span>
           <span id="color-hex-badge" class="meta-code">#FFFFFF</span>
         </div>
@@ -177,7 +178,7 @@
         </div>
 
         <!-- Acciones rápidas de color para lotes (solo visible con 2+ imágenes) -->
-        <div id="acciones-color-lote" class="ci-grid-2 oculto">
+        <div id="acciones-color-lote" class="em-grid-2 oculto">
           <button type="button" id="btn-aplicar-color-todas" class="btn btn-xs" title="Aplicar el color actual a todas las imágenes del lote">
             <span>Aplicar color a todas</span>
           </button>
@@ -189,15 +190,15 @@
       </div>
 
       <!-- 2. Encuadre, margen y resolución -->
-      <div class="ci-grupo">
-        <div class="ci-grupo-cabecera">
+      <div class="em-grupo em-requiere-media">
+        <div class="em-grupo-cabecera">
           <label for="rango-margen" class="seccion-titulo">Margen interior</label>
           <span id="valor-margen" class="dutils-rango-badge">8%</span>
         </div>
 
         <input type="range" id="rango-margen" class="dutils-range" min="0" max="35" step="1" value="8">
 
-        <div class="ci-presets-fila" aria-label="Márgenes rápidos">
+        <div class="em-presets-fila" aria-label="Márgenes rápidos">
           <button type="button" class="btn btn-xs ci-btn-margen" data-margen="0">0%</button>
           <button type="button" class="btn btn-xs ci-btn-margen" data-margen="5">5%</button>
           <button type="button" class="btn btn-xs ci-btn-margen activo" data-margen="8">8%</button>
@@ -213,7 +214,7 @@
 
         <div class="ci-sub-grupo">
           <span class="ci-sub-label">Tamaño de salida</span>
-          <div class="selector-segmentado ci-segmento-compacto" role="radiogroup" aria-label="Modo de tamaño de salida">
+          <div class="selector-segmentado selector-ancho" role="radiogroup" aria-label="Modo de tamaño de salida">
             <button type="button" class="btn-segmento activo" data-modo-tamano="auto" role="radio" aria-checked="true">Automático</button>
             <button type="button" class="btn-segmento" data-modo-tamano="fijo" role="radio" aria-checked="false">Tamaño fijo</button>
           </div>
@@ -223,7 +224,7 @@
               <span>Lado del cuadrado (px)</span>
               <input type="number" id="input-lado-fijo" class="dutils-input-num dutils-input-num-sm" min="32" max="8000" step="1" value="1000">
             </label>
-            <div class="ci-presets-fila" aria-label="Tamaños cuadrados frecuentes">
+            <div class="em-presets-fila" aria-label="Tamaños cuadrados frecuentes">
               <button type="button" class="btn btn-xs ci-btn-lado" data-lado="512">512</button>
               <button type="button" class="btn btn-xs ci-btn-lado activo" data-lado="1000">1000</button>
               <button type="button" class="btn btn-xs ci-btn-lado" data-lado="1080">1080</button>
@@ -234,13 +235,13 @@
       </div>
 
       <!-- 3. Exportación -->
-      <div class="ci-grupo ci-exportar-bloque">
-        <div class="ci-grupo-cabecera">
+      <div class="em-grupo em-requiere-media">
+        <div class="em-grupo-cabecera">
           <span class="seccion-titulo">Exportar resultado</span>
           <span id="calidad-valor" class="dutils-rango-badge oculto">92%</span>
         </div>
 
-        <div class="selector-segmentado ci-segmento-compacto" role="radiogroup" aria-label="Formato de descarga">
+        <div class="selector-segmentado selector-ancho" role="radiogroup" aria-label="Formato de descarga">
           <button type="button" class="btn-segmento activo" data-formato="png" role="radio" aria-checked="true">PNG</button>
           <button type="button" class="btn-segmento" data-formato="jpeg" role="radio" aria-checked="false">JPG</button>
           <button type="button" class="btn-segmento" data-formato="webp" role="radio" aria-checked="false">WebP</button>
@@ -250,7 +251,7 @@
           <input type="range" id="rango-calidad" class="dutils-range" min="50" max="100" step="1" value="92" aria-label="Calidad de exportación">
         </div>
 
-        <div class="ci-grid-2">
+        <div class="em-grid-2">
           <button type="button" id="btn-descargar" class="btn btn-primario">
             <span class="btn-icono" data-icono="descarga"></span>
             <span id="txt-btn-descargar">Descargar</span>
@@ -261,7 +262,7 @@
           </button>
         </div>
 
-        <button type="button" id="btn-descargar-zip" class="btn btn-primario ci-btn-completo oculto">
+        <button type="button" id="btn-descargar-zip" class="btn btn-primario em-ancho-completo oculto">
           <span class="btn-icono" data-icono="zip"></span>
           <span id="txt-btn-zip">Descargar todo (ZIP)</span>
         </button>

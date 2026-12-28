@@ -364,6 +364,7 @@ button.sec:hover:not(:disabled),
 }
 
 /* 3. Estados Activos y Segmentos -> Estampado Cielo Fondo de Bikini */
+.btn.activo,
 .filter-chip.active,
 .btn-funcion.activo,
 .btn-opcion.activo,
@@ -376,6 +377,7 @@ button.sec:hover:not(:disabled),
   box-shadow: 3px 4px 0 var(--bob-tinta);
 }
 
+:root[data-bob-momento="noche"] .btn.activo,
 :root[data-bob-momento="noche"] .filter-chip.active,
 :root[data-bob-momento="noche"] .btn-funcion.activo,
 :root[data-bob-momento="noche"] .btn-opcion.activo,

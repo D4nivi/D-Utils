@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
   <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
   <link rel="stylesheet" href="../../componentes/ui/css/toast.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/herramientas/css/editor-multimedia.css?v=3.0">
   <link rel="stylesheet" href="estirar-video.css">
   <script src="../../assets/base.js?v=3.0"></script>
   <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
@@ -20,10 +21,10 @@
   <script src="estirar-video.js"></script>
 </head>
 <body>
-  <main class="ev-main">
+  <main class="em-main">
     <nav><a href="../../index.html">← Volver al inicio</a></nav>
 
-    <header class="ev-header">
+    <header class="em-header">
       <div class="meta-header">
         <div class="meta-header-badges">
           <span class="hud-badge hud-badge-ok"><span class="pulse-dot"></span>DISPONIBLE</span>
@@ -60,23 +61,23 @@
     </div>
 
     <!-- Estado inicial: zona de carga -->
-    <section id="panel-carga" class="ev-panel-carga">
+    <section id="panel-carga" class="em-panel-carga">
       <div id="drop-video"></div>
     </section>
 
     <!-- Espacio de trabajo principal (visible al cargar un vídeo) -->
-    <section id="panel-editor" class="ev-grid oculto" aria-live="polite">
+    <section id="panel-editor" class="em-grid ev-grid oculto" aria-live="polite">
       <!-- Columna izquierda: Escenario interactivo -->
-      <div class="panel-controles card-accent-top ev-panel-lienzo">
-        <div class="ev-barra-visor">
-          <div class="ev-meta-archivo">
-            <span id="nombre-archivo" class="ev-nombre-archivo" title="">video.mp4</span>
+      <div class="panel-controles card-accent-top em-panel-visor">
+        <div class="em-barra-visor">
+          <div class="em-meta-archivo">
+            <span id="nombre-archivo" class="em-nombre-archivo" title="">video.mp4</span>
             <span id="chip-original" class="hud-badge hud-badge-tag">Original: 0 × 0</span>
             <span id="chip-duracion" class="hud-badge hud-badge-tag">0:00</span>
             <span id="chip-cuadrado" class="hud-badge hud-badge-ok oculto">1:1 Cuadrado</span>
           </div>
 
-          <div class="ev-acciones-visor">
+          <div class="em-acciones-visor">
             <button type="button" id="btn-cambiar-video" class="btn btn-sm" title="Cargar otro vídeo">
               <span class="btn-icono" data-icono="subir"></span>
               <span>Cambiar</span>
@@ -84,7 +85,7 @@
           </div>
         </div>
 
-        <div id="escenario" class="ev-escenario" aria-label="Área interactiva para estirar el vídeo">
+        <div id="escenario" class="ev-escenario patron-ajedrez em-drop-objetivo" aria-label="Área interactiva para estirar el vídeo">
           <div id="guia-original" class="ev-guia-original" aria-hidden="true"></div>
 
           <div id="caja-video" class="ev-caja-video">
@@ -103,8 +104,8 @@
           </div>
         </div>
 
-        <div class="ev-pie-visor">
-          <div class="ev-grupo-inline">
+        <div class="em-pie-visor">
+          <div class="em-grupo-inline">
             <button type="button" id="btn-play" class="btn btn-xs" title="Reproducir o pausar vista previa (Espacio)">
               <span class="btn-icono" id="ico-play"></span>
               <span id="txt-play">Reproducir</span>
@@ -119,7 +120,7 @@
             </button>
           </div>
 
-          <div class="ev-grupo-inline ev-controles-zoom">
+          <div class="em-grupo-inline">
             <button type="button" id="btn-zoom-menos" class="btn btn-xs" title="Alejar" aria-label="Alejar zoom">
               <span class="btn-icono" data-icono="zoomMenos"></span>
             </button>
@@ -134,26 +135,26 @@
           </div>
         </div>
 
-        <p class="ev-pista-atajos">
+        <p class="em-pista">
           Arrastra los lados para estirar libremente · Mantén <code>Shift</code> en esquinas para mantener proporción · Mantén <code>Alt</code> para escalar desde el centro.
         </p>
       </div>
 
       <!-- Columna derecha: Dimensiones, atajos y exportación -->
-      <aside class="panel-controles card-accent-top ev-panel-controles">
+      <aside class="panel-controles card-accent-top em-panel-controles">
         <!-- 1. Dimensiones de salida -->
-        <div class="ev-grupo-control">
-          <div class="ev-grupo-cabecera">
-            <span class="ev-grupo-titulo">1. Dimensiones de salida</span>
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
+            <span class="em-grupo-titulo">1. Dimensiones de salida</span>
             <span id="info-relacion" class="meta-code">1:1</span>
           </div>
 
-          <div class="ev-fila-inputs">
-            <div class="ev-campo">
+          <div class="em-grid-2">
+            <div class="em-campo">
               <label for="input-ancho">Ancho (px)</label>
               <input type="number" id="input-ancho" class="dutils-input-num" min="32" max="3840" step="2" value="720">
             </div>
-            <div class="ev-campo">
+            <div class="em-campo">
               <label for="input-alto">Alto (px)</label>
               <input type="number" id="input-alto" class="dutils-input-num" min="32" max="3840" step="2" value="1280">
             </div>
@@ -183,12 +184,12 @@
         </div>
 
         <!-- 2. Ajustes rápidos -->
-        <div class="ev-grupo-control">
-          <div class="ev-grupo-cabecera">
-            <span class="ev-grupo-titulo">2. Ajustes rápidos</span>
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
+            <span class="em-grupo-titulo">2. Ajustes rápidos</span>
           </div>
 
-          <div class="ev-grid-atajos">
+          <div class="em-grid-2">
             <button type="button" id="btn-cuadrado-alto" class="btn btn-sm" title="Estira el ancho para igualarlo al alto actual">
               1:1 (al alto)
             </button>
@@ -209,13 +210,13 @@
         </div>
 
         <!-- 3. Exportación FFmpeg -->
-        <div class="ev-grupo-control ev-grupo-sin-borde">
-          <div class="ev-grupo-cabecera">
-            <span class="ev-grupo-titulo">3. Exportar vídeo</span>
+        <div class="em-grupo">
+          <div class="em-grupo-cabecera">
+            <span class="em-grupo-titulo">3. Exportar vídeo</span>
             <span id="pista-codec-salida" class="meta-code">H.264 + AAC</span>
           </div>
 
-          <div id="selector-formato" class="selector-segmentado ev-selector-formato" role="radiogroup"
+          <div id="selector-formato" class="selector-segmentado selector-ancho" role="radiogroup"
             aria-label="Formato de exportación">
             <button type="button" class="btn-segmento activo" data-formato="mp4" role="radio" aria-checked="true">
               <span class="btn-icono" data-icono="video"></span>
@@ -236,8 +237,8 @@
             <span>Conservar audio original</span>
           </label>
 
-          <div class="ev-acciones-exportar">
-            <button type="button" id="btn-exportar" class="btn btn-primario ev-btn-exportar">
+          <div class="em-acciones-exportar">
+            <button type="button" id="btn-exportar" class="btn btn-primario em-btn-exportar">
               <span class="btn-icono" data-icono="descarga"></span>
               <span id="txt-btn-exportar">Exportar MP4</span>
             </button>
@@ -266,22 +267,22 @@
 
     <!-- Panel de resultado listo para previsualizar y descargar -->
     <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
-      <div class="ev-resultado-cabecera">
+      <div class="em-resultado-cabecera">
         <h2>Vídeo estirado listo</h2>
-        <div class="ev-resultado-stats">
+        <div class="em-resultado-stats">
           <span id="res-formato" class="hud-badge hud-badge-ok">MP4</span>
           <span id="res-dims" class="hud-badge hud-badge-tag">0 × 0 px</span>
           <span id="res-peso" class="hud-badge hud-badge-tag">0 KB</span>
         </div>
       </div>
 
-      <div id="res-visor-video-caja" class="ev-resultado-visor">
+      <div id="res-visor-video-caja" class="em-resultado-visor">
         <video id="video-resultado" controls playsinline></video>
       </div>
 
-      <p id="res-nota-compat" class="ev-pista-atajos oculto"></p>
+      <p id="res-nota-compat" class="em-pista oculto"></p>
 
-      <div class="ev-resultado-acciones">
+      <div class="em-resultado-acciones">
         <a id="btn-descargar-resultado" class="btn btn-primario" download="video_estirado.mp4" href="#">
           <span class="btn-icono" data-icono="descarga"></span>
           <span id="txt-descargar-resultado">Descargar MP4</span>

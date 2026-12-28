@@ -230,16 +230,6 @@
   animation: pulso-carga 2s infinite ease-in-out;
 }
 
-.radar-spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid rgba(var(--accent-rgb), 0.2);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: dutils-girar 0.8s linear infinite;
-  flex-shrink: 0;
-}
-
 @keyframes pulso-carga {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }

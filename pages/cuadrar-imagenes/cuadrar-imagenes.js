@@ -767,7 +767,7 @@
     var hayImagenes = estado.items.length > 0;
     dom.zonaCarga.classList.toggle("oculto", hayImagenes);
     dom.zonaVisor.classList.toggle("oculto", !hayImagenes);
-    dom.panelControles.classList.toggle("ci-sin-imagen", !hayImagenes);
+    dom.panelControles.classList.toggle("em-sin-imagen", !hayImagenes);
 
     if (!hayImagenes) {
       desactivarCuentagotas();

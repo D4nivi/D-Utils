@@ -1,27 +1,7 @@
 /* =========================================================
    D-Utils · Estilos específicos de Recortar y girar vídeo
-   Reutiliza primitivas de ui.css y variables de temas.css
+   Complementa a componentes/herramientas/css/editor-multimedia.css
    ========================================================= */
-
-.rv-panel-carga {
-  margin-bottom: 18px;
-}
-
-#aviso-protocolo,
-#aviso-error,
-#aviso-info {
-  margin-bottom: 18px;
-}
-
-#aviso-info,
-#aviso-protocolo {
-  border-color: var(--accent-warn);
-}
-
-#panel-editor,
-#panel-resultado {
-  margin-bottom: 20px;
-}
 
 /* ---------- Maquetación principal del editor ---------- */
 .rv-editor-layout {
@@ -39,56 +19,16 @@
   gap: 14px;
 }
 
-/* ---------- Cabecera del reproductor ---------- */
-.rv-video-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.rv-video-badges {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-
 /* ---------- Marco de vídeo con rotación en tiempo real ---------- */
 .rv-video-marco {
-  position: relative;
-  width: 100%;
   height: 360px;
-  background: var(--bob-tinta, #141414);
-  border: var(--card-border-width, 2px) solid var(--line);
-  border-radius: var(--radio-card, 18px);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .rv-video-marco video {
-  max-width: 100%;
   max-height: 100%;
-  display: block;
   transform-origin: center center;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-}
-
-.rv-sin-preview {
-  padding: 20px;
-  text-align: center;
-  color: #fff7d6;
-  font-size: 0.9rem;
-  max-width: 380px;
-}
-
-.rv-sin-preview p {
-  margin: 0;
 }
 
 .rv-badge-giro {
@@ -292,43 +232,6 @@
   gap: 8px;
 }
 
-/* ---------- Panel derecho: grupos de controles ---------- */
-.rv-grupo-control {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px dashed var(--line);
-}
-
-.rv-grupo-sin-borde {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.rv-grupo-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.rv-grupo-titulo {
-  font-family: var(--fuente-mono);
-  font-size: 0.88rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: var(--accent-sec);
-}
-
-.rv-pista {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
 /* ---------- Desplegable "Avanzado" (milisegundos) ---------- */
 .rv-avanzado {
   background: var(--card);
@@ -490,74 +393,17 @@
   color: var(--fg);
 }
 
-/* ---------- Exportación y progreso ---------- */
-.rv-acciones-exportar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.rv-btn-exportar {
-  flex: 1 1 180px;
-}
-
-/* ---------- Panel de resultado ---------- */
-.rv-resultado-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
-.rv-resultado-cabecera h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.rv-resultado-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.rv-resultado-visor {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bob-tinta, #141414);
-  border: 2px solid var(--line);
-  border-radius: var(--radio-card, 18px);
-  overflow: hidden;
-  margin-bottom: 14px;
-}
-
-.rv-resultado-visor video {
-  max-width: 100%;
-  max-height: 440px;
-  display: block;
-}
-
+/* ---------- Resultado de audio MP3 ---------- */
 .rv-resultado-audio {
   padding: 16px;
   background: var(--card);
   border: 2px solid var(--line);
   border-radius: var(--radio-card, 18px);
-  margin-bottom: 14px;
 }
 
 .rv-resultado-audio audio {
   width: 100%;
   display: block;
-}
-
-.rv-resultado-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
 }
 
 /* ---------- Responsive consolidado ---------- */

@@ -1,73 +1,17 @@
 /* =========================================================
-   D-Utils · Cuadrar imágenes · Estilos de la Herramienta
-   Reutiliza primitivas de ui.css y variables de temas.css
+   D-Utils · Cuadrar imágenes · Estilos específicos
+   Complementa a componentes/herramientas/css/editor-multimedia.css
    ========================================================= */
 
-.ci-main {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 12px 24px 64px;
-}
-
-.ci-header {
-  margin-bottom: 22px;
-}
-
-.ci-header h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.8rem, 3.5vw, 2.35rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.ci-header .sub {
-  margin: 0;
-  color: var(--muted);
-  max-width: 840px;
-  line-height: 1.55;
-}
-
-#aviso-error {
-  margin-bottom: 18px;
-}
-
-/* ---------- Grid de Dos Paneles ---------- */
-.ci-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 400px);
-  gap: 24px;
-  align-items: start;
-}
-
-@media (max-width: 980px) {
-  .ci-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-/* ---------- Panel Izquierdo: Visor / Dropzone ---------- */
+/* ---------- Panel Izquierdo: Visor / Dropzone y URLs ---------- */
 .ci-panel-lienzo {
-  background: var(--card-bg);
-  border: var(--card-border-width, 2.5px) solid var(--card-border);
-  border-radius: var(--radio-card);
   padding: 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: var(--sombra-card);
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
   min-height: 520px;
-  display: flex;
-  flex-direction: column;
 }
 
-.ci-zona-carga {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 14px;
+.ci-panel-controles {
+  padding: 20px;
+  gap: 18px;
 }
 
 .ci-zona-carga .dutils-dropzone {
@@ -123,50 +67,7 @@
   justify-content: flex-end;
 }
 
-/* ---------- Visor Activo ---------- */
-.ci-zona-visor {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-}
-
-.ci-barra-visor {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.ci-meta-archivo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.ci-nombre-archivo {
-  font-family: var(--fuente-mono);
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--fg);
-  max-width: 240px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ci-acciones-visor {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Escenario cuadrado */
+/* ---------- Escenario cuadrado y cuentagotas ---------- */
 .ci-escenario {
   position: relative;
   width: 100%;
@@ -179,11 +80,6 @@
   border-radius: var(--radio-card);
   overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.ci-escenario.drag-sobre {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 3px var(--accent-glow);
 }
 
 .ci-escenario.modo-cuentagotas {
@@ -289,13 +185,6 @@
   color: var(--fg);
 }
 
-.ci-pista-visor {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-  line-height: 1.4;
-}
-
 /* ---------- Tira de Lote (Miniaturas) ---------- */
 .ci-zona-lote {
   border-top: 1.5px dashed var(--line);
@@ -303,17 +192,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.ci-lote-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ci-lote-cabecera .seccion-titulo {
-  margin-bottom: 0;
 }
 
 .ci-lote-lista {
@@ -422,68 +300,12 @@
 
 .ci-thumb-quitar:hover {
   background: var(--error);
-  color: #ffffff;
+  color: var(--card);
   border-color: var(--error);
   box-shadow: none;
 }
 
-/* ---------- Panel Derecho: Controles ---------- */
-.ci-panel-controles {
-  background: var(--card-bg);
-  border: var(--card-border-width, 2.5px) solid var(--card-border);
-  border-radius: var(--radio-card);
-  padding: 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: var(--sombra-card);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.ci-aviso-vacio {
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1.5px dashed var(--line);
-  border-radius: var(--radio-borde);
-  color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.45;
-  text-align: center;
-}
-
-.ci-panel-controles:not(.ci-sin-imagen) .ci-aviso-vacio {
-  display: none;
-}
-
-.ci-panel-controles.ci-sin-imagen .ci-grupo {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.ci-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  padding-bottom: 16px;
-  border-bottom: 1.5px dashed var(--line);
-}
-
-.ci-grupo:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.ci-grupo-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ci-grupo-cabecera .seccion-titulo {
-  margin-bottom: 0;
-}
-
+/* ---------- Controles específicos de color y encuadre ---------- */
 .ci-sub-grupo {
   display: flex;
   flex-direction: column;
@@ -505,7 +327,6 @@
   line-height: 1.35;
 }
 
-/* Controles de color y cuentagotas */
 .ci-color-herramientas {
   display: flex;
   align-items: center;
@@ -518,17 +339,6 @@
   width: 38px;
   height: 36px;
   padding: 0;
-}
-
-.ci-btn-cuentagotas.activo {
-  background: var(--bob-patron-cielo);
-  color: #0b2239;
-  border-color: var(--bob-tinta);
-  box-shadow: 3px 4px 0 var(--bob-tinta);
-}
-
-:root[data-bob-momento="noche"] .ci-btn-cuentagotas.activo {
-  color: #fff7d6;
 }
 
 .ci-color-entrada {
@@ -638,28 +448,7 @@
   text-align: center;
 }
 
-/* Presets y campos numéricos */
-.ci-presets-fila {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.ci-presets-fila .btn.activo {
-  background: var(--bob-patron-cielo);
-  color: #0b2239;
-  border-color: var(--bob-tinta);
-}
-
-:root[data-bob-momento="noche"] .ci-presets-fila .btn.activo {
-  color: #fff7d6;
-}
-
-.ci-segmento-compacto {
-  width: 100%;
-}
-
+/* Tamaño fijo y exportación */
 .ci-tamano-fijo {
   display: flex;
   flex-direction: column;
@@ -684,31 +473,11 @@
   width: 118px;
 }
 
-/* Exportación */
 .ci-calidad-wrap {
   padding: 2px 0;
 }
 
-.ci-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.ci-btn-completo {
-  width: 100%;
-}
-
 @media (max-width: 600px) {
-  .ci-main {
-    padding: 10px 14px 56px;
-  }
-
-  .ci-panel-lienzo,
-  .ci-panel-controles {
-    padding: 14px;
-  }
-
   .ci-escenario {
     min-height: 300px;
     padding: 14px;

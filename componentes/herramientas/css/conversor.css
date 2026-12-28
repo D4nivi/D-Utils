@@ -3,13 +3,6 @@
    Compartido por: audio-to-mp3, image-to-webp y video-to-gif
    ========================================================= */
 
-.formatos-soportados {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
 .panel-carga {
   margin-bottom: 18px;
 }

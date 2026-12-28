@@ -255,7 +255,7 @@
 
     function actualizarCabeceraYControles() {
       var cargado = Motor.estado.cargada;
-      elPanelHerramientas.classList.toggle("ei-sin-imagen", !cargado);
+      elPanelHerramientas.classList.toggle("em-sin-imagen", !cargado);
       elZonaCarga.classList.toggle("oculto", cargado);
       elZonaVisor.classList.toggle("oculto", !cargado);
 

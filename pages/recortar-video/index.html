@@ -8,6 +8,7 @@
   <title>Recortar y girar vídeo · D-Utils</title>
   <link rel="stylesheet" href="../../assets/css/base.css?v=3.0">
   <link rel="stylesheet" href="../../componentes/ui/css/dropzone.css?v=3.0">
+  <link rel="stylesheet" href="../../componentes/herramientas/css/editor-multimedia.css?v=3.0">
   <link rel="stylesheet" href="recortar-video.css">
   <script src="../../assets/base.js?v=3.0"></script>
   <script src="../../componentes/nucleo/utilidades.js?v=3.0"></script>
@@ -47,7 +48,7 @@
     </div>
 
     <!-- Zona de carga del vídeo -->
-    <section id="panel-carga" class="rv-panel-carga">
+    <section id="panel-carga" class="em-panel-carga">
       <div id="drop-video"></div>
     </section>
 
@@ -68,8 +69,8 @@
       <div class="rv-editor-layout">
         <!-- Columna izquierda: Reproductor interactivo y línea de tiempo -->
         <div class="rv-col-preview">
-          <div class="rv-video-cabecera">
-            <div class="rv-video-badges">
+          <div class="em-barra-visor">
+            <div class="em-meta-archivo">
               <span id="badge-archivo" class="hud-badge hud-badge-tag">VIDEO</span>
               <span id="info-origen" class="meta-code">0 × 0 px · 00:00.000 · 0 MB</span>
             </div>
@@ -79,9 +80,9 @@
           </div>
 
           <!-- Visor con previsualización de giro en vivo -->
-          <div id="visor-video-marco" class="rv-video-marco">
+          <div id="visor-video-marco" class="em-video-marco rv-video-marco">
             <video id="video-preview" playsinline preload="metadata"></video>
-            <div id="visor-sin-preview" class="rv-sin-preview oculto">
+            <div id="visor-sin-preview" class="em-sin-preview oculto">
               <p>Este formato de vídeo no se puede previsualizar directamente en tu navegador, pero puedes ajustar
                 el tramo en <strong>Avanzado</strong> y exportarlo igualmente.</p>
             </div>
@@ -175,9 +176,9 @@
         <!-- Columna derecha: Operaciones (Recorte avanzado, Giro y Exportación) -->
         <div class="rv-col-controles">
           <!-- 1. Recorte avanzado al milisegundo -->
-          <div class="rv-grupo-control">
-            <div class="rv-grupo-cabecera">
-              <span class="rv-grupo-titulo">1. Recorte de tramo</span>
+          <div class="em-grupo">
+            <div class="em-grupo-cabecera">
+              <span class="em-grupo-titulo">1. Recorte de tramo</span>
               <span class="meta-code">Precisión ms</span>
             </div>
 
@@ -188,7 +189,7 @@
               </summary>
 
               <div class="rv-avanzado-cuerpo">
-                <p class="rv-pista">Introduce tiempos en formato <code>HH:MM:SS.mmm</code> (o segundos decimales) y usa
+                <p class="em-pista">Introduce tiempos en formato <code>HH:MM:SS.mmm</code> (o segundos decimales) y usa
                   los pasos finos para ajustar hasta el milisegundo.</p>
 
                 <!-- Inicio exacto -->
@@ -247,9 +248,9 @@
           </div>
 
           <!-- 2. Girar vídeo -->
-          <div class="rv-grupo-control">
-            <div class="rv-grupo-cabecera">
-              <span class="rv-grupo-titulo">2. Girar vídeo</span>
+          <div class="em-grupo">
+            <div class="em-grupo-cabecera">
+              <span class="em-grupo-titulo">2. Girar vídeo</span>
               <span id="badge-angulo-actual" class="hud-badge hud-badge-tag">0°</span>
             </div>
 
@@ -277,9 +278,9 @@
           </div>
 
           <!-- 3. Formato de exportación -->
-          <div class="rv-grupo-control rv-grupo-sin-borde">
-            <div class="rv-grupo-cabecera">
-              <span class="rv-grupo-titulo">3. Formato de salida</span>
+          <div class="em-grupo">
+            <div class="em-grupo-cabecera">
+              <span class="em-grupo-titulo">3. Formato de salida</span>
               <span id="pista-codec-salida" class="meta-code">H.264 + AAC</span>
             </div>
 
@@ -317,8 +318,8 @@
             </div>
 
             <!-- Acciones de exportación -->
-            <div class="rv-acciones-exportar">
-              <button type="button" id="btn-exportar" class="btn btn-primario rv-btn-exportar">
+            <div class="em-acciones-exportar">
+              <button type="button" id="btn-exportar" class="btn btn-primario em-btn-exportar">
                 <span class="btn-icono" id="ico-exportar"></span>
                 <span id="txt-btn-exportar">Exportar MP4</span>
               </button>
@@ -347,9 +348,9 @@
 
     <!-- Panel de resultado listo para previsualizar y descargar -->
     <section id="panel-resultado" class="panel-controles card-accent-top oculto" aria-live="polite">
-      <div class="rv-resultado-cabecera">
+      <div class="em-resultado-cabecera">
         <h2>Archivo listo</h2>
-        <div class="rv-resultado-stats">
+        <div class="em-resultado-stats">
           <span id="res-formato" class="hud-badge hud-badge-ok">MP4</span>
           <span id="res-duracion" class="hud-badge hud-badge-tag">00:00.000</span>
           <span id="res-dims" class="hud-badge hud-badge-tag">0 × 0 px</span>
@@ -357,7 +358,7 @@
         </div>
       </div>
 
-      <div id="res-visor-video-caja" class="rv-resultado-visor">
+      <div id="res-visor-video-caja" class="em-resultado-visor">
         <video id="video-resultado" controls playsinline></video>
       </div>
 
@@ -365,9 +366,9 @@
         <audio id="audio-resultado" controls></audio>
       </div>
 
-      <p id="res-nota-compat" class="rv-pista oculto"></p>
+      <p id="res-nota-compat" class="em-pista oculto"></p>
 
-      <div class="rv-resultado-acciones">
+      <div class="em-resultado-acciones">
         <a id="btn-descargar-resultado" class="btn btn-primario" download="video_recortado.mp4"
           href="#">
           <span class="btn-icono" id="ico-descargar-resultado"></span>

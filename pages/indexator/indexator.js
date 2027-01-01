@@ -282,11 +282,19 @@
      2. PREAJUSTES POR DEFECTO
      ========================================================= */
 
+  var VALORES_DEFECTO = {
+    usarWikilinks: false,
+    subdivision: false,
+    indice: 1,
+    ignorarEncabezados: 0,
+    sinNumerarEncabezados: 0
+  };
+
   var PREAJUSTES_DEFECTO = [
     {
       id: "software",
       nombre: "Software",
-      valores: { usarWikilinks: false, subdivision: false, indice: 1, ignorarEncabezados: 0, sinNumerarEncabezados: 0 }
+      valores: { usarWikilinks: false, subdivision: false, indice: 1, ignorarEncabezados: 3, sinNumerarEncabezados: 2 }
     }
   ];
   for (var nSub = 1; nSub <= 10; nSub++) {
@@ -315,11 +323,11 @@
 
     var estado = {
       funcionActiva: "re_indexator",
-      usarWikilinks: false,
-      subdivision: false,
-      indice: 1,
-      ignorarEncabezados: 0,
-      sinNumerarEncabezados: 0
+      usarWikilinks: VALORES_DEFECTO.usarWikilinks,
+      subdivision: VALORES_DEFECTO.subdivision,
+      indice: VALORES_DEFECTO.indice,
+      ignorarEncabezados: VALORES_DEFECTO.ignorarEncabezados,
+      sinNumerarEncabezados: VALORES_DEFECTO.sinNumerarEncabezados
     };
 
     var selectPreset = document.getElementById("select-preset");
@@ -560,7 +568,13 @@
 
     if (btnReset) {
       btnReset.addEventListener("click", function () {
-        aplicarPreajuste("software");
+        estado.usarWikilinks = VALORES_DEFECTO.usarWikilinks;
+        estado.subdivision = VALORES_DEFECTO.subdivision;
+        estado.indice = VALORES_DEFECTO.indice;
+        estado.ignorarEncabezados = VALORES_DEFECTO.ignorarEncabezados;
+        estado.sinNumerarEncabezados = VALORES_DEFECTO.sinNumerarEncabezados;
+        sincronizarControles();
+        procesarIndexacion();
         bloqueEntrada.mostrarToast("Variables restablecidas", true);
         if (window.DUtilsUtil) window.DUtilsUtil.reproducirSonido("accion");
       });

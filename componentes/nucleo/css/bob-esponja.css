@@ -76,6 +76,14 @@ body::before {
 .dutils-escenario-dia {
   z-index: 1;
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0s linear 0s, visibility 0s linear 0s;
+}
+
+:root[data-bob-momento="noche"] .dutils-escenario-dia {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0s linear 0.55s, visibility 0s linear 0.55s;
 }
 
 .dutils-escenario-noche {

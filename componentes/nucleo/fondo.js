@@ -120,21 +120,36 @@
       }
     }
 
-    img.onload = finalizar;
+    var decodificando = false;
+    function decodificarYFinalizar() {
+      if (registro.lista || decodificando) return;
+      decodificando = true;
+      img.onload = null;
+      img.onerror = null;
+      if (typeof img.decode === "function") {
+        img.decode().then(finalizar, finalizar);
+      } else {
+        finalizar();
+      }
+    }
+
+    img.onload = decodificarYFinalizar;
     img.onerror = finalizar;
     img.decoding = "async";
     img.src = url;
 
     if (img.complete && img.naturalWidth > 0) {
-      finalizar();
+      decodificarYFinalizar();
     }
     return img;
   }
 
   function precargarPersonajeFondo(personajeId) {
     if (!esPersonajeValido(personajeId)) return;
-    precargarUrlFondo(obtenerUrlFondo(personajeId, "dia"));
-    precargarUrlFondo(obtenerUrlFondo(personajeId, "noche"));
+    var momentoActual = document.documentElement.getAttribute("data-bob-momento") === "noche" ? "noche" : "dia";
+    var momentoOpuesto = momentoActual === "noche" ? "dia" : "noche";
+    precargarUrlFondo(obtenerUrlFondo(personajeId, momentoActual));
+    precargarUrlFondo(obtenerUrlFondo(personajeId, momentoOpuesto));
   }
 
   function precargarAdyacentesVista(indiceVista) {
@@ -284,10 +299,14 @@
         slotSaliente.el.classList.remove("activo", "saliente");
         aplicarFondosEnSlot(slotEntrante, destinoId);
         slotEntrante.el.style.transition = "none";
+        slotEntrante.dia.style.transition = "none";
+        slotEntrante.noche.style.transition = "none";
         slotEntrante.el.classList.remove("saliente");
         slotEntrante.el.classList.add("activo");
         void slotEntrante.el.offsetWidth;
         slotEntrante.el.style.transition = "";
+        slotEntrante.dia.style.transition = "";
+        slotEntrante.noche.style.transition = "";
         indiceSlotActivo = nuevoIndice;
         personajeFondoActual = destinoId;
         return;
@@ -295,9 +314,13 @@
 
       aplicarFondosEnSlot(slotEntrante, destinoId);
       slotEntrante.el.style.transition = "none";
+      slotEntrante.dia.style.transition = "none";
+      slotEntrante.noche.style.transition = "none";
       slotEntrante.el.classList.remove("activo", "saliente");
       void slotEntrante.el.offsetWidth;
       slotEntrante.el.style.transition = "";
+      slotEntrante.dia.style.transition = "";
+      slotEntrante.noche.style.transition = "";
 
       slotSaliente.el.classList.remove("activo");
       slotSaliente.el.classList.add("saliente");
